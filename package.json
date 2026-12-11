@@ -40,10 +40,10 @@
   },
   "overrides": {
     "esbuild": "0.28.2",
-    "js-yaml": "5.5.0",
+    "js-yaml": "5.6.0",
     "satteri": "0.11.7",
-    "vite": "8.4.0",
-    "volar-service-yaml": "0.0.71"
+    "vite": "8.4.2",
+    "volar-service-yaml": "0.0.72"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
