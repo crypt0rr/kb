@@ -33,7 +33,7 @@ jobs:
       - name: Lint content Markdown
         uses: rvben/rumdl@237760b9734bb27a55594226f9a5aa91eeb33d90 # v0.4.2
         with:
-          version: '0.4.2'
+          version: '0.4.4'
           path: 'content/'
           config: '.markdownlint.yml'
           report-type: annotations
@@ -41,7 +41,7 @@ jobs:
       - name: Lint README
         uses: rvben/rumdl@237760b9734bb27a55594226f9a5aa91eeb33d90 # v0.4.2
         with:
-          version: '0.4.2'
+          version: '0.4.4'
           path: 'README.md'
           config: '.markdownlint.yml'
           report-type: annotations
