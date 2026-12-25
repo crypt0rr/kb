@@ -7,6 +7,7 @@ date : 2020-12-22T12:45:39+01:00
 # draft : true
 weight : 630
 # tags : ['']
+status : archived
 ---
 
 ---
@@ -15,11 +16,7 @@ Tool to search for targets vulnerable to SQL Injection. Performs the search usin
 
 ## Installation
 
-```plain
-git clone https://github.com/0xdutra/fawkes
-cd fawkes
-python3 -m pip install -r requirements.txt
-```
+The project's repository on GitHub no longer exists. Do not clone the old address `github.com/0xdutra/fawkes`: anyone can take over the name and publish other code there. A copy of the project page is in the Web Archive, see the URL list below.
 
 ## Usage
 

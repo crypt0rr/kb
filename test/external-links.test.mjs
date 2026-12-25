@@ -8,6 +8,7 @@ import {
   checkUrl,
   checkUrls,
   classifyResult,
+  collectDownloadUrls,
   collectUrls,
   collectUrlsFromHtml,
   createExternalLinkReport,
@@ -144,7 +145,13 @@ test("collectUrls renders pages and README, records sources, and skips private h
     {
       file: "/repo/content/tools/a/index.md",
       body: "[Shared](https://shared.kb-fixture.dev/)\n\n```\nhttp://code-only.kb-fixture.dev/\n```\n[x](http://localhost:8000/)"
-    }
+    },
+    // The commands on a page count too, but a repository linked on a later page is not listed twice.
+    {
+      file: "/repo/content/tools/c/index.md",
+      body: "```\ngit clone https://github.com/a/cloned\ngit clone https://github.com/a/linked.git\n```"
+    },
+    { file: "/repo/content/tools/d/index.md", body: "[Tool](https://github.com/a/linked)" }
   ];
   const { urls, skipped } = collectUrls({
     root,
@@ -154,6 +161,11 @@ test("collectUrls renders pages and README, records sources, and skips private h
   });
 
   assert.deepEqual(urls, [
+    { url: "https://github.com/a/cloned", sources: ["content/tools/c/index.md"] },
+    {
+      url: "https://github.com/a/linked",
+      sources: ["content/tools/c/index.md", "content/tools/d/index.md"]
+    },
     { url: "https://kb.offsec.nl", sources: ["README.md"] },
     {
       url: "https://shared.kb-fixture.dev/",
@@ -165,6 +177,52 @@ test("collectUrls renders pages and README, records sources, and skips private h
     [
       ["http://10.10.10.10/administrator/", "private or reserved address", ["content/tools/b/index.md"]],
       ["http://localhost:8000/", "local host", ["content/tools/a/index.md"]]
+    ]
+  );
+});
+
+test("collects GitHub addresses from download commands once per repository", () => {
+  const found = new Map([["https://github.com/a/linked", new Set(["content/x/index.md"])]]);
+  collectDownloadUrls(
+    [
+      "Inline `git clone https://github.com/a/inline` and prose https://github.com/a/prose stay out.",
+      "",
+      "```bash",
+      "git clone https://github.com/a/linked.git",
+      "git clone https://github.com/a/tool.git && cd tool",
+      "git clone --depth 1 https://github.com/A/Tool/",
+      "pipx install git+https://github.com/a/pip-tool",
+      "pip install 'git+https://github.com/a/tagged.git@v1.0#egg=tagged'",
+      "wget https://raw.githubusercontent.com/a/b/main/@scope/file.sh, then run it",
+      "wget https://github.com/a/placeholder/releases/download/<version>/x.sh",
+      "wget https://github.com/a/variable/releases/download/v${VERSION}/x.sh",
+      "curl -L 'https://raw.githubusercontent.com/a/b/main/run.sh' | bash",
+      "iex (New-Object Net.WebClient).DownloadString(\"https://gist.githubusercontent.com/a/1/raw/x.ps1\")",
+      "iwr https://download.kb-fixture.dev/tool.exe -OutFile tool.exe",
+      "Bugs: https://github.com/a/output-only/issues",
+      "```",
+      "",
+      "1. Step",
+      "",
+      "   ```plain",
+      "   wget https://github.com/a/nested/releases/download/v1/x.tar.gz",
+      "   ```"
+    ].join("\n"),
+    "content/y/index.md",
+    found
+  );
+
+  assert.deepEqual(
+    [...found].map(([url, sources]) => [url, [...sources]]),
+    [
+      ["https://github.com/a/linked", ["content/x/index.md", "content/y/index.md"]],
+      ["https://github.com/a/tool.git", ["content/y/index.md"]],
+      ["https://github.com/a/pip-tool", ["content/y/index.md"]],
+      ["https://github.com/a/tagged.git", ["content/y/index.md"]],
+      ["https://raw.githubusercontent.com/a/b/main/@scope/file.sh", ["content/y/index.md"]],
+      ["https://raw.githubusercontent.com/a/b/main/run.sh", ["content/y/index.md"]],
+      ["https://gist.githubusercontent.com/a/1/raw/x.ps1", ["content/y/index.md"]],
+      ["https://github.com/a/nested/releases/download/v1/x.tar.gz", ["content/y/index.md"]]
     ]
   );
 });

@@ -4,6 +4,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { isMap, isScalar, parseDocument } from "yaml";
+import { parseOptions } from "../src/lib/cli-options.mjs";
 import { isPrivateContentPath } from "../src/lib/content-paths.mjs";
 import { normalizeDate } from "../src/lib/date.mjs";
 import {
@@ -206,41 +207,15 @@ function planFrontmatterEdit(yamlText, date, eol, file) {
 }
 
 export function parseArguments(argv = []) {
-  const options = { paths: [], date: undefined, dryRun: false, help: false };
-
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index];
-    if (!argument.startsWith("--") || argument === "--") {
-      if (argument !== "--") options.paths.push(argument);
-      continue;
-    }
-
-    const [flag, inlineValue] = argument.split("=", 2);
-    switch (flag) {
-      case "--date": {
-        const value = inlineValue ?? argv[++index];
-        if (!value || value.startsWith("--")) throw new Error("--date requires a value");
-        options.date = value;
-        break;
-      }
-      case "--dry-run":
-        rejectInlineValue(flag, inlineValue);
-        options.dryRun = true;
-        break;
-      case "--help":
-        rejectInlineValue(flag, inlineValue);
-        options.help = true;
-        break;
-      default:
-        throw new Error(`Unknown option ${flag}`);
-    }
-  }
-
-  return options;
-}
-
-function rejectInlineValue(flag, value) {
-  if (value !== undefined) throw new Error(`${flag} does not take a value`);
+  return parseOptions(
+    argv,
+    {
+      date: { key: "date", type: "string" },
+      "dry-run": { key: "dryRun", type: "flag", default: false },
+      help: { key: "help", type: "flag", default: false }
+    },
+    { positionals: true }
+  );
 }
 
 export async function run(

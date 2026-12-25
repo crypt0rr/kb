@@ -7,6 +7,7 @@ date: 2020-03-10T15:32:40+01:00
 # draft : true
 weight: 210
 tags: ["Other", "Brute Force"]
+status : archived
 ---
 
 ---
@@ -15,9 +16,7 @@ Is a SSH, FTP, Telnet, PostgreSQL, RDP, VNC brute forcing tool with Hydra, Medus
 
 ## Installation
 
-```plain
-git clone https://github.com/GitHackTools/BruteDum.git
-```
+The project's repository on GitHub no longer exists. Do not clone the old address `github.com/GitHackTools/BruteDum`: anyone can take over the name and publish other code there. A copy of the project page is in the Web Archive, see the URL list below.
 
 ## Usage
 

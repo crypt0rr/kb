@@ -7,6 +7,7 @@ date : 2021-10-22T13:39:32+02:00
 # draft : true
 weight : 30
 # tags : ['']
+status : archived
 ---
 
 ---
@@ -15,10 +16,7 @@ Python tool to brute force against an AzureAD SSO endpoint.
 
 ## Installation
 
-```plain
-git clone https://github.com/thijsvos/aad_sso_brute.git
-python3 -m pip install -r requirements.txt
-```
+The project's repository on GitHub no longer exists. Do not clone the old address `github.com/thijsvos/aad_sso_brute`: anyone can take over the name and publish other code there.
 
 ## Usage
 

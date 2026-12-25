@@ -13,18 +13,18 @@ weight : 10
 
 Linux Privilege Escalation Awesome Script.
 
-[Github.com - LinPEAS](https://github.com/carlospolop/privilege-escalation-awesome-scripts-suite/tree/master/linPEAS)
+[Github.com - LinPEAS](https://github.com/peass-ng/PEASS-ng/tree/master/linPEAS)
 
 ## Installation
 
-Download `.sh` or binary from [Github.com](https://github.com/carlospolop/PEASS-ng/releases)
+Download `.sh` or binary from [Github.com](https://github.com/peass-ng/PEASS-ng/releases)
 
 ```plain
-wget https://raw.githubusercontent.com/carlospolop/privilege-escalation-awesome-scripts-suite/master/linPEAS/linpeas.sh
+wget https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh
 ```
 
 ```plain
-curl https://raw.githubusercontent.com/carlospolop/privilege-escalation-awesome-scripts-suite/master/linPEAS/linpeas.sh > linpeas.sh
+curl -L https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh -o linpeas.sh
 ```
 
 ## Usage
@@ -35,4 +35,4 @@ Check the checklist on [book.hacktricks.xyz](https://book.hacktricks.xyz/linux-u
 
 - [GitHub.com - Privilege Escalation Awesome Scripts Suite](https://github.com/carlospolop/privilege-escalation-awesome-scripts-suite)
 - [WinPEAS GitHub](https://github.com/carlospolop/privilege-escalation-awesome-scripts-suite/tree/master/winPEAS)
-- [LinPEAS Github](https://github.com/carlospolop/privilege-escalation-awesome-scripts-suite/tree/master/linPEAS)
+- [LinPEAS Github](https://github.com/peass-ng/PEASS-ng/tree/master/linPEAS)

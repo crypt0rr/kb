@@ -3,6 +3,7 @@ import { isIP, setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
+import { parseOptions } from "../src/lib/cli-options.mjs";
 import { createMarkdown } from "../src/lib/links.mjs";
 
 export const DEFAULT_OUTPUT = ".reports/external-links.md";
@@ -75,6 +76,11 @@ const HTTP_DATE_PATTERNS = [
   /^[a-z]{3} [a-z]{3} [ \d]\d \d{2}:\d{2}:\d{2} \d{4}/i
 ];
 
+const DOWNLOAD_COMMAND =
+  /\b(?:git\s+clone|curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod|DownloadString|DownloadFile|(?:pip3?|pipx|uv)\b.*\binstall)\b/i;
+const DOWNLOAD_URL =
+  /https:\/\/(?:(?:www\.|gist\.)?github\.com|(?:raw|gist)\.githubusercontent\.com)\/[^\s"'`<>|)\\]+/gi;
+
 const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
 /**
@@ -102,6 +108,43 @@ export function collectUrlsFromHtml(html, source, into = new Map()) {
 }
 
 /**
+ * Add the GitHub addresses that a code block downloads from. Readers copy
+ * these commands, but other addresses in code are mostly examples, so only
+ * lines with a download command count. An address with a variable or placeholder
+ * is left out. A repository that is already collected with or without `.git` or
+ * a trailing slash is not added a second time.
+ */
+export function collectDownloadUrls(markdown, source, into = new Map()) {
+  const text = String(markdown ?? "");
+  if (!DOWNLOAD_COMMAND.test(text)) return into;
+  const known = new Map([...into.keys()].map((url) => [repositoryKey(url), url]));
+
+  for (const token of createMarkdown().parse(text, {})) {
+    if (token.type !== "fence" && token.type !== "code_block") continue;
+    for (const line of token.content.split("\n")) {
+      if (!DOWNLOAD_COMMAND.test(line)) continue;
+      for (const { 0: match, index } of line.matchAll(DOWNLOAD_URL)) {
+        if (/[${}]/.test(match) || line[index + match.length] === "<") continue;
+        let url = match.replace(/#.*$/s, "").replace(/[.,;:]+$/, "");
+        // pip takes a tag or branch after the repository: git+https://…/tool@v1.0
+        if (line.slice(0, index).endsWith("git+")) url = url.replace(/@[^/]*$/, "");
+        const key = repositoryKey(url);
+        if (!known.has(key)) {
+          known.set(key, url);
+          into.set(url, new Set());
+        }
+        into.get(known.get(key)).add(source);
+      }
+    }
+  }
+  return into;
+}
+
+function repositoryKey(url) {
+  return url.replace(/\/+$/, "").replace(/\.git$/i, "").toLowerCase();
+}
+
+/**
  * Collect the external URLs of the rendered site: every page rendered with
  * `render(page)` plus README.md rendered with the shared markdown-it setup.
  * Returns the URLs to check and the skipped ones, each with its source files.
@@ -120,6 +163,11 @@ export function collectUrls({
   }
   if (readme !== null && readme !== undefined) {
     collectUrlsFromHtml(renderReadme(readme), "README.md", found);
+  }
+  // After all links, so a repository that is also linked counts once.
+  for (const page of pages) {
+    const source = path.relative(root, page.file).replaceAll("\\", "/");
+    collectDownloadUrls(page.body, source, found);
   }
 
   const urls = [];
@@ -676,53 +724,25 @@ export async function loadSiteContent(root = process.cwd()) {
 }
 
 export function parseArguments(argv = []) {
-  const options = {
-    output: DEFAULT_OUTPUT,
-    json: DEFAULT_JSON_OUTPUT,
-    summaryFile: undefined,
-    timeoutMs: DEFAULT_TIMEOUT_MS,
-    concurrency: DEFAULT_CONCURRENCY,
-    hostConcurrency: DEFAULT_HOST_CONCURRENCY,
-    retries: DEFAULT_RETRIES,
-    maxDurationMs: DEFAULT_MAX_DURATION_MS
-  };
-
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index];
-    const [flag, inlineValue] = argument.split("=", 2);
-    const value = inlineValue ?? argv[++index];
-
-    switch (flag) {
-      case "--output":
-        options.output = requireValue(flag, value);
-        break;
-      case "--json":
-        options.json = requireValue(flag, value);
-        break;
-      case "--summary-file":
-        options.summaryFile = requireValue(flag, value);
-        break;
-      case "--timeout":
-        options.timeoutMs = parsePositiveInteger(flag, value);
-        break;
-      case "--concurrency":
-        options.concurrency = parsePositiveInteger(flag, value);
-        break;
-      case "--host-concurrency":
-        options.hostConcurrency = parsePositiveInteger(flag, value);
-        break;
-      case "--retries":
-        options.retries = parseNonNegativeInteger(flag, value);
-        break;
-      case "--max-duration":
-        options.maxDurationMs = parsePositiveInteger(flag, value) * 1000;
-        break;
-      default:
-        throw new Error(`Unknown option ${flag}`);
+  const { maxDuration, ...options } = parseOptions(argv, {
+    output: { key: "output", type: "string", default: DEFAULT_OUTPUT },
+    json: { key: "json", type: "string", default: DEFAULT_JSON_OUTPUT },
+    "summary-file": { key: "summaryFile", type: "string" },
+    timeout: { key: "timeoutMs", type: "positive", default: DEFAULT_TIMEOUT_MS },
+    concurrency: { key: "concurrency", type: "positive", default: DEFAULT_CONCURRENCY },
+    "host-concurrency": {
+      key: "hostConcurrency",
+      type: "positive",
+      default: DEFAULT_HOST_CONCURRENCY
+    },
+    retries: { key: "retries", type: "nonNegative", default: DEFAULT_RETRIES },
+    "max-duration": {
+      key: "maxDuration",
+      type: "positive",
+      default: DEFAULT_MAX_DURATION_MS / 1000
     }
-  }
-
-  return options;
+  });
+  return { ...options, maxDurationMs: maxDuration * 1000 };
 }
 
 async function attempt(url, { useGet, timeoutMs, fetchImpl }) {
@@ -1007,27 +1027,6 @@ function assertPositiveInteger(name, value) {
   if (!Number.isInteger(value) || value < 1) {
     throw new Error(`${name} must be a positive integer`);
   }
-}
-
-function requireValue(flag, value) {
-  if (!value || value.startsWith("--")) throw new Error(`${flag} requires a value`);
-  return value;
-}
-
-function parsePositiveInteger(flag, value) {
-  const parsed = Number(requireValue(flag, value));
-  if (!Number.isInteger(parsed) || parsed < 1) {
-    throw new Error(`${flag} must be a positive integer`);
-  }
-  return parsed;
-}
-
-function parseNonNegativeInteger(flag, value) {
-  const parsed = Number(requireValue(flag, value));
-  if (!Number.isInteger(parsed) || parsed < 0) {
-    throw new Error(`${flag} must be a non-negative integer`);
-  }
-  return parsed;
 }
 
 function escapeTable(value) {

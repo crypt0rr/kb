@@ -85,6 +85,18 @@ test("renders a current summary when nothing is outdated", () => {
   assert.match(renderSummary(report), /All direct dependencies are current\./);
 });
 
+test("reports an npm failure instead of a package called error", () => {
+  const offline = JSON.stringify({
+    error: { code: "ECONNREFUSED", summary: "request to https://registry.npmjs.org/astro failed", detail: "" }
+  });
+  assert.throws(
+    () => parseOutdatedJson(offline),
+    /^Error: npm outdated failed: ECONNREFUSED: request to https:\/\/registry\.npmjs\.org\/astro failed$/
+  );
+  const named = { error: { current: "10.0.0", wanted: "10.0.0", latest: "11.0.0" } };
+  assert.deepEqual(parseOutdatedJson(JSON.stringify(named)), named);
+});
+
 test("rejects invalid npm outdated JSON and unknown options", () => {
   assert.throws(() => parseOutdatedJson("{"), /npm outdated returned invalid JSON/);
   assert.throws(() => parseArguments(["--nope"]), /Unknown option --nope/);

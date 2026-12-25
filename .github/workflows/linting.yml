@@ -8,6 +8,7 @@ on:
     paths:
       - 'content/**/*.md'
       - 'README.md'
+      - 'CONTRIBUTING.md'
       - '.markdownlint.yml'
       - '.github/workflows/linting.yml'
   pull_request:
@@ -16,6 +17,7 @@ on:
     paths:
       - 'content/**/*.md'
       - 'README.md'
+      - 'CONTRIBUTING.md'
       - '.markdownlint.yml'
       - '.github/workflows/linting.yml'
 
@@ -48,5 +50,13 @@ jobs:
         with:
           version: '0.4.2'
           path: 'README.md'
+          config: '.markdownlint.yml'
+          report-type: annotations
+
+      - name: Lint CONTRIBUTING
+        uses: rvben/rumdl@237760b9734bb27a55594226f9a5aa91eeb33d90 # v0.4.2
+        with:
+          version: '0.4.2'
+          path: 'CONTRIBUTING.md'
           config: '.markdownlint.yml'
           report-type: annotations
