@@ -7,6 +7,10 @@ const readRoot = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf
 const readWorkflow = async (name) => parse(await readRoot(`.github/workflows/${name}.yml`));
 const { scripts } = JSON.parse(await readRoot("package.json"));
 
+test("waits three days before npm picks a new release", async () => {
+  assert.match(await readRoot(".npmrc"), /^min-release-age=3$/m);
+});
+
 test("has no npm hooks, because ignore-scripts would skip them silently", async () => {
   assert.match(await readRoot(".npmrc"), /^ignore-scripts=true$/m);
 
@@ -24,7 +28,11 @@ test("audits dependencies weekly and on dependency changes, not in the build", a
   const { on, jobs } = await readWorkflow("dependency-freshness");
   assert.ok(on.schedule.length);
   assert.deepEqual(on.pull_request.paths, ["package.json", "package-lock.json", ".npmrc"]);
+  // No condition or continue-on-error, so an advisory always fails the job.
   assert.equal(jobs.audit.if, undefined);
+  assert.equal(jobs.audit["continue-on-error"], undefined);
+  const audit = jobs.audit.steps.find((step) => step.run === "npm run audit:known");
+  assert.deepEqual(Object.keys(audit ?? {}), ["name", "run"]);
   assert.equal(jobs.outdated.if, "github.event_name != 'pull_request'");
 });
 
