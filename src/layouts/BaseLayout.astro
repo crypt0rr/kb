@@ -186,7 +186,17 @@ function renderNav(items: KbPage[], level = 0): string {
       <h2 id="search-dialog-title" class="visually-hidden">Search knowledge base</h2>
       <label for="search-input">
         <span>query</span>
-        <input id="search-input" data-search-input autocomplete="off" spellcheck="false" placeholder="tool, command, CVE, technique" aria-controls="search-results" />
+        <input
+          id="search-input"
+          data-search-input
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="tool, command, CVE, technique"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="search-results"
+          aria-expanded="false"
+        />
       </label>
       <div class="search-filters" aria-label="Search filters">
         <label>
@@ -204,7 +214,8 @@ function renderNav(items: KbPage[], level = 0): string {
           </select>
         </label>
       </div>
-      <div class="search-results" id="search-results" data-search-results role="region" aria-live="polite" aria-label="Search results"></div>
+      <p class="search-status" data-search-status role="status"></p>
+      <div class="search-results" id="search-results" data-search-results role="listbox" aria-label="Search results" hidden></div>
     </dialog>
 
     <script is:inline type="module" src="/js/kb-app.js"></script>

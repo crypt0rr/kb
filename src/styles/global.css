@@ -926,7 +926,7 @@ h1 {
 }
 
 .search-results {
-  max-height: min(520px, 70vh);
+  max-height: min(470px, calc(70vh - 50px));
   overflow: auto;
 }
 
@@ -939,6 +939,13 @@ h1 {
 .search-results a:hover,
 .search-results a.is-active {
   background: var(--panel-strong);
+}
+
+/* Drawn inside the result, because the scrolling list clips anything outside it. */
+.search-results a.is-active,
+.search-results a:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
 }
 
 .search-results strong {
@@ -968,10 +975,16 @@ h1 {
 }
 
 .search-status {
+  margin: 0;
   padding: 18px 22px;
   color: var(--muted);
   font-family: var(--mono);
   font-size: 13px;
+}
+
+/* Stays rendered while empty, so screen readers announce the next message. */
+.search-status:empty {
+  padding: 0;
 }
 
 .page-nav,
