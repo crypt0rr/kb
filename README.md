@@ -247,7 +247,9 @@ reports, and writes the summary to the GitHub job summary. On `main` it also
 runs `scripts/report-broken-links.mjs`, which keeps one GitHub issue called
 "Broken external links" with every **broken** link and the files that use it. The
 issue is created when the first link breaks, updated by every run, and closed
-when none are left. Only that step gets a token that can write issues. The check
+when none are left. New links also get a comment, because GitHub does not notify
+anyone about an edited issue. A listed link stays on the list while its host
+refuses the check. No other script gets the token that can write issues. The check
 remains report-only: it exits 0 whenever the run itself succeeds, so a broken
 external URL does not block content builds.
 
@@ -327,7 +329,8 @@ check the file against its source, so when you add or replace a download:
 
 Files under `content/**/files/` are published with exactly the bytes in git;
 `.gitattributes` turns off line ending conversion for them. If the check reports a
-file you did not change after updating an old clone, run `git restore` on it once.
+file you did not change after updating an old clone, delete it and run
+`git restore` on it once.
 The source, version, and licence are also published in `asset-manifest.json`.
 
 The site does not host the Sysinternals tools. Their licence does not allow

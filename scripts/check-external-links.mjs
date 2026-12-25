@@ -110,8 +110,9 @@ export function collectUrlsFromHtml(html, source, into = new Map()) {
 /**
  * Add the GitHub addresses that a code block downloads from. Readers copy
  * these commands, but other addresses in code are mostly examples, so only
- * lines with a download command count. A repository that is already collected
- * with or without `.git` or a trailing slash is not added a second time.
+ * lines with a download command count. An address with a variable or placeholder
+ * is left out. A repository that is already collected with or without `.git` or
+ * a trailing slash is not added a second time.
  */
 export function collectDownloadUrls(markdown, source, into = new Map()) {
   const text = String(markdown ?? "");
@@ -122,8 +123,11 @@ export function collectDownloadUrls(markdown, source, into = new Map()) {
     if (token.type !== "fence" && token.type !== "code_block") continue;
     for (const line of token.content.split("\n")) {
       if (!DOWNLOAD_COMMAND.test(line)) continue;
-      for (const [match] of line.matchAll(DOWNLOAD_URL)) {
-        const url = match.replace(/#.*$/s, "").replace(/[.,;:]+$/, "");
+      for (const { 0: match, index } of line.matchAll(DOWNLOAD_URL)) {
+        if (/[${}]/.test(match) || line[index + match.length] === "<") continue;
+        let url = match.replace(/#.*$/s, "").replace(/[.,;:]+$/, "");
+        // pip takes a tag or branch after the repository: git+https://…/tool@v1.0
+        if (line.slice(0, index).endsWith("git+")) url = url.replace(/@[^/]*$/, "");
         const key = repositoryKey(url);
         if (!known.has(key)) {
           known.set(key, url);

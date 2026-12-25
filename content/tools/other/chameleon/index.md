@@ -7,6 +7,7 @@ date : 2021-03-04T12:33:06+01:00
 # draft : true
 weight : 310
 # tags : ['']
+status : archived
 ---
 
 ---
@@ -17,9 +18,7 @@ Currently, the tool supports arbitrary categorization for Bluecoat, McAfee Trust
 
 ## Installation
 
-```plain
-git clone https://github.com/mdsecactivebreach/Chameleon
-```
+The project's repository on GitHub no longer exists. Do not clone the old address `github.com/mdsecactivebreach/Chameleon`: anyone can take over the name and publish other code there.
 
 ## Usage
 
@@ -96,4 +95,4 @@ $ python chameleon.py --proxy m --submit --domain foobar.com
 
 ## URL List
 
-- [Github.com - Chameleon](https://github.com/mdsecactivebreach/Chameleon)
+- Github.com - Chameleon

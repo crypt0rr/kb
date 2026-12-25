@@ -12,20 +12,25 @@ export const SOURCE_LIMIT = 5;
 /**
  * Keep one GitHub issue in step with the external link report: create it when
  * links are broken, update it while they are, and close it when none are left.
- * Only links classed as `broken` count, because the other classes are often
- * temporary. Returns what was done and the issue number.
+ * Only links classed as `broken` get on the list, because the other classes are
+ * often temporary. For the same reason, a listed link stays until it works or
+ * is gone from the site. Returns what was done and the issue number.
  */
 export async function syncIssue(report, { api, runUrl = null }) {
   if (!Number.isInteger(report?.summary?.broken) || !report.summary.checked) {
     throw new Error("the report contains no checked links");
   }
   const issue = await findIssue(api);
-  const broken = report.results.filter((result) => result.class === "broken");
+  const listed = listedUrls(issue?.body);
+  const broken = report.results.filter(
+    (result) =>
+      result.class === "broken" || (result.class !== "ok" && listed.has(code(result.url)))
+  );
 
   if (!broken.length) {
     if (!issue) return { action: "none", number: null };
     await api("POST", `/issues/${issue.number}/comments`, {
-      body: withRun("The latest check found no broken links.", runUrl)
+      body: withRun("All links on this list work again or are gone from the site.", runUrl)
     });
     await api("PATCH", `/issues/${issue.number}`, { state: "closed", state_reason: "completed" });
     return { action: "closed", number: issue.number };
@@ -37,7 +42,21 @@ export async function syncIssue(report, { api, runUrl = null }) {
     return { action: "created", number: created.number };
   }
   await api("PATCH", `/issues/${issue.number}`, { body });
+
+  // GitHub sends no notification for an edited issue, so new links also get a comment.
+  const added = broken.filter((result) => !listed.has(code(result.url)));
+  if (added.length) {
+    const urls = added.slice(0, ROW_LIMIT).map((result) => `- ${code(result.url)}`);
+    await api("POST", `/issues/${issue.number}/comments`, {
+      body: withRun(`New on the list:\n\n${urls.join("\n")}\n\n`, runUrl).trim()
+    });
+  }
   return { action: "updated", number: issue.number };
+}
+
+// The first column of the table, as renderIssue wrote it.
+function listedUrls(body) {
+  return new Set([...String(body ?? "").matchAll(/^\| (`[^`]*`) \|/gm)].map(([, url]) => url));
 }
 
 // Anyone can open an issue with this title in a public repository, so only one
@@ -56,7 +75,7 @@ async function findIssue(api) {
 export function renderIssue(report, broken, runUrl = null) {
   const shown = broken.slice(0, ROW_LIMIT);
   const lines = [
-    `The weekly link check found ${broken.length} broken ${broken.length === 1 ? "link" : "links"} (${report.summary.checked} checked, ${report.generatedAt.slice(0, 10)}).`,
+    `The weekly link check lists ${broken.length} broken ${broken.length === 1 ? "link" : "links"} (${report.summary.checked} checked, ${report.generatedAt.slice(0, 10)}).`,
     "",
     "| Link | Result | Used in |",
     "| --- | --- | --- |",
@@ -76,7 +95,7 @@ export function renderIssue(report, broken, runUrl = null) {
   lines.push(
     "",
     withRun(
-      "This text is replaced by every run. The issue closes by itself when no broken links are left.",
+      "This text is replaced by every run. A link leaves the list when it works again or is gone from the site; a site that refuses the check keeps it here. The issue closes by itself when the list is empty.",
       runUrl
     )
   );

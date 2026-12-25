@@ -24,10 +24,10 @@ File types supported:
 
 ## Installation
 
-Prerequisites
+Optional: Tesseract reads text in images, and LibreOffice is needed for old Office files (`.doc` and `.xls`).
 
 ```plain
-sudo apt install tesseract-ocr antiword
+sudo apt install tesseract-ocr libreoffice
 ```
 
 ```plain

@@ -51,7 +51,7 @@ test("creates one issue, updates it, and closes it when the links work", async (
 
   assert.deepEqual(await syncIssue(report(broken), { ...github, runUrl }), { action: "created", number: 900 });
   assert.equal(github.issues[0].title, ISSUE_TITLE);
-  assert.match(github.issues[0].body, /found 1 broken link \(2 checked, 2026-12-25\)/);
+  assert.match(github.issues[0].body, /lists 1 broken link \(2 checked, 2026-12-25\)/);
   assert.ok(
     github.issues[0].body.includes("| `https://gone.example/a` | `HTTP 404` | `content/tools/x/index.md` |")
   );
@@ -59,12 +59,16 @@ test("creates one issue, updates it, and closes it when the links work", async (
 
   const second = { url: "https://other.example/", code: "ENOTFOUND", error: "DNS lookup failed", sources: [] };
   assert.deepEqual(await syncIssue(report(broken, second), github), { action: "updated", number: 900 });
-  assert.match(github.issues[0].body, /found 2 broken links/);
+  assert.match(github.issues[0].body, /lists 2 broken links/);
   assert.equal(github.issues.length, 1);
+  assert.deepEqual(github.issues[0].comments, ["New on the list:\n\n- `https://other.example/`"]);
+
+  await syncIssue(report(broken, second), github);
+  assert.equal(github.issues[0].comments.length, 1, "no comment without new links");
 
   assert.deepEqual(await syncIssue(report(), github), { action: "closed", number: 900 });
   assert.equal(github.issues[0].state, "closed");
-  assert.equal(github.issues[0].comments.length, 1);
+  assert.equal(github.issues[0].comments.length, 2);
 
   assert.deepEqual(await syncIssue(report(broken), github), { action: "created", number: 901 });
 });
@@ -76,6 +80,27 @@ test("ignores blocked and unreachable links", async () => {
     github
   );
   assert.equal(result.action, "none");
+});
+
+test("keeps a listed link that could not be checked", async () => {
+  const github = fakeGitHub();
+  const odd = { ...broken, url: "https://gone.example/a|b" };
+  await syncIssue(report(broken, odd), github);
+
+  // The host of the first link now refuses the check, and the second one works.
+  const refused = report({ ...broken, status: 429 }, { ...odd, status: 200 });
+  assert.deepEqual(await syncIssue(refused, github), { action: "updated", number: 900 });
+  assert.match(github.issues[0].body, /lists 1 broken link /);
+  assert.ok(github.issues[0].body.includes("| `https://gone.example/a` | `HTTP 429` |"));
+  assert.equal(github.issues[0].comments, undefined);
+
+  const unreachable = { ...odd, status: null, code: "TIMEOUT", error: "timed out" };
+  await syncIssue(report(broken, unreachable), github);
+  assert.match(github.issues[0].body, /lists 1 broken link /, "only a listed link stays without being broken");
+
+  await syncIssue(report(broken, odd), github);
+  await syncIssue(report(unreachable), github);
+  assert.ok(github.issues[0].body.includes("| `https://gone.example/a\\|b` | `timed out` |"));
 });
 
 test("leaves issues and pull requests of others with the same title alone", async () => {
@@ -155,7 +180,7 @@ test("sends the token only to the configured API and reports failures", async ()
   }
 });
 
-test("only the issue step gets the token, on scheduled and manual runs of main", async () => {
+test("only the issue step passes the token to a script, on scheduled and manual runs of main", async () => {
   const workflow = await readFile(new URL("../.github/workflows/external-links.yml", import.meta.url), "utf8");
   assert.match(workflow, /^permissions:\n  contents: read\n/m);
   assert.equal(workflow.match(/issues: write/g).length, 1);

@@ -6,7 +6,7 @@ Pull requests with new pages or corrections are welcome. Give the pull request a
 
 1. Create a folder with a short lowercase name in the right section, for example `content/tools/other/toolname/`. The folder name becomes the address.
 2. Copy the template below to `index.md` in that folder.
-3. Put images in `images/` and downloads in `files/`, next to `index.md`.
+3. Put images in `images/` and downloads in `files/`, next to `index.md`. See [Files and addresses](#files-and-addresses) for what a download needs.
 4. Run the [checks](#checks).
 
 ### Template
@@ -43,7 +43,7 @@ toolname -u <user> -p <password> <target>
 - [Github.com - Toolname](https://github.com/owner/toolname)
 ````
 
-- `title` and `description` appear in the menu, the search results, and link previews.
+- `title` appears in the menu and the search results. `description` appears under the title, in lists of pages, and in link previews.
 - `weight` sets the order within the section; a lower number comes first.
 - `tags` lists what the page is about. Reuse [existing tags](https://kb.offsec.nl/tags/) where you can.
 - `status` is optional. Use `deprecated` or `archived` for a tool that should not be used anymore, and say what replaces it.
@@ -68,7 +68,10 @@ These shortcodes are available:
 
 ## Files and addresses
 
-- Every file in `content/` that is not Markdown is published as a download. The limit is 25 MB per file.
+- Every file in `content/` that is not Markdown is published. The limit is 25 MB per file.
+- Show every file in `files/` on the page with the `resources` shortcode.
+- Record every program, script, and archive in `scripts/download-sources.json` with its source, version, licence, and hash. The [README](README.md#checks) explains the fields. Prefer a link to the project's own download page over a copy.
+- Offer an HTML file as a zip.
 - When you move or rename a page, add its old address to `public/_redirects`, once with and once without the trailing slash.
 
 ## Checks
