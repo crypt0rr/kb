@@ -123,7 +123,7 @@ Once you've started up the UI, you will see a section in the database tab labele
 
 ### Show Incoming and Outgoing Relationships
 
-![Stormspotter graph of a subscription, with Owner, Contributor, Reader and Contains edges coming in and Contains edges to four resource groups](images/screenshot3.png)
+![Stormspotter graph of a subscription, with Owner, Contributor, Reader and Contains edges coming in and Contains edges to four resource groups](images/screenshot3.webp)
 
 ## URL List
 

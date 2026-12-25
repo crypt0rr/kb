@@ -23,7 +23,7 @@ Download newest version from [Vendor site](https://stclairsoft.com/AppTamer/inde
 
 ## Examples
 
-![App Tamer window with a CPU usage graph, the processes that use the most CPU and the apps it slows down or stops](images/example1.png)
+![App Tamer window with a CPU usage graph, the processes that use the most CPU and the apps it slows down or stops](images/example1.webp)
 
 ## URL List
 

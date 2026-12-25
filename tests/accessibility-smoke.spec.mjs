@@ -6,6 +6,7 @@ const representativeRoutes = [
   { path: "/commands/", name: "section overview" },
   { path: "/commands/unix/awk/", name: "content page" },
   { path: "/tools/techniques/kerberoasting/", name: "tool technique page" },
+  { path: "/tools/networking/nmap/", name: "long page with a contents list" },
   { path: "/tags/", name: "tag index" },
   { path: "/stuff/cheatsheets/exchange-versions/", name: "page with wide tables" }
 ];
@@ -42,6 +43,28 @@ test("an unknown address returns the 404 page with a working search", async ({ p
 
   await page.locator("main").getByRole("button", { name: /search notes/i }).click();
   await expect(page.locator("[data-search-dialog]")).toHaveJSProperty("open", true);
+});
+
+test("the contents list of a long page jumps to a heading below the top bar", async ({ page }) => {
+  await page.goto("/tools/networking/nmap/", { waitUntil: "networkidle" });
+
+  const contents = page.locator("details.contents");
+  const link = contents.getByRole("link").last();
+  await expect(link).toBeHidden();
+
+  await contents.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(link).toBeVisible();
+
+  const results = await new AxeBuilder({ page }).include("details.contents").withTags(wcagTags).analyze();
+  expect(results.violations).toEqual([]);
+
+  const hrefs = await contents.getByRole("link").evaluateAll((links) => links.map((item) => item.getAttribute("href")));
+  const target = page.locator(hrefs[Math.floor(hrefs.length / 2)]);
+  await contents.getByRole("link").nth(Math.floor(hrefs.length / 2)).click();
+  await expect(target).toBeInViewport();
+  const topBar = await page.locator(".topbar").boundingBox();
+  expect((await target.boundingBox()).y).toBeGreaterThanOrEqual(topBar.y + topBar.height);
 });
 
 test("keyboard users can skip to content and operate search", async ({ page }) => {

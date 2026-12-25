@@ -13,7 +13,10 @@ tags : ['Other', 'SSL/TLS', 'Certificates']
 
 A CLI tool to extract server certificates.
 
-![Animation of Certificate Ripper printing the certificates of a website, first as readable details and then as PEM](images/demo.gif)
+<video controls muted loop playsinline preload="none" width="600" height="354"
+       poster="images/demo.webp" aria-label="Animation of Certificate Ripper printing the certificates of a website, first as readable details and then as PEM">
+    <source src="images/demo.webm" type="video/webm">
+</video>
 
 ## Installation
 

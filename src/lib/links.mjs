@@ -1,7 +1,8 @@
 import path from "node:path";
 import MarkdownIt from "markdown-it";
 import anchor from "markdown-it-anchor";
-import { replaceShortcodes } from "./shortcodes.mjs";
+import { htmlTags } from "./raw-html.mjs";
+import { expandShortcodes } from "./shortcodes.mjs";
 
 /**
  * Single source of truth for slugs, `ref` resolution and heading anchors.
@@ -69,26 +70,26 @@ export function refHref(target, page) {
  */
 export function collectAnchors(source, { page, refIndex } = {}) {
   const anchors = new Set();
-  const prepared = replaceShortcodes(source, ({ name, target, problem }) => {
-    if (name !== "ref" || problem) return "\n\n";
+  const { text } = expandShortcodes(source, ({ name, target }) => {
+    if (name !== "ref") return "<div></div>";
     const resolved = refIndex ? resolveRef(target, page, refIndex).page : null;
     return refHref(target, resolved ?? { url: withSlashes(target.split("#")[0]) });
   });
-  const tokens = anchorMarkdown.parse(prepared, {});
+  const tokens = anchorMarkdown.parse(text, {});
 
   for (const token of tokens) {
     if (token.type === "heading_open") {
       const id = token.attrGet("id");
-      if (id) anchors.add(slugify(id));
+      if (id) anchors.add(id);
     }
 
     if (token.type === "html_block") {
-      for (const id of htmlIds(token.content)) anchors.add(slugify(id));
+      for (const id of htmlIds(token.content)) anchors.add(id);
     }
 
     for (const child of token.children ?? []) {
       if (child.type !== "html_inline") continue;
-      for (const id of htmlIds(child.content)) anchors.add(slugify(id));
+      for (const id of htmlIds(child.content)) anchors.add(id);
     }
   }
 
@@ -212,12 +213,10 @@ function isLinkToken(token) {
     (token.type === "html_inline" && /^<a[\s>]/i.test(token.content));
 }
 
-function htmlIds(value) {
-  const ids = [];
-  const matcher = /\bid\s*=\s*(['"])(.*?)\1/gi;
-  let match;
-  while ((match = matcher.exec(value))) ids.push(match[2]);
-  return ids;
+function htmlIds(html) {
+  return htmlTags(html).flatMap(({ end, attributes }) =>
+    end ? [] : attributes.filter(([name, value]) => name === "id" && value).map(([, value]) => value)
+  );
 }
 
 function commonPrefix(a, b) {

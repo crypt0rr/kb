@@ -34,7 +34,7 @@ brew install --cask obsidian
 
 ## Examples
 
-![Obsidian on a desktop with a note next to its graph of linked notes, and a to-do note on a phone](images/example1.png)
+![Obsidian on a desktop with a note next to its graph of linked notes, and a to-do note on a phone](images/example1.webp)
 
 ## URL List
 

@@ -27,7 +27,7 @@ Download newest release from [mp3tag.de](https://www.mp3tag.de/en/download.html)
 
 ## Examples
 
-![Mp3tag with the MP3 files of an album in a list and a side panel to edit the tags and cover art of the selected track](images/example.png)
+![Mp3tag with the MP3 files of an album in a list and a side panel to edit the tags and cover art of the selected track](images/example.webp)
 
 ## URL List
 

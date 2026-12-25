@@ -118,8 +118,8 @@ $ ll out*
 
 {{%resources fa_icon_class="fas fa-file-csv" pattern=".*(csv)"/%}}
 
-![GoodHound busiest paths CSV with five starting groups, their number of users, hops, exploit cost and risk score](images/example1.png)
-![GoodHound summary CSV with 255 non-admins that have a path, 51.8 percent of enabled non-admins, and 747 paths in total](images/example2.png)
+![GoodHound busiest paths CSV with five starting groups, their number of users, hops, exploit cost and risk score](images/example1.webp)
+![GoodHound summary CSV with 255 non-admins that have a path, 51.8 percent of enabled non-admins, and 747 paths in total](images/example2.webp)
 ![GoodHound weakest links CSV listing five links with the number and percentage of attack paths they appear in](images/example3.png)
 
 ## URL List

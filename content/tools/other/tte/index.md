@@ -101,15 +101,24 @@ Ex: ls -a | tte decrypt --typing-speed 2 --ciphertext-colors 008000 00cb00 00ff0
 
 ### Decrypt
 
-![decrypt](images/decrypt.gif)
+<video controls muted loop playsinline preload="none" width="570" height="506"
+       poster="images/decrypt.webp" aria-label="Animation of the decrypt effect, where random green characters change into readable text one by one">
+    <source src="images/decrypt.webm" type="video/webm">
+</video>
 
 ### Fireworks
 
-![fireworks](images/fireworks.gif)
+<video controls muted loop playsinline preload="none" width="570" height="506"
+       poster="images/fireworks.webp" aria-label="Animation of the fireworks effect, where characters shoot up, burst and fall into place as text">
+    <source src="images/fireworks.webm" type="video/webm">
+</video>
 
 ### Pour
 
-![pour](images/pour.gif)
+<video controls muted loop playsinline preload="none" width="570" height="506"
+       poster="images/pour.webp" aria-label="Animation of the pour effect, where characters flow back and forth into place, line by line from the bottom">
+    <source src="images/pour.webm" type="video/webm">
+</video>
 
 ## URL list
 

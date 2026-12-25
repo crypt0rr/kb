@@ -24,7 +24,10 @@ Install via [extensions.gnome.org](https://extensions.gnome.org/extension/1160/d
 ## Examples
 
 ![Dash to Panel taskbar with a menu button and seven numbered app icons at the bottom of a desktop](images/dtp-main-p2.png)
-![Animation of desktops with different Dash to Panel layouts, with the panel at the top or bottom in various colors](images/customizable.gif)
+<video controls muted loop playsinline preload="none" width="1200" height="580"
+       poster="images/customizable.webp" aria-label="Animation of desktops with different Dash to Panel layouts, with the panel at the top or bottom in various colors">
+    <source src="images/customizable.webm" type="video/webm">
+</video>
 
 ### Customizable running indicators
 
@@ -36,7 +39,10 @@ Install via [extensions.gnome.org](https://extensions.gnome.org/extension/1160/d
 
 ### Live previews on hover
 
-![Animation of the mouse moving over taskbar icons, with a small live preview of the window above each icon](images/previews.gif)
+<video controls muted loop playsinline preload="none" width="1200" height="270"
+       poster="images/previews.webp" aria-label="Animation of the mouse moving over taskbar icons, with a small live preview of the window above each icon">
+    <source src="images/previews.webm" type="video/webm">
+</video>
 
 ## URL List
 

@@ -77,7 +77,10 @@ yopass-server -h
 
 ## Examples
 
-![Yopass demo: a message is encrypted, one-time links and a decryption key appear, and a used link says the secret does not exist](images/example.gif)
+<video controls muted loop playsinline preload="none" width="1174" height="532"
+       poster="images/example.webp" aria-label="Yopass demo: a message is encrypted, one-time links and a decryption key appear, and a used link says the secret does not exist">
+    <source src="images/example.webm" type="video/webm">
+</video>
 
 ## URL List
 

@@ -19,7 +19,10 @@ Download newest release from [Github.com](https://github.com/markrussinovich/Tas
 
 ## Examples
 
-![Animation of the Task Manager CPU view, where the load on 420 virtual processors forms a picture that scrolls sideways](images/example.gif)
+<video controls muted loop playsinline preload="none" width="500" height="420"
+       poster="images/example.webp" aria-label="Animation of the Task Manager CPU view, where the load on 420 virtual processors forms a picture that scrolls sideways">
+    <source src="images/example.webm" type="video/webm">
+</video>
 
 ## URL List
 

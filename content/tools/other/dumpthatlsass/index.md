@@ -29,7 +29,7 @@ Start CMD or PowerShell as (local) administrator.
 
 ## Examples
 
-![Command prompt where MiniDump.exe lists handles to the LSASS process and reports a temporary file as output](images/example1.png)
+![Command prompt where MiniDump.exe lists handles to the LSASS process and reports a temporary file as output](images/example1.webp)
 
 ## URL list
 

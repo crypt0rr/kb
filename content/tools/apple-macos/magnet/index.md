@@ -20,7 +20,7 @@ Download newest release from [apps.apple.com](https://apps.apple.com/app/magnet/
 ## Examples
 
 ![Magnet diagram of windows snapped into quarters and halves, with the matching control and option key shortcuts](images/example-1.png)
-![Magnet menu in the macOS menu bar listing window positions such as halves, quarters and thirds with their shortcuts](images/example-2.png)
+![Magnet menu in the macOS menu bar listing window positions such as halves, quarters and thirds with their shortcuts](images/example-2.webp)
 
 ## URL List
 

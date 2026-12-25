@@ -1,18 +1,24 @@
-import { readFileSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import {
+  collectMarkdownTargets,
+  createContentResolver,
+  splitTarget
+} from "../src/lib/content-graph.mjs";
 import { buildContentIndex } from "../src/lib/content-index.mjs";
 import {
   ignoredContentDirectories,
   ignoredContentFiles,
   isIgnoredContentPath,
   isPortableName,
-  isPrivateContentPath
+  isPrivateContentPath,
+  publishProblem
 } from "../src/lib/content-paths.mjs";
 import { isValidDateValue } from "../src/lib/date.mjs";
 import { collectExternalMediaSources, describeExternalSource } from "../src/lib/external-media.mjs";
 import { createRefIndex, resolveRef, slash } from "../src/lib/links.mjs";
 import { parseCascade } from "../src/lib/metadata.mjs";
+import { findRawHtmlProblems } from "../src/lib/raw-html.mjs";
 import {
   findShortcodes,
   isValidYoutubeId,
@@ -26,6 +32,10 @@ const root = process.cwd();
 const contentDir = path.join(root, "content");
 const policyFile = path.join(root, "scripts", "content-policy.json");
 const maxBytes = 25 * 1024 * 1024;
+// npm run smoke also limits all images of one page together. An SVG file is only
+// covered by that, because a page may link to a large one without loading it.
+const maxImageBytes = 1024 * 1024;
+const pageImage = /\.(?:avif|gif|jpe?g|png|webp)$/i;
 const maxWarnings = Number(process.env.CHECK_CONTENT_MAX_WARNINGS ?? 30);
 const reportedExtensions = new Set([
   ".bat",
@@ -45,14 +55,32 @@ const reportedExtensions = new Set([
   ".zip"
 ]);
 const pageStatuses = new Set(["active", "deprecated", "archived"]);
+// The frontmatter fields the site reads, by their lower-case name.
+const pageFields = new Map(
+  [
+    "title",
+    "description",
+    "date",
+    "lastReviewed",
+    "draft",
+    "hidden",
+    "weight",
+    "tags",
+    "status",
+    "platforms",
+    "cascade"
+  ].map((field) => [field.toLowerCase(), field])
+);
 
 const contentFiles = [];
+const contentFolders = [];
 const pages = [];
 const errors = [];
 const allowedWarnings = [];
 const reportedMetadataErrors = new Set();
 const flagged = new Map();
-const resourcePatterns = new Map();
+// Absolute paths of the files that a page shows, links or lists.
+const usedFiles = new Set();
 const policy = await readPolicy();
 const allowedAssetWarnings = (policy.allowedAssetWarnings ?? []).map((entry) => ({
   matcher: globToRegExp(entry.path),
@@ -63,7 +91,8 @@ await walk(contentDir);
 await parsePages();
 validatePages();
 validateRefsAndShortcodes();
-validateExternalMedia();
+validateRawHtml();
+validateTargets();
 validateAssets();
 await printAssetSummary();
 await validateDownloadSources();
@@ -101,7 +130,14 @@ async function walk(dir) {
       );
     }
 
+    const problem = publishProblem(relative, entry);
+    if (problem) {
+      errors.push(`content/${relative}: ${problem}`);
+      continue;
+    }
+
     if (entry.isDirectory()) {
+      contentFolders.push(absolute);
       await walk(absolute);
       continue;
     }
@@ -136,6 +172,7 @@ function parsePages() {
       effectiveFrontmatter: record.effectiveFrontmatter,
       metadataProvenance: record.metadataProvenance,
       metadataErrors: record.metadataErrors,
+      lineOffset: record.lineOffset,
       body: record.body
     });
   }
@@ -155,6 +192,8 @@ function validatePages() {
         errors.push(metadataError);
       }
     }
+
+    validateFields(page.frontmatter, page.relativeFile);
 
     if (page.url !== "/" && !String(page.frontmatter.title ?? "").trim()) {
       errors.push(`${page.relativeFile}: missing frontmatter title`);
@@ -202,6 +241,7 @@ function validatePages() {
     ) {
       try {
         const cascade = parseCascade(page.frontmatter.cascade, page.relativeFile);
+        validateFields(cascade, page.relativeFile, "cascade.");
         validateCascadeFields(cascade, page.relativeFile);
       } catch (error) {
         errors.push(error.message);
@@ -214,6 +254,23 @@ function validatePages() {
   for (const [url, files] of urls) {
     if (files.length > 1) {
       errors.push(`duplicate URL ${url}: ${files.join(", ")}`);
+    }
+  }
+}
+
+// The site only acts on the booleans true and false and on the exact field name,
+// so `draft: yes` or `Draft: true` would publish the page.
+function validateFields(frontmatter, file, prefix = "") {
+  for (const field of Object.keys(frontmatter)) {
+    const known = pageFields.get(field.toLowerCase());
+    if (known && known !== field) {
+      errors.push(`${file}: ${prefix}${field} must be written as ${known}`);
+    }
+  }
+
+  for (const field of ["draft", "hidden"]) {
+    if (frontmatter[field] !== undefined && typeof frontmatter[field] !== "boolean") {
+      errors.push(`${file}: ${prefix}${field} must be true or false, without quotes`);
     }
   }
 }
@@ -300,11 +357,9 @@ function validateRefsAndShortcodes() {
     const draft = page.effectiveFrontmatter.draft === true;
     const refIndex = draft ? draftRefIndex : publishedRefIndex;
     const shortcodes = findShortcodes(page.body);
-    const lineOffset = shortcodes.length ? bodyLineOffset(page) : 0;
-    const resourceRegexes = new Map();
 
     for (const { name, args, attrs, target, line, end, problem } of shortcodes) {
-      const location = `${page.relativeFile}:${line + lineOffset}`;
+      const location = `${page.relativeFile}:${line + page.lineOffset}`;
       if (problem) {
         errors.push(`${location}: ${problem}`);
         continue;
@@ -316,30 +371,30 @@ function validateRefsAndShortcodes() {
       if (name === "ref") {
         const resolved = resolveRef(target, page, refIndex);
         if (!resolved.page) {
-          errors.push(`${page.relativeFile}: unresolved ref ${target}`);
+          errors.push(`${location}: unresolved ref ${target}`);
         } else if (resolved.ambiguous) {
           const urls = resolved.candidates.map((candidate) => candidate.url).join(", ");
-          errors.push(`${page.relativeFile}: ambiguous ref ${target} matches ${urls}; use a path`);
+          errors.push(`${location}: ambiguous ref ${target} matches ${urls}; use a path`);
         }
       }
 
       if (name === "youtube" && !isValidYoutubeId(args)) {
-        errors.push(`${page.relativeFile}: youtube shortcode requires a safe video id`);
+        errors.push(`${location}: youtube shortcode requires a safe video id`);
       }
 
       if (name === "gist" && !parseGistReference(args)) {
-        errors.push(`${page.relativeFile}: gist shortcode requires an owner and gist id`);
+        errors.push(`${location}: gist shortcode requires an owner and gist id`);
       }
 
       if (name === "resources" || name === "attachments") {
         const directory = resourceDirectory(attrs.directory);
-        const resources = resourceRegexes.get(directory) ?? [];
-        const pattern = attrs.pattern ? safeRegex(attrs.pattern, page.relativeFile) : null;
-        resources.push({ pattern });
-        resourceRegexes.set(directory, resources);
+        const valid = !attrs.pattern || isValidPattern(attrs.pattern, location);
+        const pageDir = path.join(contentDir, page.slug);
+        // One error is enough: a broken pattern does not also make its files unused.
+        const files = listResourceFiles(pageDir, valid ? attrs : { directory });
+        for (const file of files) usedFiles.add(path.join(pageDir, "files", directory, file));
 
-        const pageDir = path.join(contentDir, page.sourceDir);
-        if (!draft && pattern !== false && !listResourceFiles(pageDir, attrs).length) {
+        if (!draft && valid && !files.length) {
           errors.push(
             `${location}: ${name} shortcode matches no file in files/${directory && `${directory}/`}`
           );
@@ -351,48 +406,66 @@ function validateRefsAndShortcodes() {
     if (count("notice") !== count("/notice")) {
       errors.push(`${page.relativeFile}: unbalanced notice shortcode`);
     }
-
-    if (resourceRegexes.size) {
-      for (const [directory, patterns] of resourceRegexes) {
-        resourcePatterns.set(
-          resourceKey(page.sourceDir, directory),
-          patterns.filter((item) => item.pattern !== false)
-        );
-      }
-    }
   }
 }
 
-function validateExternalMedia() {
+function validateRawHtml() {
   for (const page of pages) {
-    const sources = collectExternalMediaSources(page.body);
-    if (!sources.length) continue;
-
-    const lineOffset = bodyLineOffset(page);
-    for (const source of sources) {
-      errors.push(`${page.relativeFile}:${source.line + lineOffset}: ${describeExternalSource(source)}`);
+    for (const { line, message } of findRawHtmlProblems(page.body)) {
+      errors.push(`${page.relativeFile}:${line + page.lineOffset}: ${message}`);
     }
   }
 }
 
-// Page bodies exclude frontmatter and are trimmed; map body lines back to file lines.
-function bodyLineOffset(page) {
-  try {
-    const raw = readFileSync(page.file, "utf8");
-    const start = raw.lastIndexOf(page.body);
-    return start === -1 ? 0 : raw.slice(0, start).split("\n").length - 1;
-  } catch {
-    return 0;
+function validateTargets() {
+  const resolver = createContentResolver({ root, contentRoot: contentDir, pages });
+
+  for (const page of pages) {
+    const targets = collectMarkdownTargets(page.body);
+
+    for (const source of collectExternalMediaSources(page.body, targets)) {
+      errors.push(
+        `${page.relativeFile}:${source.line + page.lineOffset}: ${describeExternalSource(source)}`
+      );
+    }
+
+    // Files of drafts are published too, so a draft counts as a page that uses them.
+    const pageDir = path.join(contentDir, page.slug);
+    for (const { value, shortcode } of targets) {
+      const target = shortcode ? null : resolver.resolve(splitTarget(value).path, pageDir, page);
+      if (target?.file) usedFiles.add(target.file);
+    }
   }
 }
 
 function validateAssets() {
+  // The build writes a page as <url>index.html, so a file cannot have that name
+  // or the name of the page's folder, and a folder cannot have the first name.
+  const pagePaths = new Map(
+    pages.flatMap(({ url }) => [
+      [url.slice(1, -1), url],
+      [`${url.slice(1)}index.html`, url]
+    ])
+  );
+  const pageProblem = (file) => {
+    const url = pagePaths.get(slash(path.relative(contentDir, file)));
+    return url && `${slash(path.relative(root, file))}: the build writes the page ${url} here; rename it`;
+  };
+
+  for (const folder of contentFolders) {
+    const problem = path.basename(folder) === "index.html" && pageProblem(folder);
+    if (problem) errors.push(problem);
+  }
+
   for (const file of contentFiles) {
     const relative = slash(path.relative(root, file));
     const entryName = path.basename(file);
     const extension = path.extname(entryName).toLowerCase();
 
-    if (extension === ".html" || extension === ".htm") {
+    const problem = pageProblem(file);
+    if (problem) {
+      errors.push(problem);
+    } else if (extension === ".html" || extension === ".htm") {
       errors.push(
         `${relative}: the site's Content-Security-Policy blocks inline scripts and styles in published HTML; offer it as a zip`
       );
@@ -408,42 +481,25 @@ function validateAssets() {
 
 async function printAssetSummary() {
   const oversized = [];
-  const filesDirAssets = [];
 
   for (const file of contentFiles) {
     const relative = slash(path.relative(root, file));
-    const entryName = path.basename(file);
     const size = (await stat(file)).size;
 
     if (size > maxBytes) {
       oversized.push(`${relative} (${formatBytes(size)})`);
     }
 
-    if (relative.includes("/files/")) {
-      filesDirAssets.push({ file, relative, entryName });
+    if (!relative.includes("/files/") && pageImage.test(relative) && size > maxImageBytes) {
+      errors.push(
+        `${relative}: ${formatBytes(size)} is too large for an image on a page (at most ${formatBytes(maxImageBytes)}); save it smaller or as WebP`
+      );
     }
+    if (!usedFiles.has(file)) reportAssetFinding(relative, "no page uses this file");
   }
 
   for (const [extension, files] of [...flagged.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     console.log(`${extension}: ${files.length} content asset(s)`);
-  }
-
-  for (const asset of filesDirAssets) {
-    const resourceLocation = resourceLocationForAsset(asset.file);
-    if (!resourceLocation) continue;
-
-    const patterns = resourcePatterns.get(
-      resourceKey(resourceLocation.pageDir, resourceLocation.directory)
-    );
-    if (!patterns?.length) {
-      reportAssetFinding(asset.relative, "file is not referenced by a resources shortcode");
-      continue;
-    }
-
-    const matched = patterns.some(({ pattern }) => !pattern || pattern.test(asset.entryName));
-    if (!matched) {
-      reportAssetFinding(asset.relative, "file does not match any resources shortcode pattern");
-    }
   }
 
   if (oversized.length) {
@@ -468,7 +524,7 @@ function reportAssetFinding(relative, reason) {
   }
 
   errors.push(
-    `${message}; reference it with a resources/attachments shortcode or add an allowedAssetWarnings entry`
+    `${message}; show it, link it or list it with a resources/attachments shortcode, delete it, or add an allowedAssetWarnings entry`
   );
 }
 
@@ -530,28 +586,14 @@ function escapeRegExp(value) {
   return value.replace(/[\\^$+?.()|[\]{}]/g, "\\$&");
 }
 
-function safeRegex(pattern, source) {
+function isValidPattern(pattern, location) {
   try {
-    return new RegExp(pattern);
+    new RegExp(pattern);
+    return true;
   } catch (error) {
-    errors.push(`${source}: invalid resources pattern ${pattern}: ${error.message}`);
+    errors.push(`${location}: invalid resources pattern ${pattern}: ${error.message}`);
     return false;
   }
-}
-
-function resourceLocationForAsset(file) {
-  const parts = path.relative(contentDir, file).split(path.sep);
-  const filesIndex = parts.lastIndexOf("files");
-  if (filesIndex <= 0 || filesIndex === parts.length - 1) return null;
-
-  return {
-    pageDir: slash(parts.slice(0, filesIndex).join(path.sep)),
-    directory: slash(parts.slice(filesIndex + 1, -1).join(path.sep))
-  };
-}
-
-function resourceKey(pageDir, directory) {
-  return `${pageDir}\0${directory}`;
 }
 
 function formatBytes(bytes) {

@@ -59,17 +59,46 @@ export function findShortcodes(source) {
 }
 
 /**
- * Replace every shortcode outside code with the result of `replace(shortcode)`.
+ * Replace every shortcode outside code with `render(shortcode)`: the address of
+ * the page for a `ref`, and an HTML element for any other shortcode.
+ *
+ * The renderer and the checks all prepare a page here, so Markdown reads the
+ * text around a shortcode the same way in each of them. `lines` holds the line
+ * in the source for every line of `text`.
  */
-export function replaceShortcodes(source, replace) {
+export function expandShortcodes(source, render) {
   const text = String(source);
+  const lines = [1];
   let output = "";
   let position = 0;
+  let line = 1;
+  const append = (part, step) => {
+    output += part;
+    for (const _ of part.matchAll(/\n/g)) lines.push((line += step));
+  };
+
   for (const shortcode of findShortcodes(text)) {
-    output += text.slice(position, shortcode.start) + replace(shortcode);
-    position = shortcode.end;
+    const { name, start, end } = shortcode;
+    append(text.slice(position, start), 1);
+    line += text.slice(start, end).split("\n").length - 1;
+    append(name === "ref" ? render(shortcode) : renderBlock(text, shortcode, render), 0);
+    position = end;
   }
-  return output + text.slice(position);
+  append(text.slice(position), 1);
+  return { text: output, lines };
+}
+
+// Every shortcode except `ref` is a raw HTML block. Markdown only ends such a
+// block at a blank line, so without one the text after it would not be parsed.
+// The blank lines repeat the indentation and quote markers of the shortcode's
+// line, so the block stays in the list item or quote it is written in.
+function renderBlock(text, shortcode, render) {
+  const line = text.slice(0, shortcode.start).split("\n").at(-1) ?? "";
+  const prefix = line.match(/^(?:[ \t>]|(?:[-*+]|\d+[.)])[ \t])*/)?.[0] ?? "";
+  const blank = `\n${prefix.replace(/[^ \t>]/g, " ")}`.repeat(2);
+  // On one line and never empty, so the result does not change how the page parses.
+  const html = render(shortcode).replace(/\s+/g, " ") || "<div></div>";
+  return `${line === prefix ? "" : blank}${html}${blank}`;
 }
 
 function parseShortcode(text, start) {

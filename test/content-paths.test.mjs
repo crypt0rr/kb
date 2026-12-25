@@ -84,7 +84,7 @@ test("resources shortcode never lists dot-segment files", async () => {
     await writeFile(path.join(filesDir, ".gitkeep"), "");
 
     const script = `const { renderPage } = await import(${JSON.stringify(contentModule)});
-process.stdout.write(renderPage({ body: "{{% resources %}}", sourceDir: "tools/x", url: "/tools/x/" }));`;
+process.stdout.write(renderPage({ body: "{{% resources %}}", slug: "tools/x", url: "/tools/x/" }));`;
     const { stdout } = await execFileAsync(
       process.execPath,
       ["--input-type=module", "--eval", script],

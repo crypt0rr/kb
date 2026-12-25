@@ -96,7 +96,10 @@ ddosify [FLAG]
 
 ## Examples
 
-![Animation of a ddosify load test with 100 requests, ending with success count, average durations and status codes](images/ddosify-quick-start.gif)
+<video controls muted loop playsinline preload="none" width="1200" height="606"
+       poster="images/ddosify-quick-start.webp" aria-label="Animation of a ddosify load test with 100 requests, ending with success count, average durations and status codes">
+    <source src="images/ddosify-quick-start.webm" type="video/webm">
+</video>
 
 ## URL List
 

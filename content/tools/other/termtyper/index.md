@@ -51,7 +51,8 @@ pip3 install .
 
 ### Demo
 
-<video controls width="1000">
+<video controls playsinline preload="metadata" width="1920" height="1080"
+       aria-label="A recording of termtyper: a typing test in the terminal, and the main menu with Start Typing, Getting Started, Settings and Quit.">
     <source src="images/demo.mp4"
             type="video/mp4">
     Sorry, your browser doesn't support embedded videos.

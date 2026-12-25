@@ -29,7 +29,7 @@ Lightning-fast access to your menu bar items is now possible with Quick Reveal. 
 
 The Bartender Bar is back! Access your hidden menu bar items in the Bartender Bar beneath the menu bar. Great if you need more room for all your menu bar apps.
 
-![Bartender Bar showing the hidden menu bar icons in a separate bar below the macOS menu bar](images/BartenderBar2x.png)
+![Bartender Bar showing the hidden menu bar icons in a separate bar below the macOS menu bar](images/BartenderBar2x.webp)
 
 ### Menu Bar Item Spacing
 
@@ -42,7 +42,7 @@ Reduce the space between menu bar items using Bartender, allowing you to have th
 Quick Search will change the way you use your menu bar apps.
 Instantly find, show, and activate menu bar items, all from your keyboard.
 
-![Bartender Quick Search with the letters dr typed and matching menu bar items, Dropbox selected first](images/QuickSearchBack2x.png)
+![Bartender Quick Search with the letters dr typed and matching menu bar items, Dropbox selected first](images/QuickSearchBack2x.webp)
 
 ### Triggers
 

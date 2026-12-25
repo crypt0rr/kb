@@ -27,9 +27,9 @@ Download newest release from [imageoptim.com](https://imageoptim.com/mac)
 
 ## Examples
 
-![ImageOptim window with one optimized JPEG file, its size and the savings in percent](images/example1.png)
-![ImageOptim General preferences with the enabled optimization tools and options to strip PNG and JPEG metadata](images/example2.png)
-![ImageOptim Quality preferences with lossy minification off and the JPEG, PNG and GIF quality sliders disabled](images/example3.png)
+![ImageOptim window with one optimized JPEG file, its size and the savings in percent](images/example1.webp)
+![ImageOptim General preferences with the enabled optimization tools and options to strip PNG and JPEG metadata](images/example2.webp)
+![ImageOptim Quality preferences with lossy minification off and the JPEG, PNG and GIF quality sliders disabled](images/example3.webp)
 ![ImageOptim Optimisation level preferences with a slider from Fast to Insane, set to Extra](images/example4.png)
 
 ## URL List

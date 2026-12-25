@@ -25,11 +25,11 @@ Install via [extensions.gnome.org](https://extensions.gnome.org/extension/3628/a
 
 [Dash-to-panel]({{< ref "dash-to-panel" >}})
 
-![ArcMenu opened from a taskbar at the bottom of the screen, with apps on the left and folders and settings on the right](images/ArcMenu_Banner.png)
+![ArcMenu opened from a taskbar at the bottom of the screen, with apps on the left and folders and settings on the right](images/ArcMenu_Banner.webp)
 
 ### ArcMenu integrated with Dash-to-Dock
 
-![ArcMenu opened from a vertical dock on the left, with a search bar, pinned apps and shortcuts as large icons](images/ArcMenu_Dash-to-Dock.png)
+![ArcMenu opened from a vertical dock on the left, with a search bar, pinned apps and shortcuts as large icons](images/ArcMenu_Dash-to-Dock.webp)
 
 ## URL List
 

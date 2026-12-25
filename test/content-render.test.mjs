@@ -9,6 +9,7 @@ import { buildContentIndex } from "../src/lib/content-index.mjs";
 import { parseFrontmatter } from "../src/lib/frontmatter.mjs";
 import { MAX_HIGHLIGHT_LENGTH, highlightCode, highlightLanguage } from "../src/lib/highlight.mjs";
 import { collectAnchors, createMarkdown, createRefIndex } from "../src/lib/links.mjs";
+import { findRawHtmlProblems } from "../src/lib/raw-html.mjs";
 import { isValidYoutubeId, parseGistReference } from "../src/lib/shortcodes.mjs";
 import { contentRoot, walkMarkdownFiles } from "./helpers/corpus.mjs";
 
@@ -183,7 +184,7 @@ test("lists resources whose pattern contains braces", async () => {
     const html = renderPage({
       ...page('{{% resources title="50%}} {{off" pattern="tool-[0-9]{2}\\.zip" /%}}'),
       url: "/fixture/",
-      sourceDir: path.relative(contentRoot, directory)
+      slug: path.relative(contentRoot, directory)
     });
 
     assert.match(html, /<section class="resources"><h2>50%\}\} \{\{off<\/h2>/);
@@ -202,7 +203,7 @@ test("renders Markdown directly around block shortcodes", async () => {
     await writeFile(path.join(directory, "files", "tool.zip"), "a");
     const fixture = {
       url: "/fixture/",
-      sourceDir: path.relative(contentRoot, directory),
+      slug: path.relative(contentRoot, directory),
       children: [{ url: "/fixture/child/", title: "Child", frontmatter: {}, children: [] }]
     };
     const blocks = {
@@ -222,6 +223,29 @@ test("renders Markdown directly around block shortcodes", async () => {
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test("lists visible children down to the requested depth", () => {
+  const child = (name, extra = {}) => ({
+    url: `/fixture/${name}/`,
+    title: name,
+    description: `About ${name}`,
+    frontmatter: {},
+    children: [],
+    ...extra
+  });
+  const children = [
+    child("a", { children: [child("a/b"), child("a/hidden", { frontmatter: { hidden: true } })] }),
+    child("hidden", { frontmatter: { hidden: true } }),
+    child("c")
+  ];
+  const links = (shortcode) =>
+    [...renderPage({ ...page(shortcode), children }).matchAll(/<a href="([^"]*)"/g)].map(([, href]) => href);
+
+  assert.deepEqual(links("{{% children %}}"), ["/fixture/a/", "/fixture/c/"]);
+  assert.deepEqual(links('{{% children depth="2" %}}'), ["/fixture/a/", "/fixture/a/b/", "/fixture/c/"]);
+  assert.doesNotMatch(renderPage({ ...page("{{% children %}}"), children }), /About/);
+  assert.match(renderPage({ ...page('{{% children description="true" %}}'), children }), /<p>About a<\/p>/);
 });
 
 test("keeps block shortcodes inside their list item or quote", () => {
@@ -249,6 +273,33 @@ test("keeps block shortcodes inside their list item or quote", () => {
       .replace(/(^|>) | (?=<\/|<li|$)/g, "$1");
 
     assert.equal(html, expected, source);
+  }
+});
+
+test("reads the text around a shortcode the same way as the raw HTML check", () => {
+  const script = '<script src="x.js"></script>';
+  const live = [
+    [`{{% notice info %}}<div>\n~~~html\n${script}\n~~~\n</div>\n{{% /notice %}}`, 3],
+    [`<div>\n{{< ref "awk" >}}\n~~~\n${script}\n~~~\n</div>`, 4],
+    [`- {{< youtube abc >}}<div>\n  ~~~\n  ${script}\n  ~~~\n  </div>`, 3]
+  ];
+  const code = [
+    [`{{% notice info %}}\nText\n{{% /notice %}}\n    ${script}`],
+    // What a shortcode lists, if anything, does not change the text after it.
+    [`- Item\n{{% children %}}\n    ${script}`, []],
+    [
+      `{{% children description="true" %}}\n~~~\n${script}\n~~~`,
+      [{ url: "/a/", title: "A", description: "One\n\n~~~", frontmatter: {}, children: [] }]
+    ]
+  ];
+
+  for (const [body, line] of live) {
+    assert.match(renderPage(page(body)), /<script/, body);
+    assert.deepEqual(findRawHtmlProblems(body).map((problem) => problem.line), [line], body);
+  }
+  for (const [body, children] of code) {
+    assert.doesNotMatch(renderPage({ ...page(body), children }), /<script/, body);
+    assert.deepEqual(findRawHtmlProblems(body), [], body);
   }
 });
 
