@@ -114,7 +114,7 @@ test("requires a source for every type that is not plain data", () => {
   for (const name of ["a.exe", "a.PS1", "a.xls", "a.zip", "a.tar.gz", "a.nse", "a.c", "PwnKit", "tool-0.12.4"]) {
     assert.equal(needsSource(`content/x/files/${name}`), true, name);
   }
-  for (const name of ["a.txt", "a.CSV", "a.png", "a.mp4", "a.pdf"]) {
+  for (const name of ["a.txt", "a.CSV", "a.png", "a.mp4", "a.webm", "a.pdf"]) {
     assert.equal(needsSource(`content/x/files/${name}`), false, name);
   }
 });

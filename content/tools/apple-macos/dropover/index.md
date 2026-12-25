@@ -21,7 +21,7 @@ Download from [Apple AppStore](https://apps.apple.com/us/app/dropover/id13556790
 
 Please check developer website for live examples at [Dropoverapp.com](https://dropoverapp.com/).
 
-![Dropover shelf floating over a Finder window and holding a spreadsheet file that was dragged onto it](images/example.png)
+![Dropover shelf floating over a Finder window and holding a spreadsheet file that was dragged onto it](images/example.webp)
 
 ## URL List
 

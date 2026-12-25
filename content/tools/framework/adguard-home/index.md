@@ -66,7 +66,10 @@ Options:
 
 ## Examples
 
-![Animated tour of AdGuard Home with the statistics dashboard, the blocklist filters and the DNS query log](images/example.gif)
+<video controls muted loop playsinline preload="none" width="800" height="508"
+       poster="images/example.webp" aria-label="Animated tour of AdGuard Home with the statistics dashboard, the blocklist filters and the DNS query log">
+    <source src="images/example.webm" type="video/webm">
+</video>
 
 ### API usage
 

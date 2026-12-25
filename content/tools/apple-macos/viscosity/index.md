@@ -87,11 +87,11 @@ Download newest release from [sparklabs.com](https://www.sparklabs.com/viscosity
 
 ## Examples
 
-![Viscosity connection settings over a desktop, General tab with name, remote server, port, protocol and device](images/example1.png)
-![Viscosity menu opened from the macOS menu bar, with one connected VPN and several disconnected ones](images/example2.png)
-![Viscosity Preferences with the list of VPN connections, next to the Details window with a traffic graph](images/example3.png)
-![Viscosity Appearance preferences in dark mode with a list of menu icon styles in different colors](images/example4.png)
-![Viscosity Details window over a desktop, with connection status, connected time, IP addresses and a traffic graph](images/example5.png)
+![Viscosity connection settings over a desktop, General tab with name, remote server, port, protocol and device](images/example1.webp)
+![Viscosity menu opened from the macOS menu bar, with one connected VPN and several disconnected ones](images/example2.webp)
+![Viscosity Preferences with the list of VPN connections, next to the Details window with a traffic graph](images/example3.webp)
+![Viscosity Appearance preferences in dark mode with a list of menu icon styles in different colors](images/example4.webp)
+![Viscosity Details window over a desktop, with connection status, connected time, IP addresses and a traffic graph](images/example5.webp)
 
 ### Powerful Connections
 
@@ -107,7 +107,7 @@ Viscosity has a clear and intuitive interface for monitoring your VPN connection
 
 Viscosity's unobtrusive main menu provides an instant overview of your VPN connections, making it a breeze to monitor connection details in real-time. When more information is needed, Viscosity's powerful Details window provides a stylish traffic graph and detailed connection statistics.
 
-![Close-up of the Viscosity Details window with status, connected time and a graph of incoming and outgoing traffic](images/details.png)
+![Close-up of the Viscosity Details window with status, connected time and a graph of incoming and outgoing traffic](images/details.webp)
 
 ### Intuitive Editor
 
@@ -115,7 +115,7 @@ Viscosity takes the complexity out of editing VPN connections, while also adding
 
 Easily configure everything from network settings to complex multi-factor authentication. Viscosity's powerful DNS modes and traffic routing are also readily accessible to ensure that traffic goes where you want. Power users are also accommodated, with scripting and advanced command support.
 
-![Viscosity connection editor with tabs for General, Authentication, Options, Networking, Transport and Advanced](images/editor.png)
+![Viscosity connection editor with tabs for General, Authentication, Options, Networking, Transport and Advanced](images/editor.webp)
 
 ## URL List
 

@@ -78,7 +78,7 @@ Arguments:
 
 ## Examples
 
-![vimdiff with two files side by side, highlighting the lines that exist in only one of them](images/example.png)
+![vimdiff with two files side by side, highlighting the lines that exist in only one of them](images/example.webp)
 
 ## URL List
 

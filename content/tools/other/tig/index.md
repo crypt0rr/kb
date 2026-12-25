@@ -48,7 +48,7 @@ Options:
 
 ## Examples
 
-![Tig in a terminal with the commit history on the left and the diff of the selected commit on the right](images/example.png)
+![Tig in a terminal with the commit history on the left and the diff of the selected commit on the right](images/example.webp)
 
 ## URL List
 

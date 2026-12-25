@@ -36,11 +36,11 @@ brew install aria2 cabextract wimlib cdrtools minacle/chntpw/chntpw
 
 Select the right package you want to download on [UUPdump.net](https://uupdump.net/known.php)
 
-![UUP dump home page with a search field and quick options for the latest Windows builds per architecture](images/example.png)
-![UUP dump step to choose the language for a Windows 11 Insider Preview build](images/example2.png)
+![UUP dump home page with a search field and quick options for the latest Windows builds per architecture](images/example.webp)
+![UUP dump step to choose the language for a Windows 11 Insider Preview build](images/example2.webp)
 ![UUP dump step to choose the Windows edition, with Windows Pro selected](images/example3.png)
-![UUP dump summary page with download and convert to ISO selected and a button to create the download package](images/example4.png)
-![Firefox dialog to save the zip archive that UUP dump created with the download and conversion scripts](images/example5.png)
+![UUP dump summary page with download and convert to ISO selected and a button to create the download package](images/example4.webp)
+![Firefox dialog to save the zip archive that UUP dump created with the download and conversion scripts](images/example5.webp)
 
 ## Examples
 

@@ -19,7 +19,7 @@ Download newest release from [obdev.at](https://www.obdev.at/products/microsnitc
 
 ## Examples
 
-![Micro Snitch menu in the macOS menu bar listing the built-in microphone and FaceTime camera as active devices](images/example.jpg)
+![Micro Snitch menu in the macOS menu bar listing the built-in microphone and FaceTime camera as active devices](images/example.webp)
 
 ## URL List
 

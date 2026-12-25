@@ -19,7 +19,7 @@ Download newest release from [obdev.at](https://www.obdev.at/products/littlesnit
 
 ## Examples
 
-![Little Snitch with connections per app, a map of Europe that shows where they go, and a traffic summary](images/example.png)
+![Little Snitch with connections per app, a map of Europe that shows where they go, and a traffic summary](images/example.webp)
 
 ## URL List
 

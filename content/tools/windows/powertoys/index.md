@@ -27,8 +27,8 @@ Please read full capabilities at [learn.microsoft.com](https://learn.microsoft.c
 
 ## Examples
 
-![PowerToys welcome window with a list of the utilities, such as Color Picker, FancyZones and PowerRename](images/example1.png)
-![PowerToys settings for File Explorer add-ons, with switches for SVG, Markdown, source code, PDF and G-code previews](images/example2.png)
+![PowerToys welcome window with a list of the utilities, such as Color Picker, FancyZones and PowerRename](images/example1.webp)
+![PowerToys settings for File Explorer add-ons, with switches for SVG, Markdown, source code, PDF and G-code previews](images/example2.webp)
 
 ## URL List
 

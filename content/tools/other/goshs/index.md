@@ -140,7 +140,7 @@ INFO   [2024-11-15 19:54:14] SHA-1   Fingerprint: 3B 03 7E 3B AF 5D 81 34 89 BA 
 INFO   [2024-11-15 19:54:35] 127.0.0.1:57116 - [200] - "GET / HTTP/2.0"
 ```
 
-![goshs](images/goshs.png)
+![goshs](images/goshs.webp)
 
 ## URL list
 

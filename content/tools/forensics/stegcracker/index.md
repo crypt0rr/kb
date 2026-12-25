@@ -74,7 +74,10 @@ optional arguments:
 
 ## Examples
 
-![Animation of StegCracker trying the rockyou wordlist on a JPEG until it finds the password and writes the hidden file](images/stegcracker.gif)
+<video controls muted loop playsinline preload="none" width="650" height="250"
+       poster="images/stegcracker.webp" aria-label="Animation of StegCracker trying the rockyou wordlist on a JPEG until it finds the password and writes the hidden file">
+    <source src="images/stegcracker.webm" type="video/webm">
+</video>
 
 ## URL List
 

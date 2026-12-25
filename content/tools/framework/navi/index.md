@@ -100,7 +100,10 @@ search
 
 ## Examples
 
-![Animation of Navi in a terminal, searching the cheatsheet, running the chosen command and picking files for git add](images/navi.gif)
+<video controls muted loop playsinline preload="none" width="800" height="374"
+       poster="images/navi.webp" aria-label="Animation of Navi in a terminal, searching the cheatsheet, running the chosen command and picking files for git add">
+    <source src="images/navi.webm" type="video/webm">
+</video>
 
 ## URL List
 

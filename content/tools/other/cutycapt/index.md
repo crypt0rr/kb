@@ -68,7 +68,7 @@ CutyCapt --url=http://www.example.org/ --out=localfile.png
 cutycapt --url=https://kali.org --out=kali.png
 ```
 
-![CutyCapt capture of the Kali Linux website with the dragon logo on a blue background](images/kali.png)
+![CutyCapt capture of the Kali Linux website with the dragon logo on a blue background](images/kali.webp)
 
 ## URL List
 

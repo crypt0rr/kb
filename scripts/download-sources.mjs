@@ -26,6 +26,7 @@ const dataExtensions = new Set([
   ".png",
   ".svg",
   ".txt",
+  ".webm",
   ".webp",
   ".xlsx",
   ".xml"

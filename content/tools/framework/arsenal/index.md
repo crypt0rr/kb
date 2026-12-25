@@ -23,7 +23,10 @@ cd arsenal
 
 ## Examples
 
-![Animation of Arsenal in a terminal, filtering a list of pentest commands by search term and then showing its help text](images/arsenal.gif)
+<video controls muted loop playsinline preload="none" width="800" height="486"
+       poster="images/arsenal.webp" aria-label="Animation of Arsenal in a terminal, filtering a list of pentest commands by search term and then showing its help text">
+    <source src="images/arsenal.webm" type="video/webm">
+</video>
 
 ### Pentesting Active Directory
 

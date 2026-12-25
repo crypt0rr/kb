@@ -22,11 +22,11 @@ Download newest version of [Tony](https://www.sonicvisualiser.org/tony/download.
 
 ### Visualiser
 
-![Sonic Visualiser](images/example1.png)
+![Sonic Visualiser](images/example1.webp)
 
 ### Tony
 
-![Tony](images/example2.png)
+![Tony](images/example2.webp)
 
 ## URL List
 
