@@ -107,14 +107,14 @@ function findDuplicateUrls(pages) {
     .map(([url, files]) => ({ url, files }));
 }
 
-// Dot-segment paths are private, so pages under them are never indexed or
-// rendered; check:content reports them instead.
+// Dot-segment paths are private and symbolic links are not published, so such
+// pages are never indexed or rendered; check:content reports them instead.
 function listMarkdown(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     if (isPrivateContentPath(entry.name)) return [];
     const absolute = path.join(directory, entry.name);
     if (entry.isDirectory()) return listMarkdown(absolute);
-    return entry.name.endsWith(".md") ? [absolute] : [];
+    return entry.isFile() && entry.name.endsWith(".md") ? [absolute] : [];
   });
 }
 

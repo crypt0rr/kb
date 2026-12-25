@@ -1,10 +1,12 @@
 import { access, cp, mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
-import { isPrivateContentPath } from "../src/lib/content-paths.mjs";
+import { isPrivateContentPath, publishProblem } from "../src/lib/content-paths.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content");
 const distDir = path.join(root, "dist");
+const copies = [];
+const errors = [];
 
 async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -18,6 +20,12 @@ async function walk(dir) {
       continue;
     }
 
+    const problem = publishProblem(relative, entry);
+    if (problem) {
+      errors.push(`content/${relative}: ${problem}`);
+      continue;
+    }
+
     if (entry.isDirectory()) {
       await walk(source);
       continue;
@@ -28,12 +36,28 @@ async function walk(dir) {
     }
 
     const target = path.join(distDir, relative);
-    await mkdir(path.dirname(target), { recursive: true });
-    await cp(source, target);
+    if (await exists(target)) {
+      errors.push(
+        `content/${relative}: dist/${relative} already exists; the build wrote it, or dist/ is not from a fresh build`
+      );
+      continue;
+    }
+    copies.push([source, target]);
   }
 }
 
 await walk(contentDir);
+
+// Nothing is copied when a file is refused, so a failed build is never half done.
+if (errors.length) {
+  for (const error of errors) console.error(`error: ${error}`);
+  process.exit(1);
+}
+
+for (const [source, target] of copies) {
+  await mkdir(path.dirname(target), { recursive: true });
+  await cp(source, target);
+}
 
 for (const cloudflareFile of ["_headers", "_redirects"]) {
   const source = path.join(root, "public", cloudflareFile);

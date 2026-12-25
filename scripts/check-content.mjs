@@ -11,7 +11,8 @@ import {
   ignoredContentFiles,
   isIgnoredContentPath,
   isPortableName,
-  isPrivateContentPath
+  isPrivateContentPath,
+  publishProblem
 } from "../src/lib/content-paths.mjs";
 import { isValidDateValue } from "../src/lib/date.mjs";
 import { collectExternalMediaSources, describeExternalSource } from "../src/lib/external-media.mjs";
@@ -124,6 +125,12 @@ async function walk(dir) {
       errors.push(
         `content/${relative}: Windows cannot store the name ${JSON.stringify(entry.name)}; avoid <>:"|?*\\, control characters, reserved names, and a trailing dot or space`
       );
+    }
+
+    const problem = publishProblem(relative, entry);
+    if (problem) {
+      errors.push(`content/${relative}: ${problem}`);
+      continue;
     }
 
     if (entry.isDirectory()) {
@@ -420,12 +427,24 @@ function validateTargets() {
 }
 
 function validateAssets() {
+  // The build writes a page as <url>index.html, so a file cannot have that name
+  // or the name of the page's folder.
+  const pagePaths = new Map(
+    pages.flatMap(({ url }) => [
+      [url.slice(1, -1), url],
+      [`${url.slice(1)}index.html`, url]
+    ])
+  );
+
   for (const file of contentFiles) {
     const relative = slash(path.relative(root, file));
     const entryName = path.basename(file);
     const extension = path.extname(entryName).toLowerCase();
 
-    if (extension === ".html" || extension === ".htm") {
+    const pageUrl = pagePaths.get(slash(path.relative(contentDir, file)));
+    if (pageUrl) {
+      errors.push(`${relative}: the build writes the page ${pageUrl} here; rename it`);
+    } else if (extension === ".html" || extension === ".htm") {
       errors.push(
         `${relative}: the site's Content-Security-Policy blocks inline scripts and styles in published HTML; offer it as a zip`
       );
