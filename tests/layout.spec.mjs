@@ -108,3 +108,33 @@ test("table cells and code keep their words in one piece on a phone", async ({ p
     await expect(page.locator(selector).first()).toHaveCSS("overflow-wrap", "normal");
   }
 });
+
+for (const { path, current, value } of [
+  { path: "/tools/other/zsh/", current: "/tools/other/zsh/", value: "page" },
+  // The menu does not go this deep, so it marks the parent.
+  { path: "/tools/framework/netexec/nxc-smb/", current: "/tools/framework/netexec/", value: "true" }
+]) {
+  test(`the menu opens at the entry for ${path}`, async ({ page }) => {
+    await page.setViewportSize(desktop);
+    await page.goto(path, { waitUntil: "networkidle" });
+
+    const entry = page.locator(".sidebar [aria-current]");
+    await expect(entry).toHaveCount(1);
+    await expect(entry).toHaveAttribute("aria-current", value);
+    await expect(entry).toHaveAttribute("href", current);
+
+    // Below the logo and search, which stay in view, and above the edge of the screen.
+    const box = await entry.boundingBox();
+    const top = await page.locator(".sidebar-top").boundingBox();
+    expect(top.y).toBe(0);
+    expect(box.y).toBeGreaterThan(top.height);
+    expect(box.y + box.height).toBeLessThan(desktop.height);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+    // Moving back through the menu does not hide the focused link behind the search button.
+    await entry.focus();
+    for (let step = 0; step < 15; step += 1) await page.keyboard.press("Shift+Tab");
+    const focused = await page.locator(":focus").boundingBox();
+    expect(focused.y).toBeGreaterThanOrEqual(top.height);
+  });
+}

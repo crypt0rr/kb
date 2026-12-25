@@ -78,6 +78,11 @@ status line above them is a live region. Changing the query or a filter removes
 the old results at once. The pure search helpers live in
 `static/js/kb-search.js`.
 
+The menu shows three levels. The entry of the current page is marked at build time
+with `aria-current="page"`; a page that is deeper marks its nearest parent in the
+menu with `aria-current="true"`. `static/js/kb-app.js` scrolls the menu to that
+entry.
+
 The supported angle shortcodes are rendered through the static page pipeline:
 `youtube` embeds use the privacy-preserving `youtube-nocookie.com` host and
 `gist` renders as a CSP-safe link to GitHub. The content checker validates the
@@ -173,7 +178,8 @@ use of the results, the URL after closing search or following a result, and
 recovery from a failed Pagefind load),
 `tests/code-highlighting.spec.mjs` (highlighted code is themed and the copy
 button copies the original fence text),
-`tests/layout.spec.mjs` (scrolling code blocks, and pages that fit a phone), plus
+`tests/layout.spec.mjs` (scrolling code blocks, pages that fit a phone, and the
+menu entry of the current page), plus
 `tests/security-headers.spec.mjs`. The `Browser accessibility smoke tests`
 workflow runs the same check on pull requests, pushes to `main`, and manual
 dispatches. For a first local run, install the test browser once with

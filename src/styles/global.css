@@ -101,11 +101,34 @@ pre:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 18px;
+  padding: 0 18px 18px;
   overflow: auto;
   border-right: 1px solid var(--line);
-  background: rgba(10, 13, 14, 0.96);
+  background: #0a0d0e;
   box-shadow: 18px 0 40px var(--shadow);
+}
+
+.sidebar-top {
+  z-index: 1;
+  display: grid;
+  gap: 18px;
+  margin: 0 -18px -12px;
+  padding: 18px 18px 12px;
+  background: inherit;
+}
+
+/* The logo and search stay in view while the menu scrolls under them, unless the
+   screen is too low for both. */
+@media (min-height: 321px) {
+  .sidebar-top {
+    position: sticky;
+    top: 0;
+  }
+
+  /* Keeps a menu link that takes focus clear of the logo and search. */
+  .sidebar-top ~ * :is(a, summary) {
+    scroll-margin-top: 160px;
+  }
 }
 
 .brand {

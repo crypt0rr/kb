@@ -29,6 +29,14 @@ const tags = getPopularTags();
 const filterTags = getAllTags();
 const canonical = new URL(Astro.url.pathname, "https://kb.offsec.nl").toString();
 const activeUrl = page?.url ?? Astro.url.pathname;
+// The menu shows three levels. Its entry for a page that is deeper or hidden is
+// the nearest parent that the menu does show.
+const navLevels = 3;
+const trail = (page ? [...page.breadcrumbs, page] : [])
+  .filter((item) => item.url !== "/")
+  .slice(0, navLevels);
+const hiddenLevel = trail.findIndex((item) => item.frontmatter.hidden === true);
+const navEntryUrl = (hiddenLevel === -1 ? trail : trail.slice(0, hiddenLevel)).at(-1)?.url;
 const currentYear = getBuildYear();
 
 function escapeHtml(value: string) {
@@ -43,10 +51,11 @@ function renderNav(items: KbPage[], level = 0): string {
   const entries: string = items
     .filter((item) => item.frontmatter.hidden !== true)
     .map((item) => {
-      const isActive = item.url === activeUrl;
+      const isActive = item.url === navEntryUrl;
+      const current = isActive ? ` aria-current="${item.url === activeUrl ? "page" : "true"}"` : "";
       const isInActivePath = activeUrl.startsWith(item.url) && item.url !== "/";
       const children: string =
-        item.children.length && level < 2 ? renderNav(item.children, level + 1) : "";
+        item.children.length && level < navLevels - 1 ? renderNav(item.children, level + 1) : "";
 
       if (children) {
         return `<li class="has-children ${isActive ? "is-active" : ""}">
@@ -55,14 +64,14 @@ function renderNav(items: KbPage[], level = 0): string {
               <span>${escapeHtml(item.title)}</span>
               <small>${getDescendantLeafCount(item)}</small>
             </summary>
-            <a class="nav-overview ${isActive ? "is-current" : ""}" href="${item.url}">Overview</a>
+            <a class="nav-overview ${isActive ? "is-current" : ""}" href="${item.url}"${current}>Overview</a>
             ${children}
           </details>
         </li>`;
       }
 
       return `<li class="${isActive ? "is-active" : ""}">
-        <a href="${item.url}"><span>${escapeHtml(item.title)}</span></a>
+        <a href="${item.url}"${current}><span>${escapeHtml(item.title)}</span></a>
       </li>`;
     })
     .join("");
@@ -96,18 +105,20 @@ function renderNav(items: KbPage[], level = 0): string {
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="app-shell">
       <aside class="sidebar" id="site-sidebar">
-        <a class="brand" href="/">
-          <img src="/images/favicon.png" alt="" />
-          <span>
-            <strong>KB</strong>
-            <small>offsec field notes</small>
-          </span>
-        </a>
+        <div class="sidebar-top">
+          <a class="brand" href="/">
+            <img src="/images/favicon.png" alt="" />
+            <span>
+              <strong>KB</strong>
+              <small>offsec field notes</small>
+            </span>
+          </a>
 
-        <button class="search-trigger" type="button" data-search-open>
-          <span>Search notes</span>
-          <kbd>/</kbd>
-        </button>
+          <button class="search-trigger" type="button" data-search-open>
+            <span>Search notes</span>
+            <kbd>/</kbd>
+          </button>
+        </div>
 
         <nav class="sidebar-nav" aria-label="Main navigation" set:html={renderNav(sections)} />
 

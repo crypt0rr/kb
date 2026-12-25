@@ -45,6 +45,15 @@ import {
     syncSidebarAccessibility(isOpen);
   });
 
+  // Show the entry of this page in the middle of the menu. Only the menu scrolls:
+  // scrollIntoView could scroll the page as well.
+  const currentEntry = sidebar?.querySelector("[aria-current]");
+  if (currentEntry) {
+    const entry = currentEntry.getBoundingClientRect();
+    const menu = sidebar.getBoundingClientRect();
+    sidebar.scrollTop += entry.top + entry.height / 2 - (menu.top + menu.height / 2);
+  }
+
   syncSidebarAccessibility();
   mobileSidebarQuery.addEventListener?.("change", () => {
     body.classList.remove("sidebar-open");
