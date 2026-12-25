@@ -92,6 +92,7 @@ $RECYCLE.BIN/
 .reports/
 codex.resume
 !/public/_headers
+!/public/_redirects
 
 # Astro / Node
 .astro/
