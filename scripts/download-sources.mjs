@@ -27,7 +27,6 @@ const dataExtensions = new Set([
   ".svg",
   ".txt",
   ".webp",
-  ".xls",
   ".xlsx",
   ".xml"
 ]);
@@ -62,13 +61,16 @@ export async function checkDownloadSources(root, files) {
     return { errors: [`${sourcesPath}: ${error.message}`], total: 0, unknown: [] };
   }
 
-  const relatives = files.map((file) => slash(path.relative(root, file))).filter(needsSource).sort();
-  const present = new Set(relatives);
+  const downloads = files
+    .map((file) => ({ file, relative: slash(path.relative(root, file)) }))
+    .filter(({ relative }) => needsSource(relative))
+    .sort((a, b) => (a.relative < b.relative ? -1 : 1));
+  const present = new Set(downloads.map(({ relative }) => relative));
 
-  for (const relative of relatives) {
+  for (const { file, relative } of downloads) {
     const entry = Object.hasOwn(sources, relative) ? sources[relative] : null;
     const sha256 = createHash("sha256")
-      .update(await readFile(path.join(root, relative)))
+      .update(await readFile(file))
       .digest("hex");
 
     if (!entry) {
@@ -94,8 +96,8 @@ export async function checkDownloadSources(root, files) {
 
   return {
     errors,
-    total: relatives.length,
-    unknown: relatives.filter((relative) => sources[relative]?.source === UNKNOWN)
+    total: downloads.length,
+    unknown: [...present].filter((relative) => sources[relative]?.source === UNKNOWN)
   };
 }
 

@@ -111,7 +111,7 @@ test("fails on an unusable source, a missing note, and an unknown field", async 
 });
 
 test("requires a source for every type that is not plain data", () => {
-  for (const name of ["a.exe", "a.PS1", "a.zip", "a.tar.gz", "a.nse", "a.c", "PwnKit", "tool-0.12.4"]) {
+  for (const name of ["a.exe", "a.PS1", "a.xls", "a.zip", "a.tar.gz", "a.nse", "a.c", "PwnKit", "tool-0.12.4"]) {
     assert.equal(needsSource(`content/x/files/${name}`), true, name);
   }
   for (const name of ["a.txt", "a.CSV", "a.png", "a.mp4", "a.pdf"]) {
@@ -134,12 +134,16 @@ test("requires a reason for every allowed unlinked file", async () => {
 
 test("rejects published HTML and file names that Windows cannot store", async () => {
   await withSite(
-    { files: { "content/tools/x/files/report.html": "<p>", "content/tools/x/files/out\\a.csv": "a" }, sources: { "content/tools/x/files/report.html": entry({ sha256: hash("<p>") }) } },
+    {
+      files: { "content/tools/x/files/report.html": "<p>", "content/tools/x/files/out\\a.exe": "a" },
+      sources: { "content/tools/x/files/report.html": entry({ sha256: hash("<p>") }) }
+    },
     async (run) => {
       const { errors } = run("check-content.mjs");
-      assert.equal(errors.length, 2);
-      assert.match(errors[0], /Windows cannot store the name "out\\\\a\.csv"/);
+      assert.equal(errors.length, 3);
+      assert.match(errors[0], /Windows cannot store the name "out\\\\a\.exe"/);
       assert.match(errors[1], /report\.html: the site's Content-Security-Policy blocks/);
+      assert.match(errors[2], /a\.exe: not listed in scripts\/download-sources\.json/);
     }
   );
 

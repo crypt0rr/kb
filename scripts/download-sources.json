@@ -207,7 +207,7 @@
     "note": "SAM and SYSTEM hives of a lab machine"
   },
   "content/tools/framework/ldeep/cache/files/ldeep.tar.gz": {
-    "sha256": "f87c8e1bf2257d82afaa096ecfe88b82e60c25e1c0bf89137d71ff2b44cb9922",
+    "sha256": "8f056ffe12b20a6569a6d24b2c73c49e9b83c1ea514d96563637fed7820b494c",
     "source": "own",
     "version": "unknown",
     "licence": "GPL-3.0",
@@ -251,9 +251,9 @@
   "content/tools/networking/nmap/files/nmap-dns-update.zip": {
     "sha256": "1e452e064e5143e165b2b9f620b4e80291770e4e575c9b2a8334bb881c188886",
     "source": "unknown",
-    "version": "commit fdbb0f7 of an unknown repository (2019-07-08)",
+    "version": "commit fdbb0f7 (2019-07-08)",
     "licence": "Same as Nmap",
-    "note": "Two scripts based on dns-update.nse from Nmap; the repository no longer exists"
+    "note": "Two scripts based on dns-update.nse from Nmap, from a GitHub repository named nmap-dns-update that could not be found"
   },
   "content/tools/networking/nmap/files/winrm.nse": {
     "sha256": "af6580e245e670ec6aa57faa38e93a3324a705fe5bfbedd9801192d30661e398",
@@ -343,18 +343,25 @@
     "licence": "GPL-3.0"
   },
   "content/tools/other/ldapdomaindump/files/highpriv-filter.sh": {
-    "sha256": "7408b43d6613da7807892b6c0afee21f42554e600e848633c605f00ca478d7ab",
+    "sha256": "fe4b4e89d212d66daa3afedae930666454ac75c418dfbdc347bc63f5b26517b7",
     "source": "own",
     "version": "unknown",
     "licence": "GPL-3.0",
     "note": "Helper script for LDAPDomainDump output"
   },
   "content/tools/other/ldapdomaindump/files/ldapdomaindump.tar.gz": {
-    "sha256": "42880a091a1e6b340652543b0b9138e410593dbe59ba5842ede82853fce58af8",
+    "sha256": "4bf456b1b438c889702063426a338251374eb9a0edaf59f0e7b86a66e73a26ff",
     "source": "own",
     "version": "unknown",
     "licence": "GPL-3.0",
     "note": "Output of an LDAPDomainDump run in the lab"
+  },
+  "content/tools/other/nmap-converter/files/kb-offsec-nl.xls": {
+    "sha256": "ff4da87fd8a48772b801be2c18aacbef8f108a35b9447e663460657af09075e8",
+    "source": "own",
+    "version": "unknown",
+    "licence": "GPL-3.0",
+    "note": "Output of the nmap-converter run shown on the page"
   },
   "content/tools/other/pulseversionchecker/files/pulseversionchecker.py": {
     "sha256": "02df77c3f955e5bf8b8d70b38c1e85fba1061544db1f6f7dd09bfdb5ebf02a93",
@@ -362,6 +369,13 @@
     "version": "2021-04-22",
     "licence": "none stated",
     "note": "Code block in a comment on the gist; the hash is of that text with LF line endings"
+  },
+  "content/tools/other/zsh/files/kb.zsh-theme": {
+    "sha256": "2bd9119e7cb349c311a2784add1927b953433cc874935df730ef904550a7950e",
+    "source": "own",
+    "version": "unknown",
+    "licence": "MIT",
+    "note": "Based on the bira theme of https://github.com/ohmyzsh/ohmyzsh"
   },
   "content/tools/techniques/backupoperatortoda/files/BackupOperatorToDA_release.exe": {
     "sha256": "85946174ed7c41ffb561ac18a3d251d555051c447ae067c5287d437589152145",
@@ -387,7 +401,7 @@
   "content/tools/techniques/ntds-dump/files/shadowcopyview-x64.zip": {
     "sha256": "93446b998531eb7366740d113a37620a65953d6f1ae265d95b927502d1e69ded",
     "source": "https://web.archive.org/web/20201101020324id_/https://www.nirsoft.net/utils/shadowcopyview-x64.zip",
-    "version": "files dated 2020-09-23",
+    "version": "1.15 (64-bit)",
     "licence": "Freeware (NirSoft)"
   },
   "content/tools/techniques/ntds-dump/files/shadowcopyview.zip": {
@@ -497,7 +511,7 @@
     "source": "unknown",
     "version": "unknown",
     "licence": "none stated",
-    "note": "Private build of https://github.com/cube0x0/MiniDump under another assembly name. Only the text strings were compared with the published binary, not the code"
+    "note": "Private build of https://github.com/cube0x0/MiniDump under another assembly name. Only the text strings were compared, with bin/Release/Minidump.exe from commit a753a43, not the code"
   },
   "content/tools/windows/mp3tag/files/mp3tagv300setup.exe": {
     "sha256": "9d2a9c680f9e0c1e0eda17d138ed766f239931c4adfd7b7cf722802a25b1b310",

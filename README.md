@@ -318,8 +318,9 @@ check the file against its source, so when you add or replace a download:
   it does not allow redistribution.
 
 Files under `content/**/files/` are published with exactly the bytes in git;
-`.gitattributes` turns off line ending conversion for them. The source, version,
-and licence are also published in `asset-manifest.json`.
+`.gitattributes` turns off line ending conversion for them. If the check reports a
+file you did not change after updating an old clone, run `git restore` on it once.
+The source, version, and licence are also published in `asset-manifest.json`.
 
 The site does not host the Sysinternals tools. Their licence does not allow
 publishing them for others to copy, and Microsoft's
