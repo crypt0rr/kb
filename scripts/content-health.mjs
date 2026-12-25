@@ -1,6 +1,7 @@
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { parseOptions } from "../src/lib/cli-options.mjs";
 import { buildContentGraph } from "../src/lib/content-graph.mjs";
 import { buildContentIndex } from "../src/lib/content-index.mjs";
 import { normalizeDate } from "../src/lib/date.mjs";
@@ -205,50 +206,18 @@ export async function run(argv = process.argv.slice(2)) {
 }
 
 export function parseArguments(argv = []) {
-  const options = {
-    output: path.resolve(process.cwd(), DEFAULT_OUTPUT),
-    json: path.resolve(process.cwd(), DEFAULT_JSON_OUTPUT),
-    summaryFile: undefined,
-    asOf: undefined,
-    staleMonths: DEFAULT_STALE_MONTHS,
-    limit: DEFAULT_LIMIT,
-    recentDays: DEFAULT_RECENT_DAYS,
+  return {
+    ...parseOptions(argv, {
+      output: { key: "output", type: "path", default: path.resolve(DEFAULT_OUTPUT) },
+      json: { key: "json", type: "path", default: path.resolve(DEFAULT_JSON_OUTPUT) },
+      "summary-file": { key: "summaryFile", type: "path" },
+      "as-of": { key: "asOf", type: "string" },
+      "stale-months": { key: "staleMonths", type: "positive", default: DEFAULT_STALE_MONTHS },
+      limit: { key: "limit", type: "positive", default: DEFAULT_LIMIT },
+      "recent-days": { key: "recentDays", type: "positive", default: DEFAULT_RECENT_DAYS }
+    }),
     sectionWeights: DEFAULT_SECTION_WEIGHTS
   };
-
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index];
-    const [flag, inlineValue] = argument.split("=", 2);
-    const value = inlineValue ?? argv[++index];
-
-    switch (flag) {
-      case "--output":
-        options.output = path.resolve(process.cwd(), requireValue(flag, value));
-        break;
-      case "--json":
-        options.json = path.resolve(process.cwd(), requireValue(flag, value));
-        break;
-      case "--summary-file":
-        options.summaryFile = path.resolve(process.cwd(), requireValue(flag, value));
-        break;
-      case "--as-of":
-        options.asOf = requireValue(flag, value);
-        break;
-      case "--stale-months":
-        options.staleMonths = parsePositiveInteger(flag, value);
-        break;
-      case "--limit":
-        options.limit = parsePositiveInteger(flag, value);
-        break;
-      case "--recent-days":
-        options.recentDays = parsePositiveInteger(flag, value);
-        break;
-      default:
-        throw new Error(`Unknown option ${flag}`);
-    }
-  }
-
-  return options;
 }
 
 function toReviewPage(page) {
@@ -271,19 +240,6 @@ function toReviewPage(page) {
 async function writeOutput(file, contents) {
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, contents, "utf8");
-}
-
-function requireValue(flag, value) {
-  if (!value || value.startsWith("--")) throw new Error(`${flag} requires a value`);
-  return value;
-}
-
-function parsePositiveInteger(flag, value) {
-  const parsed = Number(requireValue(flag, value));
-  if (!Number.isInteger(parsed) || parsed < 1) {
-    throw new Error(`${flag} must be a positive integer`);
-  }
-  return parsed;
 }
 
 function escapeTable(value) {

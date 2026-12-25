@@ -1,6 +1,7 @@
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { parseOptions } from "../src/lib/cli-options.mjs";
 import { buildContentGraph } from "../src/lib/content-graph.mjs";
 
 export const DEFAULT_OUTPUT = ".reports/content-graph.md";
@@ -75,7 +76,7 @@ export function renderMarkdown(report) {
 }
 
 export async function run(argv = process.argv.slice(2)) {
-  const options = parseArgs(argv);
+  const options = parseArguments(argv);
   const graph = buildContentGraph({
     contentRoot: path.join(process.cwd(), "content"),
     strict: false
@@ -99,24 +100,13 @@ export async function run(argv = process.argv.slice(2)) {
   return report;
 }
 
-function parseArgs(argv) {
-  const options = {
-    output: DEFAULT_OUTPUT,
-    json: DEFAULT_JSON_OUTPUT,
-    limit: DEFAULT_LIMIT,
-    summaryFile: ""
-  };
-
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index];
-    if (argument === "--output") options.output = argv[++index];
-    else if (argument === "--json") options.json = argv[++index];
-    else if (argument === "--limit") options.limit = Number(argv[++index]);
-    else if (argument === "--summary-file") options.summaryFile = argv[++index];
-    else throw new Error(`unknown option ${argument}`);
-  }
-
-  return options;
+export function parseArguments(argv = []) {
+  return parseOptions(argv, {
+    output: { key: "output", type: "path", default: path.resolve(DEFAULT_OUTPUT) },
+    json: { key: "json", type: "path", default: path.resolve(DEFAULT_JSON_OUTPUT) },
+    "summary-file": { key: "summaryFile", type: "path" },
+    limit: { key: "limit", type: "positive", default: DEFAULT_LIMIT }
+  });
 }
 
 async function writeReport(file, contents) {

@@ -2,35 +2,30 @@ import { spawnSync } from "node:child_process";
 import { appendFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { parseOptions } from "../src/lib/cli-options.mjs";
 
 export function parseArguments(argv = []) {
-  const options = { summaryFile: undefined };
-
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index];
-    const separator = argument.indexOf("=");
-    const flag = separator === -1 ? argument : argument.slice(0, separator);
-    const inlineValue = separator === -1 ? undefined : argument.slice(separator + 1);
-    const value = inlineValue ?? argv[++index];
-
-    switch (flag) {
-      case "--summary-file":
-        options.summaryFile = path.resolve(process.cwd(), requireValue(flag, value));
-        break;
-      default:
-        throw new Error(`Unknown option ${flag}`);
-    }
-  }
-
-  return options;
+  return parseOptions(argv, { "summary-file": { key: "summaryFile", type: "path" } });
 }
 
 export function parseOutdatedJson(stdout) {
+  let outdated;
   try {
-    return stdout.trim() ? JSON.parse(stdout) : {};
+    outdated = stdout.trim() ? JSON.parse(stdout) : {};
   } catch (error) {
     throw new Error(`npm outdated returned invalid JSON: ${error.message}`);
   }
+
+  // npm reports a failure, such as no connection to the registry, as an
+  // `error` object with the same exit code as a normal result. A package
+  // called "error" has versions instead of these fields.
+  const error = outdated?.error;
+  if (error && !error.latest && (error.code || error.summary || error.detail)) {
+    throw new Error(
+      `npm outdated failed: ${[error.code, error.summary || error.detail].filter(Boolean).join(": ")}`
+    );
+  }
+  return outdated;
 }
 
 // Splits `npm outdated --json` output into updates allowed by the declared
@@ -161,11 +156,6 @@ export async function run(argv = process.argv.slice(2), { readOutdated = runNpmO
   }
 
   return exitCodeFor(report);
-}
-
-function requireValue(flag, value) {
-  if (!value || value.startsWith("--")) throw new Error(`${flag} requires a value`);
-  return value;
 }
 
 function escapeTable(value) {
