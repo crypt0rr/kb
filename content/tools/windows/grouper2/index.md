@@ -19,7 +19,6 @@ Download newest release from [GitHub.com](https://github.com/l0ss/Grouper2/relea
 
 ### Obfuscated
 
-{{%resources fa_icon_class="far fa-file-pdf" pattern=".*(exe)"/%}}
 {{%resources fa_icon_class="far fa-file-pdf" pattern=".*(zip)"/%}}
 
 ## Usage

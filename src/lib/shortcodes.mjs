@@ -1,4 +1,7 @@
+import fs from "node:fs";
+import path from "node:path";
 import MarkdownIt from "markdown-it";
+import { isPrivateContentPath } from "./content-paths.mjs";
 
 /**
  * Single source of truth for the shortcode syntax.
@@ -119,6 +122,33 @@ function parseAttrs(args) {
   return Object.fromEntries(
     [...args.matchAll(/([\w-]+)\s*=\s*"([^"]*)"/g)].map(([, name, value]) => [name, value])
   );
+}
+
+/**
+ * The directory below `files/` a resources shortcode lists; it cannot leave it.
+ */
+export function resourceDirectory(value) {
+  return String(value ?? "")
+    .split(/[\\/]/)
+    .filter((part) => part && part !== "." && part !== "..")
+    .join("/");
+}
+
+/**
+ * The file names a resources shortcode with these attributes lists. The check
+ * uses it too, so it reports exactly the shortcodes that would render nothing.
+ */
+export function listResourceFiles(pageDir, { directory, pattern } = {}) {
+  const filesDir = path.join(pageDir, "files", resourceDirectory(directory));
+  if (!fs.existsSync(filesDir)) return [];
+
+  const regex = pattern ? new RegExp(pattern) : null;
+  return fs
+    .readdirSync(filesDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && !isPrivateContentPath(entry.name))
+    .map((entry) => entry.name)
+    .filter((name) => !regex || regex.test(name))
+    .sort((a, b) => a.localeCompare(b));
 }
 
 export function isValidYoutubeId(value) {

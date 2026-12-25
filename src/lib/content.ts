@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { buildContentIndex, normalizeWeight } from "./content-index.mjs";
 import { buildContentGraph } from "./content-graph.mjs";
-import { isPrivateContentPath } from "./content-paths.mjs";
 import { normalizeDate } from "./date.mjs";
 import { highlightCode } from "./highlight.mjs";
 import {
@@ -10,7 +9,6 @@ import {
   createRefIndex,
   refHref,
   resolveRef,
-  slash,
   withSlashes,
   type RefIndex
 } from "./links.mjs";
@@ -19,7 +17,12 @@ import {
   tagKey,
   uniqueStrings
 } from "./metadata.mjs";
-import { parseGistReference, replaceShortcodes } from "./shortcodes.mjs";
+import {
+  listResourceFiles,
+  parseGistReference,
+  replaceShortcodes,
+  resourceDirectory
+} from "./shortcodes.mjs";
 
 const contentRoot = path.join(process.cwd(), "content");
 const pageCollator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
@@ -469,46 +472,28 @@ function visibleChildren(page: KbPage) {
 
 function renderResources(page: KbPage, attrs: Record<string, string>) {
   const pageDir = path.join(contentRoot, page.sourceDir);
-  const directory = normalizeResourceDirectory(attrs.directory);
-  const filesDir = path.join(pageDir, "files", directory);
-  if (!fs.existsSync(filesDir)) return "";
-
-  const pattern = attrs.pattern ? new RegExp(attrs.pattern) : null;
-  const files = fs
-    .readdirSync(filesDir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && !isPrivateContentPath(entry.name))
-    .filter((entry) => !pattern || pattern.test(entry.name))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const directory = resourceDirectory(attrs.directory);
+  const files = listResourceFiles(pageDir, attrs);
 
   if (!files.length) return "";
 
   const title = attrs.title ?? "Resources";
   const items = files
-    .map((entry) => {
-      const absolute = path.join(filesDir, entry.name);
+    .map((name) => {
+      const absolute = path.join(pageDir, "files", directory, name);
       const size = Math.ceil(fs.statSync(absolute).size / 1024);
       const hrefParts = [
         page.url,
         "files/",
         directory ? `${directory}/` : "",
-        encodeURIComponent(entry.name)
+        encodeURIComponent(name)
       ];
       const href = hrefParts.join("");
-      return `<li><a href="${href}">${escapeHtml(entry.name)}</a><span>${size} KB</span></li>`;
+      return `<li><a href="${href}">${escapeHtml(name)}</a><span>${size} KB</span></li>`;
     })
     .join("");
 
   return `<section class="resources"><h2>${escapeHtml(title)}</h2><ul>${items}</ul></section>`;
-}
-
-function normalizeResourceDirectory(value?: string) {
-  if (!value) return "";
-  const clean = slash(value)
-    .split("/")
-    .filter((part) => part && part !== "." && part !== "..")
-    .join("/");
-
-  return clean;
 }
 
 function renderRef(target: string, page: KbPage) {

@@ -77,7 +77,8 @@ and is not checked, so show examples and template-injection payloads as code.
 `npm run check:content` validates frontmatter, shortcodes, references, and
 downloadable content assets. New files under `content/**/files/` must be
 referenced by a `resources` or `attachments` shortcode unless they are an
-intentional mirror/bulk asset listed in `scripts/content-policy.json`. It also
+intentional mirror/bulk asset listed in `scripts/content-policy.json`. In turn,
+every such shortcode on a published page must match at least one file. It also
 fails on any dot-segment file under `content/` other than `.gitkeep` and
 `.DS_Store` files and the git-ignored `.rumdl_cache` lint cache directory, so an
 accidentally committed `.env`, credential file, or dot-directory page fails CI.

@@ -145,3 +145,26 @@ test("ignores shortcode-like text in code and accepts braces in a pattern", asyn
 
   assert.deepEqual(result, { status: 0, errors: [] });
 });
+
+test("reports each resources shortcode on a published page that matches no file", async () => {
+  const { errors } = await checkPages(async (root) => {
+    const body = [
+      '{{% resources pattern=".*(exe)" %}}',
+      '{{% resources pattern=".*(zip)" %}}',
+      '{{% attachments directory="ARM64" %}}',
+      '{{% resources pattern="keep" %}}'
+    ].join("\n");
+    await writePage(root, "tools/alpha/index.md", "title: Alpha", body);
+    await writePage(root, "tools/plan/index.md", "title: Plan\ndraft: true", body);
+    const files = path.join(root, "content", "tools", "alpha", "files");
+    await mkdir(files);
+    await writeFile(path.join(files, "tool.zip"), "a");
+    await writeFile(path.join(files, ".gitkeep"), "");
+  });
+
+  assert.deepEqual(errors, [
+    "error: tools/alpha/index.md:4: resources shortcode matches no file in files/",
+    "error: tools/alpha/index.md:6: attachments shortcode matches no file in files/ARM64/",
+    "error: tools/alpha/index.md:7: resources shortcode matches no file in files/"
+  ]);
+});

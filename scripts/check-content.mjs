@@ -12,7 +12,13 @@ import { isValidDateValue } from "../src/lib/date.mjs";
 import { collectExternalMediaSources, describeExternalSource } from "../src/lib/external-media.mjs";
 import { createRefIndex, resolveRef, slash } from "../src/lib/links.mjs";
 import { parseCascade } from "../src/lib/metadata.mjs";
-import { findShortcodes, isValidYoutubeId, parseGistReference } from "../src/lib/shortcodes.mjs";
+import {
+  findShortcodes,
+  isValidYoutubeId,
+  listResourceFiles,
+  parseGistReference,
+  resourceDirectory
+} from "../src/lib/shortcodes.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content");
@@ -278,7 +284,8 @@ function validateRefsAndShortcodes() {
   const draftRefIndex = createRefIndex(pages);
 
   for (const page of pages) {
-    const refIndex = page.effectiveFrontmatter.draft === true ? draftRefIndex : publishedRefIndex;
+    const draft = page.effectiveFrontmatter.draft === true;
+    const refIndex = draft ? draftRefIndex : publishedRefIndex;
     const shortcodes = findShortcodes(page.body);
     const lineOffset = shortcodes.length ? bodyLineOffset(page) : 0;
     const resourceRegexes = new Map();
@@ -312,12 +319,18 @@ function validateRefsAndShortcodes() {
       }
 
       if (name === "resources" || name === "attachments") {
-        const directory = normalizeResourceDirectory(attrs.directory);
+        const directory = resourceDirectory(attrs.directory);
         const resources = resourceRegexes.get(directory) ?? [];
-        resources.push({
-          pattern: attrs.pattern ? safeRegex(attrs.pattern, page.relativeFile) : null
-        });
+        const pattern = attrs.pattern ? safeRegex(attrs.pattern, page.relativeFile) : null;
+        resources.push({ pattern });
         resourceRegexes.set(directory, resources);
+
+        const pageDir = path.join(contentDir, page.sourceDir);
+        if (!draft && pattern !== false && !listResourceFiles(pageDir, attrs).length) {
+          errors.push(
+            `${location}: ${name} shortcode matches no file in files/${directory && `${directory}/`}`
+          );
+        }
       }
     }
 
@@ -509,14 +522,6 @@ function resourceLocationForAsset(file) {
 
 function resourceKey(pageDir, directory) {
   return `${pageDir}\0${directory}`;
-}
-
-function normalizeResourceDirectory(value) {
-  if (!value) return "";
-  return slash(value)
-    .split("/")
-    .filter((part) => part && part !== "." && part !== "..")
-    .join("/");
 }
 
 function formatBytes(bytes) {
