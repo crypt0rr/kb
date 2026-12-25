@@ -340,6 +340,21 @@ reported vulnerability. Keep Astro/Vite updated through Renovate and review
 dependency advisories before adding any exception. GitHub Actions are pinned
 to reviewed commit SHAs; Renovate keeps those pins current.
 
+Three `overrides` in `package.json` force a package past the range its parents
+declare:
+
+- `css-what`: SVGO and css-select still ask for `^7.0.0`, but the fixes for
+  GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, and GHSA-9j36-46c5-8qff are only in
+  8.1.0.
+- `domutils`: css-select asks for `^3.2.2`, which has no patched release. The
+  fixes for GHSA-67qx-9g9r-35qr, GHSA-42h4-gpjh-8xhf, and four other advisories
+  are in 4.1.0.
+- `volar-service-yaml`: the Astro language server used to pin 0.0.70, which
+  pulled in `yaml` 2.7.1 with GHSA-48c2-rrv3-qjmp. It has since moved to 0.0.71,
+  which has the fix, so this override can be dropped with a later update.
+
+Remove an override as soon as the parents ask for a fixed version themselves.
+
 `npm run check:outdated` lists dependency updates allowed by the declared
 ranges (and fails when any exist) plus newer versions outside those ranges. It
 is not part of the build gate, so pull requests do not depend on npm registry
