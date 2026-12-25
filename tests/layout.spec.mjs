@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-// How pages fit the screen: scrolling code blocks on a phone and on a desktop.
+// How pages fit the screen: scrolling code blocks, and pages that are no wider than a phone.
 
 const phone = { width: 375, height: 800 };
 const desktop = { width: 1280, height: 800 };
@@ -79,4 +79,32 @@ test("the script does not move the content of a page", async ({ browser, page })
   await expect(page.locator(".copy-code").first()).toBeVisible();
   expect(await tops(page)).toEqual(await tops(plain));
   await context.close();
+});
+
+for (const [cause, path] of [
+  ["a long one-word title", "/tools/m365/aadinternals/AADIntReconAsOutsider/"],
+  ["a long word in running text", "/commands/windows/regedit/"],
+  ["a long URL", "/tools/networking/nbtscan/"],
+  ["long inline code", "/tools/windows/powercat/"],
+  ["a long file name", "/tools/framework/bloodhound/"],
+  ["a video", "/tools/other/termtyper/"]
+]) {
+  test(`a page with ${cause} does not scroll sideways on a phone`, async ({ page }) => {
+    for (const width of [375, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path, { waitUntil: "networkidle" });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow, `at ${width} px`).toBe(0);
+    }
+  });
+}
+
+test("table cells and code keep their words in one piece on a phone", async ({ page }) => {
+  await page.setViewportSize(phone);
+  await page.goto("/tools/other/termtyper/", { waitUntil: "networkidle" });
+  for (const selector of [".prose td", ".prose pre code"]) {
+    await expect(page.locator(selector).first()).toHaveCSS("overflow-wrap", "normal");
+  }
 });

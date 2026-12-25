@@ -170,7 +170,7 @@ use of the results, the URL after closing search or following a result, and
 recovery from a failed Pagefind load),
 `tests/code-highlighting.spec.mjs` (highlighted code is themed and the copy
 button copies the original fence text),
-`tests/layout.spec.mjs` (scrolling code blocks), plus
+`tests/layout.spec.mjs` (scrolling code blocks, and pages that fit a phone), plus
 `tests/security-headers.spec.mjs`. The `Browser accessibility smoke tests`
 workflow runs the same check on pull requests, pushes to `main`, and manual
 dispatches. For a first local run, install the test browser once with
