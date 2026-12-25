@@ -57,7 +57,7 @@ test("selecting a section with an empty query lists its pages", async ({ page })
   await page.goto("/", { waitUntil: "networkidle" });
   const indexFilters = await pagefindFilters(page);
 
-  await page.locator("[data-search-open]").click();
+  await page.locator(".sidebar [data-search-open]").click();
   const dialog = page.locator("[data-search-dialog]");
   const searchInput = page.locator("[data-search-input]");
   await expect(searchInput).toHaveValue("");
@@ -86,7 +86,7 @@ test("selecting a section with an empty query lists its pages", async ({ page })
 test("clearing the query and every filter clears the results", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   const indexFilters = await pagefindFilters(page);
-  await page.locator("[data-search-open]").click();
+  await page.locator(".sidebar [data-search-open]").click();
   const results = page.locator("[data-search-dialog] .search-results");
   const status = page.locator("[data-search-dialog] .search-status");
   const sectionStatus = expectedStatus(indexFilters.section.commands);
@@ -111,7 +111,7 @@ test("clearing the query and every filter clears the results", async ({ page }) 
 
 test("clearing the filters drops a search that is still running", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.locator("[data-search-open]").click();
+  await page.locator(".sidebar [data-search-open]").click();
   const results = page.locator("[data-search-dialog] .search-results");
   const section = page.locator("[data-search-section]");
 
@@ -134,7 +134,7 @@ test("a non-popular tag can be selected and returns its pages", async ({ page })
   await page.goto("/", { waitUntil: "networkidle" });
   const tag = await findNonPopularTag(page);
 
-  await page.locator("[data-search-open]").click();
+  await page.locator(".sidebar [data-search-open]").click();
   await page.locator("[data-search-tag]").selectOption(tag.value);
 
   const dialog = page.locator("[data-search-dialog]");

@@ -83,7 +83,9 @@ button:focus-visible,
 a:focus-visible,
 summary:focus-visible,
 select:focus-visible,
-input:focus-visible {
+input:focus-visible,
+pre:focus-visible,
+.table-scroll:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 3px;
 }
@@ -101,11 +103,34 @@ input:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 18px;
+  padding: 0 18px 18px;
   overflow: auto;
   border-right: 1px solid var(--line);
-  background: rgba(10, 13, 14, 0.96);
+  background: #0a0d0e;
   box-shadow: 18px 0 40px var(--shadow);
+}
+
+.sidebar-top {
+  z-index: 1;
+  display: grid;
+  gap: 18px;
+  margin: 0 -18px -12px;
+  padding: 18px 18px 12px;
+  background: inherit;
+}
+
+/* The logo and search stay in view while the menu scrolls under them, unless the
+   screen is too low for both. */
+@media (min-height: 321px) {
+  .sidebar-top {
+    position: sticky;
+    top: 0;
+  }
+
+  /* Keeps a menu link that takes focus clear of the logo and search. */
+  .sidebar-top ~ * :is(a, summary) {
+    scroll-margin-top: 160px;
+  }
 }
 
 .brand {
@@ -329,6 +354,10 @@ kbd {
   color: var(--muted);
 }
 
+.footer-copyright a {
+  text-decoration: underline;
+}
+
 .main-column {
   min-width: 0;
 }
@@ -365,6 +394,14 @@ kbd {
   background: var(--text);
 }
 
+.icon-button svg {
+  display: block;
+  fill: none;
+  stroke: var(--text);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
 .crumbs {
   display: flex;
   align-items: center;
@@ -398,6 +435,7 @@ kbd {
   width: min(100%, 1120px);
   margin: 0 auto;
   padding: 48px 34px 90px;
+  overflow-wrap: anywhere;
 }
 
 .page-header {
@@ -413,7 +451,6 @@ kbd {
 }
 
 h1 {
-  max-width: 860px;
   margin: 0;
   color: #f1f7f5;
   font-size: clamp(34px, 5vw, 72px);
@@ -634,8 +671,8 @@ h1 {
 .prose p,
 .prose ul,
 .prose ol,
-.prose table,
-.prose pre {
+.prose pre,
+.table-scroll {
   margin-top: 0;
   margin-bottom: 18px;
 }
@@ -670,6 +707,12 @@ h1 {
   background: var(--panel);
 }
 
+/* These scroll instead, so their words stay in one piece. */
+.prose pre,
+.prose table {
+  overflow-wrap: normal;
+}
+
 .prose code {
   padding: 2px 5px;
   color: var(--amber);
@@ -680,10 +723,10 @@ h1 {
   font-size: 0.9em;
 }
 
+/* The right padding lets the end of a long line scroll clear of the copy buttons. */
 .prose pre {
-  position: relative;
   overflow: auto;
-  padding: 18px;
+  padding: 18px 72px 18px 18px;
   background: #070909;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -761,11 +804,24 @@ h1 {
   font-weight: 700;
 }
 
-.copy-code {
+.code-block {
+  position: relative;
+}
+
+/* Every label wraps to the width of one word, so two buttons take no more room
+   than the padding of the block. */
+.copy-buttons {
   position: absolute;
   top: 8px;
   right: 8px;
-  padding: 4px 7px;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.copy-code {
+  width: min-content;
+  padding: 5px 6px;
   color: var(--muted);
   background: var(--panel);
   border: 1px solid var(--line);
@@ -773,12 +829,17 @@ h1 {
   cursor: pointer;
   font-family: var(--mono);
   font-size: 11px;
+  line-height: 1.2;
+  overflow-wrap: normal;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.table-scroll {
+  overflow: auto;
 }
 
 .prose table {
-  display: block;
-  width: 100%;
-  overflow: auto;
   border-collapse: collapse;
 }
 
@@ -865,6 +926,7 @@ h1 {
   color: var(--dim);
   font-family: var(--mono);
   font-size: 12px;
+  white-space: nowrap;
 }
 
 .notice {
@@ -1157,9 +1219,25 @@ h1 {
     display: block;
   }
 
+  /* Stays in the corner of the top bar, also over the open menu. */
+  .sidebar-toggle {
+    position: fixed;
+    z-index: 50;
+    top: 9px;
+    left: 14px;
+  }
+
+  .sidebar-top {
+    padding-top: 6px;
+  }
+
+  .brand {
+    padding-left: 48px;
+  }
+
   .topbar {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    padding: 0 14px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 0 14px 0 66px;
   }
 
   .page-frame {
@@ -1178,12 +1256,21 @@ h1 {
     grid-template-columns: 1fr;
   }
 
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
   .topbar-link {
     display: none;
   }
 
   .crumbs {
     font-size: 11px;
+  }
+
+  /* Keeps "root" whole and shortens the longer names instead. */
+  .crumbs a {
+    min-width: 4ch;
   }
 
   .search-filters,
@@ -1205,5 +1292,81 @@ h1 {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/*
+ * Paper is white, so the palette turns dark on light. Whatever scrolls on the
+ * screen wraps here, because paper cannot scroll.
+ */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --panel: #fff;
+    --panel-strong: #fff;
+    --line: #9aa5a2;
+    --line-soft: #c9d1cf;
+    --text: #111;
+    --muted: #444;
+    --dim: #444;
+    --green: #0b5d37;
+    --cyan: #0b4f6c;
+    --amber: #6b4300;
+    --red: #9b1c1a;
+    --magenta: #6a1b80;
+  }
+
+  .sidebar,
+  .icon-button,
+  .topbar,
+  .skip-link,
+  .search-trigger,
+  .search-dialog,
+  .copy-code,
+  .contents,
+  .page-nav,
+  .related-pages {
+    display: none;
+  }
+
+  .app-shell {
+    display: block;
+  }
+
+  .page-frame {
+    width: auto;
+    padding: 0;
+  }
+
+  body,
+  .section-tile,
+  .listing-item,
+  .prose code,
+  .prose pre {
+    background: none;
+  }
+
+  h1,
+  .prose h2,
+  .prose h4,
+  .prose pre code {
+    color: var(--text);
+  }
+
+  .prose pre {
+    padding: 12px;
+    overflow: visible;
+    white-space: pre-wrap;
+  }
+
+  .prose pre,
+  .prose table {
+    overflow-wrap: anywhere;
+  }
+
+  .table-scroll {
+    overflow: visible;
+    font-size: 12px;
   }
 }

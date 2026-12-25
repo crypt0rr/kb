@@ -87,6 +87,17 @@ status line above them is a live region. Changing the query or a filter removes
 the old results at once. The pure search helpers live in
 `static/js/kb-search.js`.
 
+The menu shows three levels. The entry of the current page is marked at build time
+with `aria-current="page"`; a page that is deeper marks its nearest parent in the
+menu with `aria-current="true"`. `static/js/kb-app.js` scrolls the menu to that
+entry. On a narrow screen the menu opens over the page: that entry, or else the logo,
+takes focus, the page behind it cannot be used, and Escape, the menu button or a
+click outside the menu closes it.
+
+Printed pages use dark text on white, wrap code and tables that would scroll on
+the screen, and leave out the menu, the buttons, the contents list, the previous
+and next links and "Explore from here".
+
 The supported angle shortcodes are rendered through the static page pipeline:
 `youtube` embeds use the privacy-preserving `youtube-nocookie.com` host and
 `gist` renders as a CSP-safe link to GitHub. The content checker validates the
@@ -185,11 +196,21 @@ unlabelled and unknown fences stay plain escaped text. Fences over 20,000
 characters or with a 1,000-character unbroken word run (shellcode, blob dumps)
 also stay plain, because highlighting them would stall the build. The output is `hljs-*` class spans
 styled by `src/styles/global.css`, never inline `style` attributes, which the
-CSP (`style-src 'self'`) would block. The copy button still copies the exact
-fence text. For the same reason, Markdown table column alignment (`:---`,
-`:---:`, `---:`) renders as `align-left`/`align-center`/`align-right` classes
+CSP (`style-src 'self'`) would block. For the same reason, Markdown table
+column alignment (`:---`, `:---:`, `---:`) renders as
+`align-left`/`align-center`/`align-right` classes
 instead of markdown-it's inline `text-align` styles, and `npm run smoke` fails
 if any generated page contains an inline `style` attribute.
+The renderer puts every table in a container that scrolls when the table is wider
+than the page, and that takes focus so the arrow keys can scroll it. With
+JavaScript, only a table or code block that scrolls is a tab stop.
+`static/js/kb-app.js` adds a copy button that copies the exact fence text without
+its final newline, so a pasted command does not run at once. A block that starts
+with a `$` prompt gets a second button that copies only the commands, without the
+prompts and the output. A `#` prompt only counts when the line does not look like
+a comment. `static/js/kb-commands.js` finds the commands and gives up when a command
+clearly goes on without a backslash, such as with a here-document or an open quote.
+The buttons sit next to the block, so they stay in its corner while the code scrolls.
 `npm run validate` runs the full local validation gate. It leaves out the
 dependency audit; run `npm run audit:known` as well when you change dependencies.
 
@@ -210,14 +231,17 @@ a minor or patch difference only prints a warning. CI installs the exact pinned
 version.
 `npm run test:a11y` builds the deployable static site, serves it with
 `scripts/serve-dist.mjs`, and runs every Playwright spec in `tests/`: the
-Axe smoke suite against representative routes and keyboard interactions,
+Axe smoke suite (WCAG 2.1 A and AA rules) against representative routes at desktop
+and phone width, and keyboard interactions,
 `tests/search-filters.spec.mjs` (filter-only search, and tag filter options
 that match the built Pagefind index),
 `tests/search-dialog.spec.mjs` (what a query finds, keyboard and screen reader
 use of the results, the URL after closing search or following a result, and
 recovery from a failed Pagefind load),
 `tests/code-highlighting.spec.mjs` (highlighted code is themed and the copy
-button copies the original fence text), plus
+buttons copy the original fence text or its commands),
+`tests/layout.spec.mjs` (scrolling code blocks, pages that fit a phone, the menu
+entry of the current page, and print), plus
 `tests/security-headers.spec.mjs`. The `Browser accessibility smoke tests`
 workflow runs the same check on pull requests, pushes to `main`, and manual
 dispatches. For a first local run, install the test browser once with
@@ -376,6 +400,11 @@ Content pages may optionally define `lastReviewed` (`YYYY-MM-DD`), `status`
 (`active`, `deprecated`, or `archived`), and `platforms` (a string or list of
 strings). These fields power freshness and compatibility hints without being
 required for existing pages.
+
+A page shows its `date` as "Added" and its `lastReviewed` as "Reviewed", and
+publishes them as `article:published_time` and `article:modified_time`. `date` is
+the day the page was added, so it never counts as a change. `npm run smoke`
+compares the dates of every page with `search.json`.
 
 `draft: true` keeps a page off the site, and `hidden: true` keeps it out of the
 menu, the section listings, and the related pages. Only the booleans `true` and
@@ -585,3 +614,6 @@ the commands to run before you open a pull request.
 ## License
 
 [GNU GPLv3](LICENSE)
+
+Third-party downloads keep their own licences. They are listed in
+`scripts/download-sources.json` and in the published `asset-manifest.json`.

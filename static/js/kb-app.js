@@ -1,3 +1,4 @@
+import { extractCommands } from "./kb-commands.js";
 import {
   MAX_RESULTS,
   buildSearchRequest,
@@ -10,6 +11,7 @@ import {
   const body = document.body;
   const sidebar = document.querySelector("#site-sidebar");
   const sidebarToggle = document.querySelector("[data-sidebar-toggle]");
+  const behindSidebar = document.querySelectorAll(".skip-link, .main-column");
   const mobileSidebarQuery = window.matchMedia("(max-width: 940px)");
   const dialog = document.querySelector("[data-search-dialog]");
   const searchOpeners = document.querySelectorAll("[data-search-open]");
@@ -39,51 +41,113 @@ import {
     else sidebar.setAttribute("inert", "");
   };
 
-  sidebarToggle?.addEventListener("click", () => {
-    const isOpen = body.classList.toggle("sidebar-open");
-    sidebarToggle.setAttribute("aria-expanded", String(isOpen));
+  const setSidebarOpen = (isOpen) => {
+    body.classList.toggle("sidebar-open", isOpen);
+    sidebarToggle?.setAttribute("aria-expanded", String(isOpen));
+    behindSidebar.forEach((element) => element.toggleAttribute("inert", isOpen));
     syncSidebarAccessibility(isOpen);
+  };
+
+  const closeSidebar = () => {
+    setSidebarOpen(false);
+    sidebarToggle?.focus();
+  };
+
+  // Show the entry of this page in the middle of the menu. Only the menu scrolls:
+  // scrollIntoView could scroll the page as well.
+  const currentEntry = sidebar?.querySelector("[aria-current]");
+  const showCurrentEntry = () => {
+    if (!currentEntry) return;
+    const entry = currentEntry.getBoundingClientRect();
+    const menu = sidebar.getBoundingClientRect();
+    sidebar.scrollTop += entry.top + entry.height / 2 - (menu.top + menu.height / 2);
+  };
+
+  sidebarToggle?.addEventListener("click", () => {
+    if (body.classList.contains("sidebar-open")) {
+      closeSidebar();
+      return;
+    }
+    setSidebarOpen(true);
+    // Focus starts at the entry of this page, so Tab goes on from there.
+    showCurrentEntry();
+    currentEntry?.focus({ preventScroll: true });
+    // Without an entry, or when the reader closed the group it is in, start at the top.
+    if (document.activeElement !== currentEntry) sidebar?.querySelector("a")?.focus();
   });
 
+  showCurrentEntry();
   syncSidebarAccessibility();
-  mobileSidebarQuery.addEventListener?.("change", () => {
-    body.classList.remove("sidebar-open");
-    sidebarToggle?.setAttribute("aria-expanded", "false");
-    syncSidebarAccessibility(false);
-  });
+  mobileSidebarQuery.addEventListener?.("change", () => setSidebarOpen(false));
 
   document.addEventListener("click", (event) => {
     if (!body.classList.contains("sidebar-open")) return;
-    if (event.target.closest("#site-sidebar") || event.target.closest("[data-sidebar-toggle]")) return;
-    body.classList.remove("sidebar-open");
-    sidebarToggle?.setAttribute("aria-expanded", "false");
-    syncSidebarAccessibility(false);
+    if (event.target.closest("#site-sidebar, [data-sidebar-toggle], [data-search-dialog]")) return;
+    closeSidebar();
   });
+
+  // Runs before the dialog handles the key, so Escape in a search that was opened
+  // from the menu closes only the search.
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape" && body.classList.contains("sidebar-open") && !dialog?.open) closeSidebar();
+    },
+    true
+  );
+
+  // Only a code block or table that scrolls is a tab stop, so the arrow keys can
+  // scroll it. Tables start as a tab stop, for readers without this script.
+  const scrollObserver = new ResizeObserver((entries) => {
+    const scrolls = entries.map(({ target }) => target.scrollWidth > target.clientWidth);
+    entries.forEach(({ target }, index) => {
+      if (scrolls[index]) target.setAttribute("tabindex", "0");
+      else target.removeAttribute("tabindex");
+    });
+  });
+
+  const createCopyButton = (label, subject, text) => {
+    const button = document.createElement("button");
+    const reset = () => {
+      button.textContent = label;
+      button.setAttribute("aria-label", `Copy ${subject} to clipboard`);
+    };
+    button.className = "copy-code";
+    button.type = "button";
+    reset();
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = "copied";
+        button.setAttribute("aria-label", `Copied ${subject} to clipboard`);
+      } catch {
+        button.textContent = "copy failed";
+        button.setAttribute("aria-label", "Copy failed");
+      }
+      setTimeout(reset, 1200);
+    });
+    return button;
+  };
+
+  document.querySelectorAll("pre, .table-scroll").forEach((element) => scrollObserver.observe(element));
 
   document.querySelectorAll("pre").forEach((block) => {
     const code = block.querySelector("code");
     if (!code) return;
 
-    const button = document.createElement("button");
-    button.className = "copy-code";
-    button.type = "button";
-    button.setAttribute("aria-label", "Copy code to clipboard");
-    button.textContent = "copy";
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(code.innerText);
-        button.textContent = "copied";
-        button.setAttribute("aria-label", "Code copied to clipboard");
-      } catch {
-        button.textContent = "copy failed";
-        button.setAttribute("aria-label", "Copy failed");
-      }
-      setTimeout(() => {
-        button.textContent = "copy";
-        button.setAttribute("aria-label", "Copy code to clipboard");
-      }, 1200);
-    });
-    block.append(button);
+    // Without the final newline a pasted command waits for Enter.
+    const text = code.textContent.replace(/\n$/, "");
+    const commands = extractCommands(text);
+    const buttons = document.createElement("div");
+    buttons.className = "copy-buttons";
+    buttons.append(createCopyButton("copy", "code", text));
+    if (commands) buttons.append(createCopyButton("copy command", "command", commands));
+
+    // The buttons sit next to the block instead of in it, so they do not scroll along.
+    const container = document.createElement("div");
+    container.className = "code-block";
+    block.replaceWith(container);
+    container.append(block, buttons);
   });
 
   const openSearch = () => {
