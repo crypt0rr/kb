@@ -128,6 +128,11 @@ rather than fixed page counts, so adding a page or a `lastReviewed` date does
 not require test changes. `npm run smoke` checks the built `dist/` output,
 including that no trust-ledger state appears in any generated HTML page or in
 `search.json`.
+It also fails when an article still shows Markdown as text or lost text to it
+(`src/lib/leftover-markdown.mjs`): an unknown HTML element such as `<target>`, a
+raw link, a stray backtick, an emoji code such as `:x:`, a `[x]` marker, or a
+leftover shortcode. Code is ignored, so write placeholders as inline code or as
+`&lt;target&gt;`.
 `npm run doctor` checks the Node.js version, required project paths, and local
 npm availability. A different Node.js major version than `.node-version` fails;
 a minor or patch difference only prints a warning. CI installs the exact pinned
