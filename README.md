@@ -71,8 +71,9 @@ The renderer, the checks, and the content graph read shortcodes with one parser
 renderer can expand, such as a `notice` with a title or an unquoted attribute
 value, fails `npm run check:content` with its file and line, and also fails the
 build. Quoted attribute values may contain braces, so `pattern="v[0-9]{2}"`
-works. Shortcode-like text in fenced code blocks and inline code stays literal
-and is not checked, so show examples and template-injection payloads as code.
+works. Shortcode-like text in fenced or indented code blocks and inline code
+stays literal and is not checked, so show examples and template-injection
+payloads as code.
 
 `npm run check:content` validates frontmatter, shortcodes, references, and
 downloadable content assets. New files under `content/**/files/` must be

@@ -102,7 +102,8 @@ test("reports shortcodes the renderer cannot parse with file and line", async ()
         "{{% notice info %}}",
         "Text",
         "{{% /notice %}}}",
-        "{{% notice info"
+        "{{% notice info",
+        "{{% children depth=2 %}}"
       ].join("\n")
     )
   );
@@ -115,6 +116,7 @@ test("reports shortcodes the renderer cannot parse with file and line", async ()
     "error: tools/alpha/index.md:10: unsupported shortcode {{< figure src=x.png >}}",
     "error: tools/alpha/index.md:13: shortcode /notice has an extra closing brace",
     "error: tools/alpha/index.md:14: cannot parse shortcode {{% notice info; use the form {{% notice info %}}",
+    'error: tools/alpha/index.md:15: cannot parse shortcode {{% children depth=2 %}}; use the form {{% children depth="1" %}}',
     "error: tools/alpha/index.md: unbalanced notice shortcode"
   ]);
 });

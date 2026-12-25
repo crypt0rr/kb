@@ -155,6 +155,8 @@ test("keeps shortcode-like text in code literal, and the text between payloads",
         "| ------- |",
         "| `{{% children %}}` |",
         "",
+        "    {{% children depth=1 %}}",
+        "",
         "```bash",
         '{{< ref "no-such-page" >}} {{7*7%}} >}}',
         "```"
@@ -167,6 +169,7 @@ test("keeps shortcode-like text in code literal, and the text between payloads",
   assert.match(html, /<p>Between <code>\{\{&lt; ref &quot;awk&quot; &gt;\}\}<\/code> and /);
   assert.match(html, /<a href="\/commands\/unix\/awk\/"><code>\{\{%<\/code><\/a> stays\.<\/p>/);
   assert.match(html, /<td><code>\{\{% children %\}\}<\/code><\/td>/);
+  assert.match(html, /<pre><code>\{\{% children depth=1 %\}\}\n<\/code><\/pre>/);
   assert.match(text, /\{\{< ref "no-such-page" >\}\} \{\{7\*7%\}\} >\}\}\n/);
 });
 
