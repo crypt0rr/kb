@@ -7,6 +7,9 @@ const distDir = path.join(root, "dist");
 const contentDir = path.join(root, "content");
 const requiredFiles = [
   "index.html",
+  // Without this file Cloudflare Pages answers every unknown address with the
+  // home page and status 200.
+  "404.html",
   "tags/index.html",
   "search.json",
   "sitemap-index.xml",

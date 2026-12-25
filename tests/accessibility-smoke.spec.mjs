@@ -23,6 +23,22 @@ for (const route of representativeRoutes) {
   });
 }
 
+test("an unknown address returns the 404 page with a working search", async ({ page }) => {
+  const response = await page.goto("/tools/does-not-exist/", { waitUntil: "networkidle" });
+
+  expect(response?.status()).toBe(404);
+  await expect(page.locator("main h1")).toHaveText("Page not found");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await expect(page.locator("main a.listing-item").first()).toHaveAttribute("href", /^\/[a-z-]+\/$/);
+
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(results.violations).toEqual([]);
+
+  await page.locator("main").getByRole("button", { name: /search notes/i }).click();
+  await expect(page.locator("[data-search-dialog]")).toHaveJSProperty("open", true);
+});
+
 test("keyboard users can skip to content and operate search", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
 
