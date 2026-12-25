@@ -46,28 +46,33 @@ test("the copy button stays in its corner and clear of a scrolled command", asyn
   await expect(page.locator(".copy-code").first()).toHaveCSS("user-select", "none");
 });
 
-test("only code blocks that scroll are tab stops, also after a resize", async ({ page }) => {
-  const stops = () =>
-    page.locator(".prose pre").evaluateAll((blocks) =>
-      blocks.map((block) => ({
-        scrolls: block.scrollWidth > block.clientWidth,
-        focusable: block.tabIndex === 0
-      }))
-    );
-  const mismatches = async () => (await stops()).filter((block) => block.scrolls !== block.focusable);
+for (const [name, path] of [
+  ["code blocks", "/commands/unix/awk/"],
+  ["tables", "/stuff/cheatsheets/exchange-versions/"]
+]) {
+  test(`only ${name} that scroll are tab stops, also after a resize`, async ({ page }) => {
+    const stops = () =>
+      page.locator(".prose pre, .table-scroll").evaluateAll((blocks) =>
+        blocks.map((block) => ({
+          scrolls: block.scrollWidth > block.clientWidth,
+          focusable: block.tabIndex === 0
+        }))
+      );
+    const mismatches = async () => (await stops()).filter((block) => block.scrolls !== block.focusable);
 
-  await page.setViewportSize(phone);
-  await page.goto("/commands/unix/awk/", { waitUntil: "networkidle" });
-  await expect.poll(mismatches).toEqual([]);
-  const onPhone = (await stops()).filter((block) => block.focusable).length;
-  expect(onPhone).toBeGreaterThan(0);
-  const results = await new AxeBuilder({ page }).withRules(["scrollable-region-focusable"]).analyze();
-  expect(results.violations).toEqual([]);
+    await page.setViewportSize(phone);
+    await page.goto(path, { waitUntil: "networkidle" });
+    await expect.poll(mismatches).toEqual([]);
+    const onPhone = (await stops()).filter((block) => block.focusable).length;
+    expect(onPhone).toBeGreaterThan(0);
+    const results = await new AxeBuilder({ page }).withRules(["scrollable-region-focusable"]).analyze();
+    expect(results.violations).toEqual([]);
 
-  await page.setViewportSize(desktop);
-  await expect.poll(async () => (await stops()).filter((block) => block.focusable).length).toBeLessThan(onPhone);
-  await expect.poll(mismatches).toEqual([]);
-});
+    await page.setViewportSize(desktop);
+    await expect.poll(async () => (await stops()).filter((block) => block.focusable).length).toBeLessThan(onPhone);
+    await expect.poll(mismatches).toEqual([]);
+  });
+}
 
 test("the script does not move the content of a page", async ({ browser, page }) => {
   const tops = (target) =>

@@ -96,7 +96,8 @@ import {
     true
   );
 
-  // Only a code block that scrolls is a tab stop, so the arrow keys can scroll it.
+  // Only a code block or table that scrolls is a tab stop, so the arrow keys can
+  // scroll it. Tables start as a tab stop, for readers without this script.
   const scrollObserver = new ResizeObserver((entries) => {
     const scrolls = entries.map(({ target }) => target.scrollWidth > target.clientWidth);
     entries.forEach(({ target }, index) => {
@@ -128,8 +129,9 @@ import {
     return button;
   };
 
+  document.querySelectorAll("pre, .table-scroll").forEach((element) => scrollObserver.observe(element));
+
   document.querySelectorAll("pre").forEach((block) => {
-    scrollObserver.observe(block);
     const code = block.querySelector("code");
     if (!code) return;
 

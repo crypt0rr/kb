@@ -202,7 +202,8 @@ column alignment (`:---`, `:---:`, `---:`) renders as
 instead of markdown-it's inline `text-align` styles, and `npm run smoke` fails
 if any generated page contains an inline `style` attribute.
 The renderer puts every table in a container that scrolls when the table is wider
-than the page, and that takes focus so the arrow keys can scroll it.
+than the page, and that takes focus so the arrow keys can scroll it. With
+JavaScript, only a table or code block that scrolls is a tab stop.
 `static/js/kb-app.js` adds a copy button that copies the exact fence text without
 its final newline, so a pasted command does not run at once. A block that starts
 with a `$` prompt gets a second button that copies only the commands, without the
