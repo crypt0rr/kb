@@ -6,7 +6,7 @@ date : 2022-02-22T17:33:18+01:00
 # hidden : true
 # draft : true
 weight : 20
-# tags : ['']
+tags : ["Techniques", "Active Directory"]
 ---
 
 ---

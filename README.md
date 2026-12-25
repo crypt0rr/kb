@@ -41,7 +41,8 @@ The build renders the Astro site, copies non-Markdown files from `content/`
 into `dist/`, generates an asset manifest with SHA256 hashes, and then builds
 the Pagefind search index. It also publishes `search.json`, a public page index
 with each page's `title`, `description`, `url`, `tags`, `section`, `date`,
-`lastReviewed`, `status`, and `platforms`. The site itself searches with
+`lastReviewed`, `status`, and `platforms`; `status` is `null` when a page does
+not set one. The site itself searches with
 Pagefind and does not read `search.json`; it is kept as a machine-readable page
 list for external tools. Rendered pages take no state from the build clock: the
 footer copyright year comes from `SOURCE_DATE_EPOCH` when set and otherwise from

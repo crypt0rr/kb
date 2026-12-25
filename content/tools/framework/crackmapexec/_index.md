@@ -7,15 +7,21 @@ date : 2022-02-14T15:18:21+01:00
 # draft : true
 weight : 120
 tags : ["Framework"]
+status : archived
 ### a map of Front Matter keys whose values are passed down to the page's descendants unless overwritten by self or a closer ancestor's cascade.
 cascade:
     tags: ['Framework', 'CrackMapExec']
+    status: archived
     # pre : '<i class="fas fa-terminal"></i> '
 ---
 
 ---
 
 A swiss army knife for pentesting networks.
+
+{{% notice info %}}
+CrackMapExec is no longer maintained. Use its successor, [NetExec](../netexec/).
+{{% /notice %}}
 
 ## Installation via pipx
 

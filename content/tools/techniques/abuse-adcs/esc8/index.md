@@ -6,7 +6,7 @@ date : 2023-12-03T06:03:37+01:00
 # hidden : true
 # draft : true
 weight : 20
-# tags : ['']
+tags : ["Techniques", "Active Directory", "ADCS"]
 ---
 
 ---
