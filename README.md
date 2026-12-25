@@ -145,11 +145,14 @@ needs a path. Drafts are not rendered, so their own refs may also point at
 other drafts. The build also fails on an unresolved `ref`.
 `npm run check:links` validates internal Markdown links, anchors, images, and
 downloadable assets. External links are inventoried without network calls.
-Link to a page by its address, such as `../nmap/`, or with `ref`. The site has no
-`.md` files, so a link to one fails, and so does a link to a `.html` file that
-only matches a page. An anchor must match the id exactly; only the fragment of a
-`ref` is turned into a slug first, as the renderer does. `README.md` is read on
-GitHub, so it may link to any file in the repository.
+Link to a page by its address, such as `../nmap/`, or with `ref`. A relative link
+starts at the address of the page, like in a browser: for a page stored as
+`tools/note.md` that is `/tools/note/`, so its images and downloads belong in
+`tools/note/`. The site has no `.md` files, so a link to one fails, and so does a
+link to a `.html` file that only matches a page. An anchor must match the id
+exactly; only the fragment of a `ref` is turned into a slug first, as the
+renderer does. `README.md` is read on GitHub, so it may link to any file in the
+repository.
 The renderer, both checks, and the content graph share one slug, `ref`, and
 heading-anchor resolver (`src/lib/links.mjs`), and expand `ref` shortcodes in
 headings before deriving ids, so an anchor that passes the check is the id the

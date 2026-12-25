@@ -47,7 +47,7 @@ export function buildContentGraph(options = {}) {
   const anchorsByUrl = new Map();
 
   for (const page of pages) {
-    const baseDir = path.join(contentRoot, page.sourceDir || "");
+    const baseDir = path.join(contentRoot, page.slug);
     const findings = pageFindings.get(page.url);
     for (const target of collectMarkdownTargets(page.body)) {
       const rawTarget = String(target.value ?? "").trim();

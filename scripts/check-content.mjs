@@ -389,7 +389,7 @@ function validateRefsAndShortcodes() {
       if (name === "resources" || name === "attachments") {
         const directory = resourceDirectory(attrs.directory);
         const valid = !attrs.pattern || isValidPattern(attrs.pattern, location);
-        const pageDir = path.join(contentDir, page.sourceDir);
+        const pageDir = path.join(contentDir, page.slug);
         // One error is enough: a broken pattern does not also make its files unused.
         const files = listResourceFiles(pageDir, valid ? attrs : { directory });
         for (const file of files) usedFiles.add(path.join(pageDir, "files", directory, file));
@@ -430,7 +430,7 @@ function validateTargets() {
     }
 
     // Files of drafts are published too, so a draft counts as a page that uses them.
-    const pageDir = path.join(contentDir, page.sourceDir);
+    const pageDir = path.join(contentDir, page.slug);
     for (const { value, shortcode } of targets) {
       const target = shortcode ? null : resolver.resolve(splitTarget(value).path, pageDir, page);
       if (target?.file) usedFiles.add(target.file);

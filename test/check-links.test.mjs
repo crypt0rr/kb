@@ -98,6 +98,22 @@ test("accepts page, anchor, ref and encoded file links, and Markdown links in th
   assert.deepEqual(result, { status: 0, errors: [] });
 });
 
+test("resolves links from the address of a page", async () => {
+  // A browser opens content/tools/note.md at /tools/note/.
+  const { errors } = await checkLinks({
+    "content/tools/note.md": [
+      ...frontmatter,
+      "[Page](../beta/) ![Image](../beta/images/a%20b%26c.png)",
+      "[Page](beta/) ![Image](beta/images/a%20b%26c.png)"
+    ].join("\n")
+  });
+
+  assert.deepEqual(errors, [
+    "error: content/tools/note.md:6: missing link target beta/",
+    "error: content/tools/note.md:6: missing asset target beta/images/a%20b%26c.png"
+  ]);
+});
+
 test("counts every line of a paragraph and around a shortcode", async () => {
   const { errors } = await checkLinks(
     alpha(

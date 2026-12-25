@@ -226,6 +226,8 @@ test("reports every file that no page shows, links or lists", async () => {
     );
     await writePage(root, "tools/beta/index.md", "title: Beta", "![Other](/tools/alpha/images/other.png)");
     await writePage(root, "tools/plan/index.md", "title: Plan\ndraft: true", "![Draft](images/draft.png)");
+    // The page is /tools/note/, so the browser does not look in tools/images/.
+    await writePage(root, "tools/note.md", "title: Note", "![Note](images/note.png) ![Alpha](../alpha/images/alpha.png)");
     for (const file of [
       "alpha/images/used.png",
       "alpha/images/a b&c.png",
@@ -237,7 +239,9 @@ test("reports every file that no page shows, links or lists", async () => {
       "alpha/files/linked.txt",
       "alpha/files/list.csv",
       "alpha/files/list.txt",
-      "plan/images/draft.png"
+      "plan/images/draft.png",
+      "images/note.png",
+      "alpha/images/alpha.png"
     ]) {
       await writeAsset(root, `tools/${file}`);
     }
@@ -248,7 +252,8 @@ test("reports every file that no page shows, links or lists", async () => {
   assert.deepEqual(errors.sort(), [
     `error: content/tools/alpha/files/list.txt: ${advice}`,
     `error: content/tools/alpha/images/code.png: ${advice}`,
-    `error: content/tools/alpha/images/comment.png: ${advice}`
+    `error: content/tools/alpha/images/comment.png: ${advice}`,
+    `error: content/tools/images/note.png: ${advice}`
   ]);
 });
 

@@ -48,7 +48,8 @@ if (errors.length) {
 function checkMarkdownFile(file) {
   const source = slash(path.relative(root, file));
   const page = pagesByFile.get(path.resolve(file)) ?? null;
-  const baseDir = page ? path.join(contentDir, page.sourceDir) : path.dirname(file);
+  // A browser resolves a link from the address of the page, not from its file.
+  const baseDir = page ? path.join(contentDir, page.slug) : path.dirname(file);
 
   for (const target of collectMarkdownTargets(page ? page.body : readFileSync(file, "utf8"))) {
     checkTarget(target, `${source}:${target.line + (page?.lineOffset ?? 0)}`, baseDir, page);

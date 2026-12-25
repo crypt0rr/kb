@@ -538,7 +538,7 @@ function visibleChildren(page: KbPage) {
 }
 
 function renderResources(page: KbPage, attrs: Record<string, string>) {
-  const pageDir = path.join(contentRoot, page.sourceDir);
+  const pageDir = path.join(contentRoot, page.slug);
   const directory = resourceDirectory(attrs.directory);
   const files = listResourceFiles(pageDir, attrs);
 

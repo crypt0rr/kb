@@ -184,7 +184,7 @@ test("lists resources whose pattern contains braces", async () => {
     const html = renderPage({
       ...page('{{% resources title="50%}} {{off" pattern="tool-[0-9]{2}\\.zip" /%}}'),
       url: "/fixture/",
-      sourceDir: path.relative(contentRoot, directory)
+      slug: path.relative(contentRoot, directory)
     });
 
     assert.match(html, /<section class="resources"><h2>50%\}\} \{\{off<\/h2>/);
@@ -203,7 +203,7 @@ test("renders Markdown directly around block shortcodes", async () => {
     await writeFile(path.join(directory, "files", "tool.zip"), "a");
     const fixture = {
       url: "/fixture/",
-      sourceDir: path.relative(contentRoot, directory),
+      slug: path.relative(contentRoot, directory),
       children: [{ url: "/fixture/child/", title: "Child", frontmatter: {}, children: [] }]
     };
     const blocks = {
