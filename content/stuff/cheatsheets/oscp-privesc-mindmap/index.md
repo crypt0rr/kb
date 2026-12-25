@@ -15,13 +15,13 @@ weight : 100
 
 ### Linux Privilege Escalation Mind Map
 
-![Example](images/linux.png)
+![Linux privilege escalation mind map with branches for credential access, exploits and misconfigurations such as cron jobs](images/linux.png)
 
 ### Windows Privilege Escalation Mind Map
 
 Note: This does not contain any Active Directory attack paths
 
-![Example](images/windows.png)
+![Windows privilege escalation mind map with branches for credential access, exploits and misconfigurations such as services](images/windows.png)
 
 ## URL List
 

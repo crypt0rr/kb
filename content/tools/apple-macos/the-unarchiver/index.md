@@ -51,7 +51,7 @@ Download newest release from [Apple AppStore](https://apps.apple.com/nl/app/the-
 
 ## Examples
 
-![Example](images/example.png)
+![The Unarchiver extracting a queue of archives, next to its preferences with the list of supported archive formats](images/example.png)
 
 ## URL List
 

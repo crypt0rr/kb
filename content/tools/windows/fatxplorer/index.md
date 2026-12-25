@@ -19,7 +19,7 @@ Download newest release from [fatxplorer.eaton-works.com](https://fatxplorer.eat
 
 ## Examples
 
-![Example](images/example.png)
+![FATXplorer Devices page with an Xbox 360 hard disk, an Xbox 360 memory unit and an original Xbox disk image](images/example.png)
 
 ## URL List
 

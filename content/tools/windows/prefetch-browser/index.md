@@ -19,9 +19,9 @@ Download latest release from [Github.com](https://github.com/kacos2000/Prefetch-
 
 ## Examples
 
-![example](images/example-1.png)
-![example](images/example-2.png)
-![example](images/example-3.png)
+![Prefetch Browser with a list of prefetch files and the details of one file: hashes, header, volume, last run time and run count](images/example-1.png)
+![Prefetch Browser File Metrics tree with the prefetch times, file name and MFT record of one loaded DLL](images/example-2.png)
+![Prefetch Browser Volumes Information tree with file references, directory strings, last run times and run count](images/example-3.png)
 
 ## URL List
 

@@ -178,6 +178,7 @@ export function createHealthSummary(pages, { recentSince } = {}) {
     brokenLinks: 0,
     missingAnchors: 0,
     brokenAssets: 0,
+    placeholderAlts: 0,
     externalLinks: 0,
     protocolLinks: 0,
     metadataErrors: 0,
@@ -196,6 +197,7 @@ export function createHealthSummary(pages, { recentSince } = {}) {
     summary.brokenLinks += page.links.brokenLinks;
     summary.missingAnchors += page.links.missingAnchors;
     summary.brokenAssets += page.links.brokenAssets;
+    summary.placeholderAlts += page.placeholderAlts ?? 0;
     summary.externalLinks += page.links.externalLinks;
     summary.protocolLinks += page.links.protocolLinks;
     summary.metadataErrors += page.metadataErrors.length;

@@ -15,4 +15,4 @@ DNS recon & research, find & lookup DNS records.
 
 [DNSdumpster.com](https://dnsdumpster.com/)
 
-![Example](images/example.png)
+![DNSdumpster results for a domain with a hosting chart, a world map of host locations and DNS and TXT records](images/example.png)

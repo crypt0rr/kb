@@ -98,7 +98,7 @@ PS C:\> Invoke-ADCheck -OutputTypes CLI -Server "ad.domain.tld" -Credential (Get
 
 ## Examples
 
-![example](images/example1.png)
+![InvokeADCheck output in PowerShell with the last backup dates and the member count of admin groups compared to the default](images/example1.png)
 
 ## URL list
 

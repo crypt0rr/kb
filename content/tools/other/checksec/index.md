@@ -40,7 +40,7 @@ Options:
 
 ## Examples
 
-![Example](images/example.png)
+![Checksec tables with security properties such as NX, PIE, canary and RELRO for ELF files and ASLR for PE files](images/example.png)
 
 ## URL List
 

@@ -58,7 +58,7 @@ Application Options:
 
 ## Examples
 
-![Example](images/example.png)
+![Remmina with a list of saved RDP connections and an open remote Windows desktop, with one tab per session](images/example.png)
 
 ## URL List
 

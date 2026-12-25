@@ -17,7 +17,7 @@ Phonebook lists all domains, email addresses, or URLs for the given input domain
 
 ## Examples
 
-![Example](images/example.png)
+![Phonebook.cz search for a domain with Email Addresses selected and a list of found email addresses](images/example.png)
 
 ## URL List
 

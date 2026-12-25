@@ -13,7 +13,7 @@ weight : 40
 
 Katana is a fast crawler focused on execution in automation pipelines offering both headless and non-headless crawling.
 
-![image](images/katana-crawl-output.png)
+![Terminal with Katana crawling a website from a single start URL and printing the list of URLs it found](images/katana-crawl-output.png)
 
 ## Features
 

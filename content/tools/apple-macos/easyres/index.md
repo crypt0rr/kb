@@ -19,10 +19,10 @@ Formerly available via [Apple AppStore](https://web.archive.org/web/202301030435
 
 ## Examples
 
-![example](images/example1.png)
-![example](images/example2.png)
-![example](images/example3.png)
-![example](images/example4.png)
+![macOS desktop with the EasyRes menu open, showing a display preview and a list of Retina and standard resolutions](images/example1.png)
+![EasyRes menu with the preview of the built-in display highlighted, above the preferences and quit items](images/example2.png)
+![EasyRes list of recently used, Retina and standard resolutions, each with its refresh rate and one selected](images/example3.png)
+![EasyRes menu with a live preview of the built-in display and the Feedback item highlighted](images/example4.png)
 
 ## URL List
 

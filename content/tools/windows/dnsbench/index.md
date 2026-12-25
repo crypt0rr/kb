@@ -21,7 +21,7 @@ Download newest executable from [grc.com](https://www.grc.com/dns/benchmark.htm)
 
 ## Examples
 
-![Example](images/example.png)
+![DNS Benchmark with a bar chart of cached, uncached and dotcom response times per nameserver and an open context menu](images/example.png)
 
 ## URL List
 

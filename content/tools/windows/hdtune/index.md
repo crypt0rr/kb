@@ -19,9 +19,9 @@ HD Tune (Pro) is a hard disk / SSD utility with many functions. It can be used t
 
 ## Examples
 
-![Example](images/screenshot.png)
-![Example](images/screenshot2.png)
-![Example](images/screenshot3.png)
+![HD Tune Pro read benchmark with a graph of transfer rate and access time across a 4 TB hard disk](images/screenshot.png)
+![HD Tune Pro error scan in progress, with a grid of green blocks for the scanned part and no damaged blocks](images/screenshot2.png)
+![HD Tune Pro Info tab for an SSD, with the volume, supported features such as TRIM, firmware and SATA standard](images/screenshot3.png)
 
 ## URL List
 

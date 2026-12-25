@@ -56,7 +56,7 @@ shcheck.py [options] <target>
 
 ## Examples
 
-![example](images/shcheck-example-2024-05-05_20-40.png)
+![shcheck output for a website, listing four security headers that are present and four that are missing](images/shcheck-example-2024-05-05_20-40.png)
 
 ## URL list
 

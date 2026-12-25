@@ -59,9 +59,9 @@ Download newest release from [Github.com](https://github.com/HandBrake/HandBrake
 
 ## Examples
 
-![example](images/example1.png)
+![HandBrake main window with an MP4 source loaded and the Summary tab with format, tracks and a preview](images/example1.png)
 
-![example](images/example2.png)
+![HandBrake presets list with the General category open and the Fast 1080p30 preset selected](images/example2.png)
 
 ## URL List
 

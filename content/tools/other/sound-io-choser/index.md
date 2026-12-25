@@ -19,7 +19,7 @@ Installation via [extensions.gnome.org](https://extensions.gnome.org/extension/9
 
 ## Examples
 
-![Example](images/example.png)
+![GNOME status menu with a list of sound output devices below the volume slider: speakers, analog output and HDMI](images/example.png)
 
 ## URL List
 

@@ -294,8 +294,11 @@ it never backfills frontmatter or fails a content change solely because a page i
 due for review. Its states depend on the date the report runs, so the ledger is
 not rendered on the public site, in the Pagefind filters, or in `search.json`.
 External and protocol URLs are inventoried but are not treated as broken
-internal targets. The scheduled `Content freshness review` workflow runs
-this command weekly or on manual dispatch and uploads both report formats.
+internal targets. The ledger also counts images whose alternative text is only a
+placeholder such as `Example`; write what the image shows instead, because
+screen readers read that text aloud. The scheduled `Content freshness review`
+workflow runs this command weekly or on manual dispatch and uploads both report
+formats.
 Like the review queue, the ledger summary reports pages reviewed in the last
 90 days and accepts `--recent-days`.
 

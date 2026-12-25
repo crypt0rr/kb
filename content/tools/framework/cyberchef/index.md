@@ -37,9 +37,9 @@ Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ...
 
 ## Examples
 
-![Example](images/example.png)
-![Example](images/example1.png)
-![Example](images/example2.png)
+![CyberChef start page with the operations list on the left and empty recipe, input and output panes](images/example.png)
+![CyberChef About / Support window with version, licence and a list of frequently asked questions](images/example1.png)
+![CyberChef running the Extract EXIF recipe on a loaded JPEG, with the output reporting that no tags were found](images/example2.png)
 
 ## URL List
 

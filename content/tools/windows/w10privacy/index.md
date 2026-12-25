@@ -23,8 +23,8 @@ Download newest release from [W10Privacy.de](https://www.w10privacy.de/english-h
 
 ## Examples
 
-![Example](images/1908-1111-962x755.png)
-![Example](images/1908-1112-963x758.png)
+![W10Privacy Privacy tab with checkboxes to disable Windows 10 data collection, colored by how safe each setting is](images/1908-1111-962x755.png)
+![W10Privacy Explorer tab with settings for File Explorer, the taskbar and the desktop, colored by how safe each one is](images/1908-1112-963x758.png)
 
 ## URL List
 

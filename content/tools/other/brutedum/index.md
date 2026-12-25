@@ -26,7 +26,7 @@ python3 brutedum.py
 
 ## Examples
 
-![Example](images/example.png)
+![BruteDum menu in a terminal that asks which protocol to crack: FTP, Telnet, PostgreSQL, SSH, RDP or VNC](images/example.png)
 
 ## URL List
 

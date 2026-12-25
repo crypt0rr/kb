@@ -49,7 +49,7 @@ Possible command line arguments:
 
 ## Examples
 
-![Example](images/example.png)
+![DB Browser for SQLite without an open database, with tabs for structure, data, pragmas and SQL queries](images/example.png)
 
 ## URL List
 

@@ -62,7 +62,7 @@ Arguments description:
 
 ## Examples
 
-![Example](images/example.png)
+![dconf Editor with the GNOME media-handling settings, where automount and automount-open are turned off](images/example.png)
 
 ## URL List
 

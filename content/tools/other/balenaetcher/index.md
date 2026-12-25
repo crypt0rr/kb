@@ -28,7 +28,7 @@ sudo apt-get install balena-etcher-electron
 
 ## Examples
 
-![Example](images/example.png)
+![balenaEtcher start screen with the three steps Select image, Select target and Flash](images/example.png)
 
 ## URL List
 

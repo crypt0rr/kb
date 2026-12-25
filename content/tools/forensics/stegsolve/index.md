@@ -42,7 +42,7 @@ java -jar stegsolve.jar
 
 ## Examples
 
-![Example](images/example.png)
+![StegSolve showing blue plane 1 of a picture, where a hidden CTF flag appears as white text on black](images/example.png)
 
 ## URL List
 

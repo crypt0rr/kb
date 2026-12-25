@@ -65,7 +65,7 @@ optional arguments:
 
 ## Examples
 
-![Example](images/sherlock_demo.gif)
+![Animation of Sherlock checking one username and listing per site the profile link or Not Found](images/sherlock_demo.gif)
 
 ## URL List
 

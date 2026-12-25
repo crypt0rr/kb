@@ -21,9 +21,9 @@ Download newest release from [Winaero.com](https://winaero.com/winaero-tweaker/)
 
 ## Examples
 
-![Example](images/example-1.png)
-![Example](images/example-2.png)
-![Example](images/example-3.png)
+![Winaero Tweaker start page with system information and a tree of tweaks for appearance and behavior](images/example-1.png)
+![Winaero Tweaker page Enable Classic Search, which turns off online results in the File Explorer search](images/example-2.png)
+![Winaero Tweaker page Classic Full Context Menus on Windows 11, with the full right-click menu open in front of it](images/example-3.png)
 
 ## URL List
 

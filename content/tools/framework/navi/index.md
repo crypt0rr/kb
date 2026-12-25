@@ -100,7 +100,7 @@ search
 
 ## Examples
 
-![Example](images/navi.gif)
+![Animation of Navi in a terminal, searching the cheatsheet, running the chosen command and picking files for git add](images/navi.gif)
 
 ## URL List
 

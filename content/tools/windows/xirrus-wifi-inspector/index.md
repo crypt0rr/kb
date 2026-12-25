@@ -19,8 +19,8 @@ Xirrus Wi-Fi Inspector is special software that allows users to find the various
 
 ## Examples
 
-![Example](images/example.png)
-![Example](images/example2.png)
+![Xirrus Wi-Fi Inspector with all panels: connection, radar, list of nearby networks and an empty signal history graph](images/example.png)
+![Xirrus Wi-Fi Inspector Networks view with nearby access points, sorted by signal level, with security, channel and frequency](images/example2.png)
 
 ## URL List
 

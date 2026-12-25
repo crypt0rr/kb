@@ -96,7 +96,7 @@ $ python3 RDPassSpray.py -u johndo -p Welkom1234 -T targetlist.txt -o ouptut.txt
 [06-08-2020 08:57] - [*] Finished running at: 06-08-2020 08:57:02
 ```
 
-![Example](images/example-1.png)
+![RDPassSpray CSV output for one user on four targets, with the login status and RDP access per target](images/example-1.png)
 
 ### Multiple users password spray
 
@@ -138,7 +138,7 @@ $ python3 RDPassSpray.py -U userlist.txt -p Welkom1234 -T targetlist.txt -o outp
 [06-08-2020 09:14] - [*] Finished running at: 06-08-2020 09:14:44
 ```
 
-![Example](images/example-2.png)
+![RDPassSpray CSV output for many users on several targets, with statuses such as valid, no RDP access or expired](images/example-2.png)
 
 ## URL List
 

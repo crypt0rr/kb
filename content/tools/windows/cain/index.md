@@ -30,4 +30,4 @@ Network adapter > IPv4 properties > Advanced > DNS > Enable 'Use this connection
 
 ## Examples
 
-![Example](images/example.png)
+![Cain main window on the Decoders tab, with a list of password stores and tabs for the sniffer, cracker and other tools](images/example.png)

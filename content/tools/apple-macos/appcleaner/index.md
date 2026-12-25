@@ -24,9 +24,9 @@ Download newest release from [freemacsoft.net](http://freemacsoft.net/appcleaner
 
 ## Examples
 
-![Example](images/example-1.png)
-![Example](images/example-2.png)
-![Example](images/example-3.png)
+![Empty AppCleaner window with an area to drop the apps you want to uninstall](images/example-1.png)
+![AppCleaner preferences with default and running apps protected, and an empty list for more apps to keep safe](images/example-2.png)
+![AppCleaner list of installed applications with a search box and version numbers, protected apps marked with a lock](images/example-3.png)
 
 ## URL List
 

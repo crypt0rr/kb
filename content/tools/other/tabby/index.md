@@ -51,7 +51,7 @@ Download newest release from [Github.com](https://github.com/Eugeny/tabby/releas
 
 ## Examples
 
-![Example](images/example.png)
+![Tabby terminal with two tabs at the bottom, showing neofetch system information of a Pop!_OS laptop](images/example.png)
 
 ## URL List
 

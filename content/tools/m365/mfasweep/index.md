@@ -125,7 +125,7 @@ $ python3 -m mfasweep john.do example.com
 [!] Note: Windows 10 Mail app can connect this way
 ```
 
-![Example](images/example1.jpg)
+![MFASweep results for one account, with MFA found on the APIs and web portal but not for a mobile user agent](images/example1.jpg)
 
 ## URL List
 

@@ -19,5 +19,5 @@ Log and track IP addresses from every person that opens the link
 
 ## Examples
 
-![Example](images/example-1.png)
-![Example](images/example-2.png)
+![Grabify tracking page with the link details and one logged visit with IP address, user agent and host name](images/example-1.png)
+![Grabify advanced log of one visit with date, IP address, browser, operating system and host name](images/example-2.png)

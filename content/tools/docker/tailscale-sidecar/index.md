@@ -95,7 +95,7 @@ Tailscale Funnel securely exposes services to the public internet. Tailscale Ser
 
 An example configuration for Tailscale Funnel for your service is available [here](https://web.archive.org/web/20240910030921/https://github.com/2Tiny2Scale/tailscale-docker-sidecar-configs/blob/main/funnel-serve/funnel-example.json).
 
-![example](images/tailscale-funnel.png)
+![Diagram of Tailscale Funnel giving an internet client access to one exposed service while two private services stay closed](images/tailscale-funnel.png)
 ![Tailscale Funnel](images/tailscale-funnel.png)
 
 ### Tailscale Serve

@@ -54,15 +54,15 @@ ARGS:
 
 ## Examples
 
-![Example](images/screenshot-01.png)
-![Example](images/screenshot-02.png)
-![Example](images/screenshot-03.png)
-![Example](images/screenshot-04.png)
-![Example](images/screenshot-05.png)
+![Popsicle step to choose an ISO or IMG file, with an optional field to check its hash](images/screenshot-01.png)
+![Popsicle step to select drives, with two drives ticked and a warning that all data will be erased](images/screenshot-02.png)
+![Popsicle flashing two drives at the same time, with a progress bar and write speed for each](images/screenshot-03.png)
+![Popsicle near the end of flashing, with one drive complete and the other almost done](images/screenshot-04.png)
+![Popsicle message that flashing is completed and two devices were flashed successfully](images/screenshot-05.png)
 
 Also supports active device monitoring when a drive is getting plugged-in or unplugged.
 
-![Example](images/device-monitoring.gif)
+![Animation of the Popsicle drive list that updates itself when USB drives are plugged in or removed](images/device-monitoring.gif)
 
 ## URL List
 

@@ -70,7 +70,7 @@ Email format john.smith@company.xyz chosen
 Scrape Complete! Results saved to /L33tLinked/exaScraped.xls
 ```
 
-![Example](images/example.png)
+![Spreadsheet made by L33tLinked with columns for first name, last name, job title and generated email address](images/example.png)
 
 ## URL List
 

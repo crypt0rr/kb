@@ -120,7 +120,7 @@ Welcome to Dirhunt v0.8.1 using Python 3.9.5
 No interesting files detected ¯\_(ツ)_/¯
 ```
 
-![Example](images/example.png)
+![Dirhunt output for a WordPress site, marking directories as blank page, redirect or index of with interesting files](images/example.png)
 
 ## URL List
 

@@ -114,7 +114,7 @@ Top Domain: raw.githubusercontent.com
 Top Client: 10.10.10.40
 ```
 
-![Example](images/example.png)
+![Pi-hole dashboard with total and blocked queries, graphs of the last 24 hours, query types and forward destinations](images/example.png)
 
 ## URL List
 

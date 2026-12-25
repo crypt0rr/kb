@@ -72,7 +72,7 @@ The format in which snapshots are stored by AD Explorer is proprietary and led t
 
 ## Examples
 
-![Example](images/adexplorer.png)
+![AD Explorer with the Snapshot Active Directory dialog, asking for a description and the path to the snapshot file](images/adexplorer.png)
 
 ```plain
 $ python3 ADExplorerSnapshot.py snapshot.dat 

@@ -19,7 +19,7 @@ Download newest release from [Github.com](https://github.com/meetfranz/franz/rel
 
 ## Examples
 
-![Example](images/example.png)
+![Franz window with available services to add, such as WhatsApp, Messenger, Slack, Telegram and Gmail](images/example.png)
 
 ## URL List
 

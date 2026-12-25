@@ -28,10 +28,10 @@ sudo ./checkra1n
 
 ## Examples
 
-![Example](images/example-1.png)
-![Example](images/example-2.png)
-![Example](images/example-3.png)
-![Example](images/example-4.png)
+![checkra1n start screen in a terminal with an iPhone 5s detected in Normal mode and the Options button selected](images/example-1.png)
+![checkra1n terminal screen putting the device into recovery mode before the DFU mode step](images/example-2.png)
+![checkra1n DFU mode instructions with a phone drawing that marks the Top and Home buttons and a Start button](images/example-3.png)
+![checkra1n installing the jailbreak, with a progress bar at the step that sets up the exploit](images/example-4.png)
 
 ## URL List
 

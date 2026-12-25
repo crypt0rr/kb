@@ -19,10 +19,10 @@ See website on [Github.com](https://github.com/s3inlc/hashtopolis)
 
 ## Examples
 
-![Example](images/example-1.png)
-![Example](images/example-2.png)
-![Example](images/example-3.png)
-![Example](images/example-4.png)
+![Hashtopolis task overview with seven cracking tasks, showing progress, cracked hashes, speed, files and priority](images/example-1.png)
+![Hashtopolis agents page with one active agent and its CPU, graphics cards and last activity](images/example-2.png)
+![Hashtopolis details of an NTLM hashlist with 5.74 percent of 22142 hashes cracked and the tasks that ran on it](images/example-3.png)
+![Hashtopolis files page with the existing wordlists and a form to upload, import or download new ones](images/example-4.png)
 
 ## URL List
 

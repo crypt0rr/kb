@@ -51,9 +51,9 @@ Grab the latest version of **Mist** from the [releases page](https://github.com/
 
 ## Examples
 
-![Mist Example 1](images/mist-example-1.png)
+![Mist Installers tab listing macOS Sequoia, Sonoma and Ventura versions with build, release date, size and download buttons](images/mist-example-1.png)
 
-![Mist Example 1](images/mist-example-2.png)
+![Mist download window for macOS High Sierra with the progress and verification of each installer file](images/mist-example-2.png)
 
 ## URL list
 

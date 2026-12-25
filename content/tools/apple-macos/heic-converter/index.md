@@ -26,9 +26,9 @@ Download HEIC Converter from [macOS App Store](https://apps.apple.com/app/id1294
 
 ## Examples
 
-![Example](images/screenshot1.jpeg)
-![Example](images/screenshot2.jpeg)
-![Example](images/screenshot3.jpeg)
+![HEIC file being dragged onto the HEIC Converter window, which says Drop HEIC Images to Convert](images/screenshot1.jpeg)
+![HEIC Converter window with a progress circle at 60 percent](images/screenshot2.jpeg)
+![HEIC Converter window with a check mark in a circle after the conversion is done](images/screenshot3.jpeg)
 
 ## URL List
 

@@ -19,11 +19,11 @@ Download newest release from [ccleaner.com](https://www.ccleaner.com/recuva)
 
 ## Examples
 
-![Example](images/example-1.png)
-![Example](images/example-2.png)
-![Example](images/example-3.png)
-![Example](images/example-4.png)
-![Example](images/example-5.png)
+![Recuva scan in progress, with a progress bar while it analyzes the contents of the files it found](images/example-1.png)
+![Recuva list of deleted pictures with colored status dots and a right-click menu to recover or securely overwrite files](images/example-2.png)
+![Recuva thumbnail view of deleted pictures, with the Header tab showing the hex data of the selected PNG file](images/example-3.png)
+![Recuva tree view of deleted pictures by folder, with checked files and the menu to recover or overwrite them](images/example-4.png)
+![Recuva Wizard step that asks which file type to recover, such as pictures, music, documents, video or emails](images/example-5.png)
 
 ## URL List
 

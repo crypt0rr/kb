@@ -13,7 +13,7 @@ tags: ["Other", "Gnome Extensions"]
 
 Is an icon taskbar for Gnome Shell. This extension moves the dash into the gnome main panel so that the application launchers and system tray are combined into a single panel, similar to that found in KDE Plasma and Windows 7+. A separate dock is no longer needed for easy access to running and favorited applications.
 
-![Example](images/D2P_logo.svg)
+![Dash to Panel logo with the tagline: an integrated icon taskbar and status panel for GNOME Shell](images/D2P_logo.svg)
 
 Works nice in combination with [ArcMenu]({{< ref "arcmenu" >}})
 
@@ -23,20 +23,20 @@ Install via [extensions.gnome.org](https://extensions.gnome.org/extension/1160/d
 
 ## Examples
 
-![Example](images/dtp-main-p2.png)
-![Example](images/customizable.gif)
+![Dash to Panel taskbar with a menu button and seven numbered app icons at the bottom of a desktop](images/dtp-main-p2.png)
+![Animation of desktops with different Dash to Panel layouts, with the panel at the top or bottom in various colors](images/customizable.gif)
 
 ### Customizable running indicators
 
 | Metro                          | Ciliora/Dashes                          |
 | ------------------------------ | --------------------------------------- |
-| ![Example](images/metro.png)   | ![Example](images/ciliora-dashes.png)   |
-| ![Example](images/ciliora.png) | ![Example](images/squares-segments.png) |
-| ![Example](images/dashes.png)  | ![Example](images/dots-solid.png)       |
+| ![Metro indicators: a solid line under each running app, with a darker end part if it has more windows](images/metro.png)   | ![Ciliora and dashes indicators: a line with small blocks under the focused app, short dashes under the others](images/ciliora-dashes.png)   |
+| ![Ciliora indicators: a line under each running app, followed by a small block for every extra window](images/ciliora.png) | ![Squares and segments indicators: a small square per window under the focused app, a line split into one segment per window under the other running apps](images/squares-segments.png) |
+| ![Dashes indicators: one short dash under the app icon for every open window](images/dashes.png)  | ![Dots and solid indicators: a dot per window under the focused app, a solid line under the other running apps](images/dots-solid.png)       |
 
 ### Live previews on hover
 
-![Example](images/previews.gif)
+![Animation of the mouse moving over taskbar icons, with a small live preview of the window above each icon](images/previews.gif)
 
 ## URL List
 

@@ -30,8 +30,8 @@ Installation via [Apple AppStore](https://apps.apple.com/nl/app/video-converter/
 
 ## Examples
 
-![example](images/example1.png)
-![example](images/example2.png)
+![Video Converter window with a drop area for a video, MP4 selected as output format and a Convert button](images/example1.png)
+![Video Converter converting an MP4 file to AVI, with a progress bar and the estimated time remaining](images/example2.png)
 
 ## URL List
 

@@ -133,7 +133,7 @@ $ cat ad.list
 192.168.1.15 fs2016.offsec.nl
 ```
 
-![Example](images/dnsmasq.png)
+![dnsmasq web interface with the DNS and DHCP configuration on the left and a live log of DNS queries on the right](images/dnsmasq.png)
 
 ## URL List
 

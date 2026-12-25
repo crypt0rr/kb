@@ -21,7 +21,7 @@ Download newest release from [Github.com](https://github.com/waynebonc/iDeviceLo
 
 ## Examples
 
-![example](images/example.jpg)
+![iDevice Panic Log Analyzer with the panic string of an iPhone 6 Plus log, possible hardware issues and a list of log files](images/example.jpg)
 
 ## URL List
 

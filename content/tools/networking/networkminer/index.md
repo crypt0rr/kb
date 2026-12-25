@@ -29,8 +29,8 @@ Download newest release (Windows) from [Netrecsec.com](https://www.netresec.com/
 tshark -F pcap -r {pcapng file} -w {pcap file}
 ```
 
-![example](images/example1.png)
-![example](images/example2.png)
+![NetworkMiner Files tab listing files extracted from a packet capture, with protocol, file name, extension and size](images/example1.png)
+![NetworkMiner Images tab with thumbnails of pictures extracted from the captured network traffic](images/example2.png)
 
 ## URL list
 

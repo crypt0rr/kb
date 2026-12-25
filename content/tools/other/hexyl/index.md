@@ -15,14 +15,14 @@ weight : 810
 
 ## Color Reference
 
-| Type of Byte     | Color                                                   | ANSI Code |
-| ---------------- | ------------------------------------------------------- | --------- |
-| NULL             | ![#555753](images/swatch-bright-black.png) Bright Black | 90        |
-| OFFSET           | ![#555753](images/swatch-bright-black.png) Bright Black | 90        |
-| ASCII Printable  | ![#06989a](images/swatch-cyan.png) Cyan                 | 36        |
-| ASCII Whitespace | ![#4e9a06](images/swatch-green.png) Green               | 32        |
-| ASCII Other      | ![#4e9a06](images/swatch-green.png) Green               | 32        |
-| Non-ASCII        | ![#c4a000](images/swatch-yellow.png) Yellow             | 33        |
+| Type of Byte     | Color                                                                 | ANSI Code |
+| ---------------- | --------------------------------------------------------------------- | --------- |
+| NULL             | ![Colour sample #555753](images/swatch-bright-black.png) Bright Black | 90        |
+| OFFSET           | ![Colour sample #555753](images/swatch-bright-black.png) Bright Black | 90        |
+| ASCII Printable  | ![Colour sample #06989a](images/swatch-cyan.png) Cyan                 | 36        |
+| ASCII Whitespace | ![Colour sample #4e9a06](images/swatch-green.png) Green               | 32        |
+| ASCII Other      | ![Colour sample #4e9a06](images/swatch-green.png) Green               | 32        |
+| Non-ASCII        | ![Colour sample #c4a000](images/swatch-yellow.png) Yellow             | 33        |
 
 ## Installation
 
@@ -103,13 +103,13 @@ Options:
 
 ## Examples
 
-![example](images/hexyl-small-png.png)
+![hexyl output of a small PNG file, with coloured hex bytes on the left and the characters on the right](images/hexyl-small-png.png)
 
-![example](images/hexyl-utf8-utf16.png)
+![hexyl output of the same text in UTF-8 and UTF-16, where the UTF-16 file has many extra NULL bytes](images/hexyl-utf8-utf16.png)
 
-![example](images/hexyl-elf-binary.png)
+![hexyl output of the first 256 bytes of its own ELF binary, mostly grey NULL bytes after the ELF header](images/hexyl-elf-binary.png)
 
-![example](images/hexyl-urandom.png)
+![hexyl output of 256 random bytes from /dev/urandom, with a mix of all byte colours](images/hexyl-urandom.png)
 
 ## URL list
 

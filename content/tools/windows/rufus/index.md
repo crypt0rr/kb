@@ -19,7 +19,7 @@ Download newest release from [Github.com](https://github.com/pbatard/rufus/relea
 
 ## Examples
 
-![Example](images/example.png)
+![Rufus ready to write an Ubuntu ISO file to an 8 GB USB drive, with the partition scheme and file system options](images/example.png)
 
 ## URL List
 

@@ -155,7 +155,7 @@ Options:
 
 ## Examples
 
-![Example](images/example.png)
+![HTMLDOC window on the Input tab, with document type, input files and buttons to add files or a URL](images/example.png)
 
 ## URL List
 

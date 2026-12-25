@@ -19,7 +19,7 @@ Download latest release from [Syncthing.net](https://syncthing.net/downloads/)
 
 ## Examples
 
-![Example](images/example.png)
+![Syncthing web interface with the sync status of shared folders on the left and of local and remote devices on the right](images/example.png)
 
 ## URL List
 

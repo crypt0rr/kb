@@ -13,7 +13,7 @@ weight : 191
 
 Ice is a powerful menu bar management tool. While its primary function is hiding and showing menu bar items, it aims to cover a wide variety of additional features to make it one of the most versatile menu bar tools available.
 
-![Banner](images/ice-banner.png)
+![Menu bar split into always hidden, hidden and visible items, above the General settings of Ice](images/ice-banner.png)
 
 ## Installation
 

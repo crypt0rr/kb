@@ -67,7 +67,7 @@ copyright (c) 2002 Paul Warren <pdw@ex-parrot.com> and contributors
 
 ## Examples
 
-![example](images/example.png)
+![iftop showing traffic from one masked host to each remote host, with current rates and totals for sent and received data](images/example.png)
 
 ## URL list
 

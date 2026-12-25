@@ -57,8 +57,8 @@ Please check [AzureHound]({{< ref "azurehound" >}})
 
 ## Examples
 
-![Example](images/example1.png)
-![Example](images/example2.png)
+![BloodHound graph with seven user accounts that are members of Domain Admins, next to the list of pre-built queries](images/example1.png)
+![BloodHound attack path from a user through Account Operators and GenericAll rights to the Domain Admins group](images/example2.png)
 
 ### Example dataset
 

@@ -36,7 +36,7 @@ sudo adduser $USER vboxusers
 
 ## Examples
 
-![Example](images/example.png)
+![VirtualBox Manager with a list of virtual machines and a running Windows Server 2016 machine in its own window](images/example.png)
 
 ## VirtualBox CLI
 

@@ -27,9 +27,9 @@ sudo python3 -m pip install WoeUSB-ng
 
 ## Examples
 
-![Example](images/Screenshot-20210818094652-420x618.png)
-![Example](images/Screenshot-20210818094815-420x618.png)
-![Example](images/Screenshot-20210818094843-401x599.png)
+![WoeUSB-ng window at startup, with no disk image chosen and an empty target device list](images/Screenshot-20210818094652-420x618.png)
+![WoeUSB-ng with a Windows 10 ISO file as source and a USB stick selected as target device](images/Screenshot-20210818094815-420x618.png)
+![WoeUSB-ng installation progress window, with 3.1 of 5.4 GiB copied to the USB stick](images/Screenshot-20210818094843-401x599.png)
 
 ## URL List
 

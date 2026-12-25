@@ -13,7 +13,7 @@ weight : 200
 
 IINA is born to be a modern macOS application, from its framework to the user interface. It adopts the post-Yosemite design language of macOS and keeps up the pace of new technologies like Force Touch, Touch Bar, and Picture-in-Picture.
 
-![example](images/example1.png)
+![IINA playing a video of kites in the sky, with floating playback controls at the bottom](images/example1.png)
 
 ## Features
 
@@ -56,17 +56,17 @@ brew install --cask iina
 
 IINA ships with a carefully crafted user interface for the macOS Mojave dark mode, which includes adjusted colors, icons and textures, providing a sleek and unified look.
 
-![example](images/example2.png)
+![Two IINA player windows, the dark mode version in front of the light mode version](images/example2.png)
 
 ### Picture-in-Picture
 
 IINA supports the native Picture-in-Picture mode, enables you to enjoy either local or online videos without being distracted.
 
-![example](images/example3.png)
+![IINA video in a small picture-in-picture window in front of the main player window](images/example3.png)
 
 ### Settings
 
-![example](images/example4.png)
+![IINA General settings with options for launch behavior, playback history and playlists](images/example4.png)
 
 ## URL List
 

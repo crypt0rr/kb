@@ -53,13 +53,13 @@ If the remote RDWeb installation was not hardened, there is a high chance that t
 
 | Windows OS                 | SHA256 hash                                                        | Banner                                                        |
 | -------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------- |
-| **Windows Server 2008 R2** | `5a8a77dc7ffd463647987c0de6df2c870f42819ec03bbd02a3ea9601e2ed8a4b` | ![example](images/Windows%20Server%202008%20R2.png)           |
-| **Windows Server 2012 R2** | `4560591682d433c7fa190c6bf40827110e219929932dc6dc049697529c8a98bc` | ![example](images/Windows%20Server%202012%20R2_white.png)     |
-| **Windows Server 2012 R2** | `3d9b56811a5126a6d3b78a692c2278d588d495ee215173f752ce4cbf8102921c` | ![example](images/Windows%20Server%202012%20R2_black.png)     |
-| **Windows Server 2016**    | `fb1505aadeab42d82100c4d23d421f421c858feae98332c55a4b9595f4cea541` | ![example](images/Windows%20Server%202016_black_bg_white.png) |
-| **Windows Server 2016**    | `3dbbeff5a0def7e0ba8ea383e5059eaa6acc37f7f8857218d44274fc029cfc4b` | ![example](images/Windows%20Server%202016_black.png)          |
-| **Windows Server 2019**    | `2da4eb15fda2b7c80a94b9b2c5a3e104e2a9a2d9e9b3a222f5526c748fadf792` | ![example](images/Windows%20Server%202019_black.png)          |
-| **Windows Server 2022**    | `256a6445e032875e611457374f08acb0565796c950eb9c254495d559600c0367` | ![example](images/Windows%20Server%202022_black.png)          |
+| **Windows Server 2008 R2** | `5a8a77dc7ffd463647987c0de6df2c870f42819ec03bbd02a3ea9601e2ed8a4b` | ![Windows Server 2008 R2 banner with the coloured Windows flag logo](images/Windows%20Server%202008%20R2.png)           |
+| **Windows Server 2012 R2** | `4560591682d433c7fa190c6bf40827110e219929932dc6dc049697529c8a98bc` | ![Windows Server 2012 R2 banner with white logo and text](images/Windows%20Server%202012%20R2_white.png)     |
+| **Windows Server 2012 R2** | `3d9b56811a5126a6d3b78a692c2278d588d495ee215173f752ce4cbf8102921c` | ![Windows Server 2012 R2 banner with black logo and text](images/Windows%20Server%202012%20R2_black.png)     |
+| **Windows Server 2016**    | `fb1505aadeab42d82100c4d23d421f421c858feae98332c55a4b9595f4cea541` | ![Windows Server 2016 banner with black logo and text on a white background](images/Windows%20Server%202016_black_bg_white.png) |
+| **Windows Server 2016**    | `3dbbeff5a0def7e0ba8ea383e5059eaa6acc37f7f8857218d44274fc029cfc4b` | ![Windows Server 2016 banner with black logo and text on a transparent background](images/Windows%20Server%202016_black.png)          |
+| **Windows Server 2019**    | `2da4eb15fda2b7c80a94b9b2c5a3e104e2a9a2d9e9b3a222f5526c748fadf792` | ![Windows Server 2019 banner with black text and no logo](images/Windows%20Server%202019_black.png)          |
+| **Windows Server 2022**    | `256a6445e032875e611457374f08acb0565796c950eb9c254495d559600c0367` | ![Windows Server 2022 banner with black text and no logo](images/Windows%20Server%202022_black.png)          |
 
 The `RDWArecon.py` tool automatically gets this file and compare its hash to get the remote Windows Server version.
 

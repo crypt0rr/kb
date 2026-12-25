@@ -130,7 +130,7 @@ Export MFA info
 Data have been exported to the data.xls file
 ```
 
-![Example](images/example1.png)
+![ROADrecon web interface with counts of users, groups and devices, tenant information and a list of tenant domains, names masked](images/example1.png)
 
 ## URL List
 

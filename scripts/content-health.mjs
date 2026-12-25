@@ -12,6 +12,7 @@ import {
   DEFAULT_STALE_MONTHS,
   describeRecentWindow
 } from "../src/lib/content-health.mjs";
+import { countPlaceholderAlts } from "../src/lib/image-alt.mjs";
 import {
   createReviewReport,
   DEFAULT_LIMIT,
@@ -46,6 +47,8 @@ export function createContentHealthReport(options = {}) {
     sectionWeights: options.sectionWeights ?? DEFAULT_SECTION_WEIGHTS
   });
   const reviewsByUrl = new Map(reviewReport.pages.map((page) => [page.url, page]));
+
+  const bodiesByUrl = new Map(index.pages.map((page) => [page.url, page.body]));
 
   const pages = graph.pages.map((page) => {
     const review = reviewsByUrl.get(page.url);
@@ -86,6 +89,7 @@ export function createContentHealthReport(options = {}) {
       review: health.review,
       graph: health.graph,
       links: health.links,
+      placeholderAlts: countPlaceholderAlts(bodiesByUrl.get(page.url)),
       priorityScore: health.priorityScore,
       priorityTier: health.priorityTier
     };
@@ -131,6 +135,7 @@ export function renderMarkdown(report) {
     `- Broken links: ${summary.brokenLinks}`,
     `- Missing anchors: ${summary.missingAnchors}`,
     `- Broken assets: ${summary.brokenAssets}`,
+    `- Images with placeholder alternative text: ${summary.placeholderAlts}`,
     `- External links inventoried: ${summary.externalLinks}`,
     `- Protocol links inventoried: ${summary.protocolLinks}`,
     ""
@@ -156,7 +161,8 @@ export function renderMarkdown(report) {
       page.links.brokenLinks ? `${page.links.brokenLinks} link` : null,
       page.links.missingAnchors ? `${page.links.missingAnchors} anchor` : null,
       page.links.brokenAssets ? `${page.links.brokenAssets} asset` : null,
-      page.metadataErrors.length ? `${page.metadataErrors.length} metadata` : null
+      page.metadataErrors.length ? `${page.metadataErrors.length} metadata` : null,
+      page.placeholderAlts ? `${page.placeholderAlts} image text` : null
     ].filter(Boolean).join(", ") || "clean";
     lines.push(
       `| ${index + 1} | ${escapeTable(page.label)} | ${escapeTable(
@@ -181,6 +187,7 @@ export function renderSummary(report) {
     `- Verified / review due / repair needed / context light: ${summary.verified} / ${summary.reviewDue} / ${summary.repairNeeded} / ${summary.contextLight}`,
     `- Reviewed: ${summary.reviewed} (${summary.reviewedRecently} in the ${describeRecentWindow(report.recentReviewDays)})`,
     `- Missing lastReviewed: ${summary.missingLastReviewed}; stale: ${summary.stale}; integrity findings: ${summary.brokenLinks + summary.missingAnchors + summary.brokenAssets}`,
+    `- Images with placeholder alternative text: ${summary.placeholderAlts}`,
     "- Report-only; no content build is failed because a page needs review."
   ].join("\n");
 }
