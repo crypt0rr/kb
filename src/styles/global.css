@@ -388,6 +388,14 @@ kbd {
   background: var(--text);
 }
 
+.icon-button svg {
+  display: block;
+  fill: none;
+  stroke: var(--text);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
 .crumbs {
   display: flex;
   align-items: center;
@@ -1133,9 +1141,25 @@ h1 {
     display: block;
   }
 
+  /* Stays in the corner of the top bar, also over the open menu. */
+  .sidebar-toggle {
+    position: fixed;
+    z-index: 50;
+    top: 9px;
+    left: 14px;
+  }
+
+  .sidebar-top {
+    padding-top: 6px;
+  }
+
+  .brand {
+    padding-left: 48px;
+  }
+
   .topbar {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    padding: 0 14px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 0 14px 0 66px;
   }
 
   .page-frame {
@@ -1154,12 +1178,21 @@ h1 {
     grid-template-columns: 1fr;
   }
 
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
   .topbar-link {
     display: none;
   }
 
   .crumbs {
     font-size: 11px;
+  }
+
+  /* Keeps "root" whole and shortens the longer names instead. */
+  .crumbs a {
+    min-width: 4ch;
   }
 
   .search-filters,

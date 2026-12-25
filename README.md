@@ -81,7 +81,9 @@ the old results at once. The pure search helpers live in
 The menu shows three levels. The entry of the current page is marked at build time
 with `aria-current="page"`; a page that is deeper marks its nearest parent in the
 menu with `aria-current="true"`. `static/js/kb-app.js` scrolls the menu to that
-entry.
+entry. On a narrow screen the menu opens over the page: it takes focus, the page
+behind it cannot be used, and Escape, the menu button or a click outside the menu
+closes it.
 
 The supported angle shortcodes are rendered through the static page pipeline:
 `youtube` embeds use the privacy-preserving `youtube-nocookie.com` host and

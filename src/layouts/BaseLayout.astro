@@ -104,6 +104,16 @@ function renderNav(items: KbPage[], level = 0): string {
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="app-shell">
+      <button
+        class="icon-button sidebar-toggle"
+        type="button"
+        data-sidebar-toggle
+        aria-label="Toggle navigation"
+        aria-controls="site-sidebar"
+        aria-expanded="false"
+      >
+        <span></span><span></span><span></span>
+      </button>
       <aside class="sidebar" id="site-sidebar">
         <div class="sidebar-top">
           <a class="brand" href="/">
@@ -140,16 +150,6 @@ function renderNav(items: KbPage[], level = 0): string {
 
       <div class="main-column">
         <header class="topbar">
-          <button
-            class="icon-button"
-            type="button"
-            data-sidebar-toggle
-            aria-label="Toggle navigation"
-            aria-controls="site-sidebar"
-            aria-expanded="false"
-          >
-            <span></span><span></span><span></span>
-          </button>
           <div class="crumbs">
             <a href="/">root</a>
             {page?.breadcrumbs.filter((item) => item.url !== "/").map((item) => (
@@ -159,6 +159,9 @@ function renderNav(items: KbPage[], level = 0): string {
               </>
             ))}
           </div>
+          <button class="icon-button" type="button" data-search-open aria-label="Search notes">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5" /><path d="m12 12 4.5 4.5" /></svg>
+          </button>
           <a class="topbar-link" href="https://github.com/crypt0rr/kb" target="_blank" rel="noopener noreferrer">
             source
           </a>

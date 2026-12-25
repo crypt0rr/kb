@@ -10,6 +10,7 @@ import {
   const body = document.body;
   const sidebar = document.querySelector("#site-sidebar");
   const sidebarToggle = document.querySelector("[data-sidebar-toggle]");
+  const behindSidebar = document.querySelectorAll(".skip-link, .main-column");
   const mobileSidebarQuery = window.matchMedia("(max-width: 940px)");
   const dialog = document.querySelector("[data-search-dialog]");
   const searchOpeners = document.querySelectorAll("[data-search-open]");
@@ -39,10 +40,25 @@ import {
     else sidebar.setAttribute("inert", "");
   };
 
-  sidebarToggle?.addEventListener("click", () => {
-    const isOpen = body.classList.toggle("sidebar-open");
-    sidebarToggle.setAttribute("aria-expanded", String(isOpen));
+  const setSidebarOpen = (isOpen) => {
+    body.classList.toggle("sidebar-open", isOpen);
+    sidebarToggle?.setAttribute("aria-expanded", String(isOpen));
+    behindSidebar.forEach((element) => element.toggleAttribute("inert", isOpen));
     syncSidebarAccessibility(isOpen);
+  };
+
+  const closeSidebar = () => {
+    setSidebarOpen(false);
+    sidebarToggle?.focus();
+  };
+
+  sidebarToggle?.addEventListener("click", () => {
+    if (body.classList.contains("sidebar-open")) {
+      closeSidebar();
+      return;
+    }
+    setSidebarOpen(true);
+    sidebar?.querySelector("a")?.focus({ preventScroll: true });
   });
 
   // Show the entry of this page in the middle of the menu. Only the menu scrolls:
@@ -55,19 +71,23 @@ import {
   }
 
   syncSidebarAccessibility();
-  mobileSidebarQuery.addEventListener?.("change", () => {
-    body.classList.remove("sidebar-open");
-    sidebarToggle?.setAttribute("aria-expanded", "false");
-    syncSidebarAccessibility(false);
-  });
+  mobileSidebarQuery.addEventListener?.("change", () => setSidebarOpen(false));
 
   document.addEventListener("click", (event) => {
     if (!body.classList.contains("sidebar-open")) return;
-    if (event.target.closest("#site-sidebar") || event.target.closest("[data-sidebar-toggle]")) return;
-    body.classList.remove("sidebar-open");
-    sidebarToggle?.setAttribute("aria-expanded", "false");
-    syncSidebarAccessibility(false);
+    if (event.target.closest("#site-sidebar, [data-sidebar-toggle], [data-search-dialog]")) return;
+    closeSidebar();
   });
+
+  // Runs before the dialog handles the key, so Escape in a search that was opened
+  // from the menu closes only the search.
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape" && body.classList.contains("sidebar-open") && !dialog?.open) closeSidebar();
+    },
+    true
+  );
 
   // Only a code block that scrolls is a tab stop, so the arrow keys can scroll it.
   const scrollObserver = new ResizeObserver((entries) => {

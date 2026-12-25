@@ -92,7 +92,7 @@ for (const [cause, path] of [
   test(`a page with ${cause} does not scroll sideways on a phone`, async ({ page }) => {
     for (const width of [375, 320]) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto(path, { waitUntil: "networkidle" });
+      await page.goto(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth
       );
@@ -103,7 +103,7 @@ for (const [cause, path] of [
 
 test("table cells and code keep their words in one piece on a phone", async ({ page }) => {
   await page.setViewportSize(phone);
-  await page.goto("/tools/other/termtyper/", { waitUntil: "networkidle" });
+  await page.goto("/tools/other/termtyper/");
   for (const selector of [".prose td", ".prose pre code"]) {
     await expect(page.locator(selector).first()).toHaveCSS("overflow-wrap", "normal");
   }

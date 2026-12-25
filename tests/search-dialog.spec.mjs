@@ -55,7 +55,7 @@ test("excerpts show placeholders as text, not as HTML entities", async ({ page }
 
 for (const { name, path, open } of [
   { name: "a query link", path: "/?q=nmap", open: async () => {} },
-  { name: "the search button", path: "/", open: (page) => page.locator("[data-search-open]").click() },
+  { name: "the search button", path: "/", open: (page) => page.locator(".sidebar [data-search-open]").click() },
   { name: "the shortcut", path: "/", open: (page) => page.locator("body").press("/") }
 ]) {
   test(`${name} reports a failed Pagefind load and can recover`, async ({ context, page }) => {
@@ -72,13 +72,13 @@ for (const { name, path, open } of [
 
     // Opening again tries again, also without a query.
     await page.keyboard.press("Escape");
-    await page.locator("[data-search-open]").click();
+    await page.locator(".sidebar [data-search-open]").click();
     await expect(status).toHaveText("search unavailable");
     expect(pageErrors).toEqual([]);
 
     await context.unroute("**/pagefind/pagefind.js*");
     await page.keyboard.press("Escape");
-    await page.locator("[data-search-open]").click();
+    await page.locator(".sidebar [data-search-open]").click();
     await expect(dialog).not.toContainText("search unavailable");
     await page.locator("[data-search-input]").fill("awk");
     await expect(dialog.locator(".search-results a").first()).toBeVisible();
@@ -187,7 +187,7 @@ test("a search that is still running cannot show results for a changed query", a
     await route.continue();
   });
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.locator("[data-search-open]").click();
+  await page.locator(".sidebar [data-search-open]").click();
   const input = page.locator("[data-search-input]");
   const options = resultOptions(page);
   const held = page.waitForRequest("**/pagefind/fragment/**");
@@ -263,7 +263,7 @@ for (const [name, follow] of [
 ]) {
   test(`Back returns to the search after ${name} a result`, async ({ page }) => {
     await page.goto("/");
-    await page.locator("[data-search-open]").click();
+    await page.locator(".sidebar [data-search-open]").click();
     await page.locator("[data-search-input]").fill("awk");
     const first = resultOptions(page).first();
     await expect(first).toBeVisible();

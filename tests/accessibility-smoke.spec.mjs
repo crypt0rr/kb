@@ -51,7 +51,7 @@ test("keyboard users can skip to content and operate search", async ({ page }) =
   await expect(page.locator(".skip-link")).toBeFocused();
   await expect(page.locator(".skip-link")).toBeVisible();
 
-  await page.locator("[data-search-open]").focus();
+  await page.locator(".sidebar [data-search-open]").focus();
   await page.keyboard.press("/");
   const dialog = page.locator("[data-search-dialog]");
   await expect(dialog).toBeVisible();
@@ -67,18 +67,18 @@ test("keyboard users can skip to content and operate search", async ({ page }) =
 
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
-  await expect(page.locator("[data-search-open]")).toBeFocused();
+  await expect(page.locator(".sidebar [data-search-open]")).toBeFocused();
 
-  await page.locator("[data-search-open]").click();
+  await page.locator(".sidebar [data-search-open]").click();
   await page.locator('[data-search-dialog] button[aria-label="Close search"]').click();
   await expect(dialog).not.toBeVisible();
-  await expect(page.locator("[data-search-open]")).toBeFocused();
+  await expect(page.locator(".sidebar [data-search-open]")).toBeFocused();
 });
 
 test("search shortcut inside the open search dialog keeps the focus return target", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
 
-  const opener = page.locator("[data-search-open]");
+  const opener = page.locator(".sidebar [data-search-open]");
   const dialog = page.locator("[data-search-dialog]");
   const searchInput = page.locator("[data-search-input]");
 
@@ -111,24 +111,75 @@ test("search shortcut inside the open search dialog keeps the focus return targe
   await expect(opener).toBeFocused();
 });
 
-test("mobile navigation exposes its expanded state", async ({ page }) => {
+test("mobile navigation exposes its expanded state and keeps the keyboard in the menu", async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 800 });
   await page.goto("/", { waitUntil: "networkidle" });
 
   const toggle = page.locator("[data-sidebar-toggle]");
   const sidebar = page.locator("#site-sidebar");
+  const expectOpen = async (open) => {
+    await expect(toggle).toHaveAttribute("aria-expanded", String(open));
+    await expect(sidebar).toHaveAttribute("aria-hidden", String(!open));
+    await expect(sidebar).toHaveJSProperty("inert", !open);
+    await expect(page.locator(".main-column")).toHaveJSProperty("inert", open);
+  };
   await expect(toggle).toBeVisible();
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(sidebar).toHaveAttribute("aria-hidden", "true");
-  await expect(sidebar).toHaveAttribute("inert", "");
+  await expectOpen(false);
 
   await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(sidebar).toHaveAttribute("aria-hidden", "false");
-  await expect(sidebar).not.toHaveAttribute("inert");
+  await expectOpen(true);
+  await expect(sidebar.locator(".brand")).toBeFocused();
+  for (let step = 0; step < 5; step += 1) {
+    await page.keyboard.press("Tab");
+    await expect(sidebar.locator(":focus")).toBeVisible();
+  }
+  const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
+  expect(results.violations).toEqual([]);
 
+  await page.keyboard.press("Escape");
+  await expectOpen(false);
+  await expect(toggle).toBeFocused();
+
+  // The toggle is the only control before the menu, and also closes it.
+  await page.keyboard.press("Enter");
+  await expectOpen(true);
+  await page.keyboard.press("Shift+Tab");
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expectOpen(false);
+
+  await toggle.click();
+  await expectOpen(true);
   await page.mouse.click(620, 700);
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(sidebar).toHaveAttribute("aria-hidden", "true");
-  await expect(sidebar).toHaveAttribute("inert", "");
+  await expectOpen(false);
+  await expect(toggle).toBeFocused();
+
+  // Without the menu the main column is usable again, also after a resize.
+  await toggle.click();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(sidebar).toHaveJSProperty("inert", false);
+  await expect(page.locator(".main-column")).toHaveJSProperty("inert", false);
+});
+
+test("a phone can search from the top bar and from the menu", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/commands/unix/awk/", { waitUntil: "networkidle" });
+  const dialog = page.locator("[data-search-dialog]");
+  const button = page.locator(".topbar").getByRole("button", { name: "Search notes" });
+
+  await button.click();
+  await expect(page.locator("[data-search-input]")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(button).toBeFocused();
+
+  // Escape in a search that was opened from the menu leaves the menu open.
+  await page.locator("[data-sidebar-toggle]").click();
+  const menuButton = page.locator(".sidebar [data-search-open]");
+  await menuButton.click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(menuButton).toBeFocused();
+  await expect(page.locator("[data-sidebar-toggle]")).toHaveAttribute("aria-expanded", "true");
 });
