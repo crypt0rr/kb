@@ -42,9 +42,6 @@
     "vite": "8.4.4",
     "volar-service-yaml": "0.0.72"
   },
-  "allowScripts": {
-    "fsevents@2.3.3": true
-  },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.62.1"

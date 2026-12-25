@@ -340,6 +340,29 @@ reported vulnerability. Keep Astro/Vite updated through Renovate and review
 dependency advisories before adding any exception. GitHub Actions are pinned
 to reviewed commit SHAs; Renovate keeps those pins current.
 
+`.npmrc` limits what a compromised npm release can do:
+
+- `min-release-age=3` makes npm skip versions published less than three days
+  ago whenever it picks a version. npm 11.10.0 added this setting; older
+  versions ignore it, some with a warning. `npm ci` installs what
+  `package-lock.json` lists and does not check the age. Renovate waits three
+  days as well before it proposes a new npm version.
+- `ignore-scripts=true` stops install scripts of dependencies. npm also skips
+  `pre` and `post` hooks of the scripts in `package.json`, so call every step by
+  name; `npm test` fails when a hook is added. Only `fsevents` (macOS) has an
+  install script, and it ships a prebuilt binary, so nothing needs an
+  `allowScripts` approval.
+
+Renovate does not delay security updates. To install another urgent fix within
+those three days, set the version in `package.json` (or in `overrides` for an
+indirect dependency), exempt that package for one command (npm 11.17.0 or
+later), and commit the updated lockfile. Repeat the option for dependencies of
+the fix that are just as new.
+
+```plain
+npm install --min-release-age-exclude=<package>
+```
+
 Three `overrides` in `package.json` force a package past the range its parents
 declare:
 
@@ -356,8 +379,9 @@ declare:
 Remove an override as soon as the parents ask for a fixed version themselves.
 
 `npm run check:outdated` lists dependency updates allowed by the declared
-ranges (and fails when any exist) plus newer versions outside those ranges. It
-is not part of the build gate, so pull requests do not depend on npm registry
+ranges (and fails when any exist) plus newer versions outside those ranges.
+Versions that `min-release-age` still holds back are left out. The check is not
+part of the build gate, so pull requests do not depend on npm registry
 state. The scheduled `Dependency freshness report` workflow runs it weekly or on
 manual dispatch and writes both lists to the job summary
 (`--summary-file <path>` appends the same Markdown summary locally).

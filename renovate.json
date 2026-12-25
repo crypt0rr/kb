@@ -3,8 +3,12 @@
   "extends": [
     "config:recommended",
     "helpers:pinGitHubActionDigests",
-    ":maintainLockFilesWeekly"
+    ":maintainLockFilesWeekly",
+    "security:minimumReleaseAgeNpm"
   ],
+  "toolSettings": {
+    "minimumReleaseAgeExcludeSecurityUpdates": true
+  },
   "labels": [
     "dependencies"
   ],
