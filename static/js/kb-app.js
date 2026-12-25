@@ -60,7 +60,17 @@ import {
     syncSidebarAccessibility(false);
   });
 
+  // Only a code block that scrolls is a tab stop, so the arrow keys can scroll it.
+  const scrollObserver = new ResizeObserver((entries) => {
+    const scrolls = entries.map(({ target }) => target.scrollWidth > target.clientWidth);
+    entries.forEach(({ target }, index) => {
+      if (scrolls[index]) target.setAttribute("tabindex", "0");
+      else target.removeAttribute("tabindex");
+    });
+  });
+
   document.querySelectorAll("pre").forEach((block) => {
+    scrollObserver.observe(block);
     const code = block.querySelector("code");
     if (!code) return;
 
@@ -83,7 +93,11 @@ import {
         button.setAttribute("aria-label", "Copy code to clipboard");
       }, 1200);
     });
-    block.append(button);
+    // The button sits next to the block instead of in it, so it does not scroll along.
+    const container = document.createElement("div");
+    container.className = "code-block";
+    block.replaceWith(container);
+    container.append(block, button);
   });
 
   const openSearch = () => {

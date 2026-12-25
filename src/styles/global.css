@@ -81,7 +81,8 @@ button:focus-visible,
 a:focus-visible,
 summary:focus-visible,
 select:focus-visible,
-input:focus-visible {
+input:focus-visible,
+pre:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 3px;
 }
@@ -613,10 +614,10 @@ h1 {
   font-size: 0.9em;
 }
 
+/* The right padding lets the end of a long line scroll clear of the copy button. */
 .prose pre {
-  position: relative;
   overflow: auto;
-  padding: 18px;
+  padding: 18px 64px 18px 18px;
   background: #070909;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -694,6 +695,10 @@ h1 {
   font-weight: 700;
 }
 
+.code-block {
+  position: relative;
+}
+
 .copy-code {
   position: absolute;
   top: 8px;
@@ -706,6 +711,7 @@ h1 {
   cursor: pointer;
   font-family: var(--mono);
   font-size: 11px;
+  user-select: none;
 }
 
 .prose table {

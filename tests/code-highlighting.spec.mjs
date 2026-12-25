@@ -32,7 +32,7 @@ test("highlighted code is styled by the stylesheet and copies its original text"
   const response = await page.goto(route, { waitUntil: "networkidle" });
   expect(response?.ok()).toBeTruthy();
 
-  const blocks = page.locator(".prose pre");
+  const blocks = page.locator(".prose .code-block");
   await expect(blocks).toHaveCount(fences.length);
   await expect(page.locator(".prose pre [style]")).toHaveCount(0);
 
