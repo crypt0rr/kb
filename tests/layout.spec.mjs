@@ -155,8 +155,11 @@ for (const { path, current, value } of [
 }
 
 for (const [name, path] of [
-  ["commands", "/tools/techniques/kerberoasting/"],
-  ["tables", "/stuff/cheatsheets/exchange-versions/"]
+  // This page has a contents list and commands with a long unbroken string.
+  ["commands", "/commands/windows/powershell/"],
+  ["tables", "/stuff/cheatsheets/exchange-versions/"],
+  // One of the tables here has a long unbroken string.
+  ["tables with a long word", "/tools/networking/wireshark/"]
 ]) {
   test(`a printed page shows whole ${name} as dark text on white`, async ({ page }) => {
     // The width of A4 with the default margins of Chromium.
@@ -167,7 +170,7 @@ for (const [name, path] of [
       (blocks) => blocks.filter((block) => block.scrollWidth > block.clientWidth).length
     );
     expect(cutOff).toBe(0);
-    for (const selector of [".sidebar", ".topbar", ".skip-link", ".page-nav", ".related-pages"]) {
+    for (const selector of [".sidebar", ".topbar", ".skip-link", ".contents", ".page-nav", ".related-pages"]) {
       await expect(page.locator(selector)).toBeHidden();
     }
     await expect(page.getByRole("button")).toHaveCount(0);

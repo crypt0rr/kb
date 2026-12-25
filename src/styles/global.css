@@ -1324,6 +1324,7 @@ h1 {
   .search-trigger,
   .search-dialog,
   .copy-code,
+  .contents,
   .page-nav,
   .related-pages {
     display: none;

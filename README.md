@@ -95,7 +95,8 @@ takes focus, the page behind it cannot be used, and Escape, the menu button or a
 click outside the menu closes it.
 
 Printed pages use dark text on white, wrap code and tables that would scroll on
-the screen, and leave out the menu, buttons and links to other pages.
+the screen, and leave out the menu, the buttons, the contents list, the previous
+and next links and "Explore from here".
 
 The supported angle shortcodes are rendered through the static page pipeline:
 `youtube` embeds use the privacy-preserving `youtube-nocookie.com` host and
