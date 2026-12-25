@@ -51,9 +51,10 @@ content path with a segment that starts with `.` (for example
 renders it as a page, copies it, links it from a `resources` listing, or lists
 it in the asset manifest, and `npm run smoke` fails if one appears there.
 
-Search covers the body of each page and its description. The description is
-left out when the body already contains the same words, so search excerpts do
-not show the sentence twice. Tag pages are not indexed.
+Search covers the title, the body and the description of each page. The
+description is left out when the title and the body already contain all of its
+words, so most search excerpts do not show the same sentence twice. Tag pages
+are not indexed.
 
 The search dialog filters by section and by tag; the tag filter lists every
 tag with its page count, and each page indexes the same tag labels, so a tag

@@ -347,13 +347,13 @@ export function renderPage(page: KbPage) {
   return md.render(prepared);
 }
 
-// Whether the rendered body already contains the description, ignoring markup
-// and punctuation. Most bodies open with it, and indexing it a second time would
-// show the same sentence twice in search excerpts.
-export function bodyRepeatsDescription(html: string, description: string) {
-  const words = (value: string) =>
-    ` ${(value.replace(/<[^>]*>|&[#\w]+;/g, " ").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).join(" ")} `;
-  return words(html).includes(words(escapeHtml(description)));
+// Whether the description has a word that neither the rendered body nor the
+// title contains. Only then does indexing it help a search; most bodies open with
+// the same sentence, and excerpts would show it twice.
+export function descriptionAddsWords(page: KbPage, html: string) {
+  const words = (value: string) => value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const known = new Set(words(`${page.title} ${html.replace(/<[^>]*>|&[#\w]+;/g, " ")}`));
+  return words(page.description).some((word) => !known.has(word));
 }
 
 export function renderInlineMarkdown(source: string) {

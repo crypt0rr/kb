@@ -23,12 +23,27 @@ test("Pagefind indexes every page in search.json and nothing else", async ({ req
   expect(await (await request.get("/tags/")).text()).not.toContain("data-pagefind-body");
 });
 
-test("an excerpt does not repeat a description that the body already contains", async ({ page }) => {
-  await page.goto("/?q=quickly+mapping+organization");
-  const excerpt = page.locator('[data-search-results] a[href="/tools/framework/projectdiscovery/asnmap/"] p');
-  await expect(excerpt).toBeVisible();
-  expect((await excerpt.innerText()).split("quickly mapping organization network ranges")).toHaveLength(2);
-});
+for (const [name, query, url, sentence] of [
+  [
+    "the body already contains",
+    "quickly mapping organization",
+    "/tools/framework/projectdiscovery/asnmap/",
+    "quickly mapping organization network ranges"
+  ],
+  [
+    "the body contains without the tool name",
+    "popsicle flashing multiple",
+    "/tools/other/popsicle/",
+    "utility for flashing multiple USB devices"
+  ]
+]) {
+  test(`an excerpt does not repeat a description that ${name}`, async ({ page }) => {
+    await page.goto(`/?q=${encodeURIComponent(query)}`);
+    const excerpt = page.locator(`[data-search-results] a[href="${url}"] p`);
+    await expect(excerpt).toBeVisible();
+    expect((await excerpt.innerText()).split(sentence)).toHaveLength(2);
+  });
+}
 
 test("excerpts show placeholders as text, not as HTML entities", async ({ page }) => {
   await page.goto("/?q=smbclient");

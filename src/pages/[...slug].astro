@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import {
-  bodyRepeatsDescription,
+  descriptionAddsWords,
   getFilterTags,
   getPageConnections,
   getPageNeighbors,
@@ -28,7 +28,7 @@ const neighbors = getPageNeighbors(page);
   page={page}
   title={page.title}
   description={page.description}
-  indexDescription={!bodyRepeatsDescription(html, page.description)}
+  indexDescription={descriptionAddsWords(page, html)}
 >
   <article class="content prose" data-pagefind-body set:html={html} />
   <div class="pagefind-meta" aria-hidden="true">
