@@ -14,6 +14,7 @@ import {
 } from "./links.mjs";
 import {
   canonicalTag,
+  parseCascade,
   tagKey,
   uniqueStrings
 } from "./metadata.mjs";
@@ -242,23 +243,85 @@ export function getPagesByTag(tag: string) {
     .sort(sortPages);
 }
 
+// The number of pages the "Explore from here" block shows.
+const connectionLimit = 8;
+
+let generalTags: Set<string> | null = null;
+
+// The tags that only say which section a page is in, such as Other: a section
+// gives them to all of its pages, and it has more pages than the block can show.
+// Two pages that only share such a tag are not related in a useful way.
+export function getGeneralTags() {
+  if (generalTags) return generalTags;
+
+  generalTags = new Set();
+  for (const page of getPages()) {
+    if (page.frontmatter.cascade === undefined || countDescendants(page) <= connectionLimit) continue;
+    try {
+      const { tags } = parseCascade(page.frontmatter.cascade, page.relativeFile) as { tags?: unknown };
+      for (const tag of uniqueStrings(tags)) generalTags.add(tagSlug(tag));
+    } catch {
+      // check:content reports a cascade that cannot be read.
+    }
+  }
+  return generalTags;
+}
+
+function countDescendants(page: KbPage): number {
+  return page.children.reduce((count, child) => count + 1 + countDescendants(child), 0);
+}
+
+const tagSlugs = new WeakMap<KbPage, Set<string>>();
+
+// Every page is compared with every other page, so the slugs are kept.
+function getTagSlugs(page: KbPage) {
+  let slugs = tagSlugs.get(page);
+  if (!slugs) {
+    slugs = new Set(page.tags.map(tagSlug));
+    tagSlugs.set(page, slugs);
+  }
+  return slugs;
+}
+
+function getSharedTags(a: KbPage, b: KbPage) {
+  const tags = getTagSlugs(a);
+  return [...getTagSlugs(b)].filter((tag) => tags.has(tag));
+}
+
+// Pages that share a tag which says more than the section they are in, most
+// shared tags first, followed by pages of the same small section without a
+// shared tag. A large section is left out: only a random few of its pages would fit.
 export function getRelatedPages(page: KbPage, limit = 4) {
-  const pageTags = new Set(page.tags.map(tagSlug));
+  const general = getGeneralTags();
+  const siblings = (page.parentUrl && page.parentUrl !== "/" ? urlMap?.get(page.parentUrl)?.children : null) ?? [];
+  const smallSection = new Set(siblings.length <= connectionLimit + 1 ? siblings : []);
 
   return getPages()
     .filter((candidate) => candidate.url !== page.url && candidate.frontmatter.hidden !== true)
     .map((candidate) => {
-      const sharedTags = candidate.tags.filter((tag) => pageTags.has(tagSlug(tag))).length;
-      const sameSection = candidate.section === page.section ? 2 : 0;
-      return { candidate, score: sharedTags * 4 + sameSection };
+      const shared = getSharedTags(page, candidate);
+      return {
+        page: candidate,
+        sharedTags: shared.length,
+        specificTags: shared.filter((tag) => !general.has(tag)).length,
+        sameSection: candidate.section === page.section
+      };
     })
-    .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score || sortPages(a.candidate, b.candidate))
+    .filter(
+      ({ page: candidate, sharedTags, specificTags }) =>
+        specificTags > 0 || (sharedTags === 0 && smallSection.has(candidate))
+    )
+    .sort(
+      (a, b) =>
+        b.specificTags - a.specificTags ||
+        Number(b.sameSection) - Number(a.sameSection) ||
+        sortPages(a.page, b.page)
+    )
     .slice(0, limit)
-    .map(({ candidate }) => candidate);
+    .map(({ page: candidate, sharedTags }) => ({ page: candidate, sharedTags }));
 }
 
-export function getPageConnections(page: KbPage, limit = 8): PageConnection[] {
+export function getPageConnections(page: KbPage, limit = connectionLimit): PageConnection[] {
   getPages();
   const candidates = new Map<string, PageConnection>();
   const kindOrder = new Map<PageConnection["kind"], number>([
@@ -296,11 +359,9 @@ export function getPageConnections(page: KbPage, limit = 8): PageConnection[] {
     add(child, "child", "Child note", 65);
   }
 
-  for (const related of getRelatedPages(page, Math.max(limit * 2, 12))) {
-    const sharedTags = related.tags.filter((tag) =>
-      page.tags.some((pageTag) => tagSlug(pageTag) === tagSlug(tag))
-    ).length;
-    add(related, "related", "Shared tags", 20 + sharedTags);
+  for (const { page: related, sharedTags } of getRelatedPages(page, Math.max(limit * 2, 12))) {
+    if (sharedTags > 0) add(related, "related", "Shared tags", 20 + sharedTags);
+    else add(related, "related", "Same section", 10);
   }
 
   return [...candidates.values()]

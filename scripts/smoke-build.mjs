@@ -3,6 +3,7 @@ import path from "node:path";
 import { isPrivateContentPath } from "../src/lib/content-paths.mjs";
 import { findLeftoverMarkdown } from "../src/lib/leftover-markdown.mjs";
 import { slash } from "../src/lib/links.mjs";
+import { CONTENTS_MIN_HEADINGS, collectHeadings } from "../src/lib/page-outline.mjs";
 import { cacheRuleProblems } from "./serve-dist.mjs";
 
 const root = process.cwd();
@@ -53,6 +54,7 @@ for (const file of await listGeneratedHtml()) {
   await expectExcludes(file, maintainerOnlyMarkup);
   await expectNoInlineStyles(file);
   await expectNoLeftoverMarkdown(file);
+  await expectContentsList(file);
 }
 await expectSearchIndex();
 await expectJson("pagefind/pagefind-entry.json");
@@ -151,6 +153,27 @@ async function expectNoLeftoverMarkdown(file) {
   const article = body.match(/<article\b[^>]*>([\s\S]*)<\/article>/)?.[1] ?? "";
   for (const finding of findLeftoverMarkdown(article)) {
     errors.push(`${file}: ${finding}`);
+  }
+}
+
+// Every page with enough headings has a contents list with one link to each of
+// them, and shorter pages have none.
+async function expectContentsList(file) {
+  let body = "";
+  try {
+    body = await readFile(path.join(distDir, file), "utf8");
+  } catch {
+    return;
+  }
+
+  const article = body.match(/<article class="content prose"[^>]*>([\s\S]*?)<\/article>/)?.[1] ?? "";
+  const ids = collectHeadings(article).map(({ id }) => id);
+  const expected = ids.length >= CONTENTS_MIN_HEADINGS ? ids : [];
+  const list = body.match(/<details class="contents">([\s\S]*?)<\/details>/)?.[1] ?? "";
+  const links = [...list.matchAll(/<a href="#([^"]*)"/g)].map(([, id]) => id);
+
+  if (links.join("\n") !== expected.join("\n")) {
+    errors.push(`${file}: contents list has ${links.length} link(s) for ${expected.length} heading(s)`);
   }
 }
 

@@ -52,6 +52,8 @@
 }
 
 html {
+  /* Keeps a heading that a link points to below the sticky top bar. */
+  scroll-padding-top: 72px;
   background: var(--bg);
   font-family: var(--sans);
   min-width: 320px;
@@ -534,8 +536,72 @@ h1 {
   line-height: 1.72;
 }
 
-.prose > *:first-child {
+.prose > *:first-child,
+.prose > hr:first-child + * {
   margin-top: 0;
+}
+
+/* The page header already ends with a line. */
+.prose > hr:first-child {
+  display: none;
+}
+
+.prose > h2:first-child,
+.prose > hr:first-child + h2 {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.contents {
+  margin-bottom: 28px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.contents summary {
+  padding: 12px 16px;
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.contents ul {
+  margin: 0;
+  padding: 4px 16px 16px;
+  list-style: none;
+  columns: 280px;
+  column-gap: 28px;
+}
+
+.contents li {
+  break-inside: avoid;
+}
+
+.contents-depth-1 {
+  padding-left: 16px;
+}
+
+.contents-depth-2 {
+  padding-left: 32px;
+}
+
+.contents-depth-3 {
+  padding-left: 48px;
+}
+
+.contents a {
+  display: block;
+  padding: 4px 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.contents a:hover {
+  color: var(--green);
 }
 
 .prose h2,

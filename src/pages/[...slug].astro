@@ -8,6 +8,7 @@ import {
   getPages,
   renderPage
 } from "@lib/content";
+import { contentsList, dropRepeatedDescription } from "@lib/page-outline.mjs";
 
 export function getStaticPaths() {
   return getPages()
@@ -19,7 +20,12 @@ export function getStaticPaths() {
 }
 
 const { page } = Astro.props;
-const html = renderPage(page);
+const rendered = renderPage(page);
+// The header shows the description, so the text below does not start with it again.
+const html = dropRepeatedDescription(rendered, page.description);
+// A sentence that is gone from the text is indexed from the header instead.
+const indexDescription = html !== rendered || descriptionAddsWords(page, html);
+const contents = contentsList(html);
 const connections = getPageConnections(page);
 const neighbors = getPageNeighbors(page);
 ---
@@ -28,8 +34,23 @@ const neighbors = getPageNeighbors(page);
   page={page}
   title={page.title}
   description={page.description}
-  indexDescription={descriptionAddsWords(page, html)}
+  indexDescription={indexDescription}
 >
+  {contents.length > 0 && (
+    <details class="contents">
+      <summary>Contents</summary>
+      <nav aria-label="Contents">
+        <ul>
+          {contents.map(({ id, text, depth }) => (
+            <li class={depth > 0 ? `contents-depth-${Math.min(depth, 3)}` : undefined}>
+              <a href={`#${id}`} set:html={text} />
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  )}
+
   <article class="content prose" data-pagefind-body set:html={html} />
   <div class="pagefind-meta" aria-hidden="true">
     <span data-pagefind-meta="section" data-pagefind-filter="section">{page.section}</span>

@@ -125,6 +125,19 @@ inside them.
 Every shortcode except `ref` renders as a block of its own, so Markdown directly
 before or after it needs no blank line. To keep one inside a list item or quote,
 indent or quote its line like the rest of that item.
+A page with eight or more headings gets a collapsed contents list above its text
+(`src/lib/page-outline.mjs`). It is made from the rendered headings, and
+`npm run smoke` checks that every such page has the list and that its links match
+the headings. The page header already shows the `description`, so a first
+paragraph with the same words is left out, unless it has a link or an image.
+Search then uses the description from the header. A horizontal rule at the start
+of a page is hidden.
+"Explore from here" at the bottom shows pages that link to each other, the
+parent section and its children, and then pages with a shared tag. A tag that a
+section with more than eight pages gives to all of them, such as `Other` or
+`Windows`, does not count, because it says nothing about the page. Give a page
+its own tags to connect it to related pages. "Same section" is only used in
+sections of up to nine pages, for pages that share no tag.
 Fenced code is syntax highlighted at build time with highlight.js
 (`src/lib/highlight.mjs`), so pages ship no highlighting script. Only fences
 labelled with a known language are highlighted (`bash`/`sh`, `shell`,
