@@ -90,9 +90,9 @@ the old results at once. The pure search helpers live in
 The menu shows three levels. The entry of the current page is marked at build time
 with `aria-current="page"`; a page that is deeper marks its nearest parent in the
 menu with `aria-current="true"`. `static/js/kb-app.js` scrolls the menu to that
-entry. On a narrow screen the menu opens over the page: it takes focus, the page
-behind it cannot be used, and Escape, the menu button or a click outside the menu
-closes it.
+entry. On a narrow screen the menu opens over the page: that entry, or else the logo,
+takes focus, the page behind it cannot be used, and Escape, the menu button or a
+click outside the menu closes it.
 
 Printed pages use dark text on white, wrap code and tables that would scroll on
 the screen, and leave out the menu, buttons and links to other pages.

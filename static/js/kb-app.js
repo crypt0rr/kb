@@ -53,24 +53,30 @@ import {
     sidebarToggle?.focus();
   };
 
+  // Show the entry of this page in the middle of the menu. Only the menu scrolls:
+  // scrollIntoView could scroll the page as well.
+  const currentEntry = sidebar?.querySelector("[aria-current]");
+  const showCurrentEntry = () => {
+    if (!currentEntry) return;
+    const entry = currentEntry.getBoundingClientRect();
+    const menu = sidebar.getBoundingClientRect();
+    sidebar.scrollTop += entry.top + entry.height / 2 - (menu.top + menu.height / 2);
+  };
+
   sidebarToggle?.addEventListener("click", () => {
     if (body.classList.contains("sidebar-open")) {
       closeSidebar();
       return;
     }
     setSidebarOpen(true);
-    sidebar?.querySelector("a")?.focus({ preventScroll: true });
+    // Focus starts at the entry of this page, so Tab goes on from there.
+    showCurrentEntry();
+    currentEntry?.focus({ preventScroll: true });
+    // Without an entry, or when the reader closed the group it is in, start at the top.
+    if (document.activeElement !== currentEntry) sidebar?.querySelector("a")?.focus();
   });
 
-  // Show the entry of this page in the middle of the menu. Only the menu scrolls:
-  // scrollIntoView could scroll the page as well.
-  const currentEntry = sidebar?.querySelector("[aria-current]");
-  if (currentEntry) {
-    const entry = currentEntry.getBoundingClientRect();
-    const menu = sidebar.getBoundingClientRect();
-    sidebar.scrollTop += entry.top + entry.height / 2 - (menu.top + menu.height / 2);
-  }
-
+  showCurrentEntry();
   syncSidebarAccessibility();
   mobileSidebarQuery.addEventListener?.("change", () => setSidebarOpen(false));
 

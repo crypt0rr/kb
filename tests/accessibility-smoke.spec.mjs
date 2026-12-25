@@ -184,6 +184,29 @@ test("mobile navigation exposes its expanded state and keeps the keyboard in the
   await expect(page.locator(".main-column")).toHaveJSProperty("inert", false);
 });
 
+test("the menu opens with the focus on the current page, also on a very low screen", async ({ page }) => {
+  // A window of 1280x1024 at 400% zoom.
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.goto("/tools/other/zsh/", { waitUntil: "networkidle" });
+  const toggle = page.locator("[data-sidebar-toggle]");
+  const sidebar = page.locator("#site-sidebar");
+  const entry = sidebar.locator('[aria-current="page"]');
+
+  await toggle.press("Enter");
+  await expect(entry).toBeFocused();
+  await expect(entry).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Tab");
+  await expect(entry).not.toBeFocused();
+  await expect(sidebar.locator(":focus")).toBeInViewport({ ratio: 1 });
+
+  // The logo takes over when the reader closed the group that the entry is in.
+  await page.keyboard.press("Escape");
+  await sidebar.locator("details[open]").first().evaluate((group) => (group.open = false));
+  await toggle.press("Enter");
+  await expect(sidebar.locator(".brand")).toBeFocused();
+  await expect(sidebar.locator(".brand")).toBeInViewport({ ratio: 1 });
+});
+
 test("a phone can search from the top bar and from the menu", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/commands/unix/awk/", { waitUntil: "networkidle" });
