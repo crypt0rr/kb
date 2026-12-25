@@ -115,7 +115,7 @@ test("validates anchors against the ids the renderer emits", async () => {
     await write('{{< ref "draft" >}}');
     graph = buildContentGraph({ contentRoot });
     assert.equal(graph.summary.brokenLinks, 1);
-    assert.deepEqual(graph.unresolved.map(({ target }) => target), ["draft"]);
+    assert.deepEqual(graph.unresolved.map(({ target, line }) => [target, line]), [["draft", 4]]);
   } finally {
     await rm(contentRoot, { recursive: true, force: true });
   }

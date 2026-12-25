@@ -70,9 +70,8 @@ test("collects external Markdown images and raw HTML media attributes", () => {
       attribute: "image",
       element: "img"
     },
-    // An HTML block reports the line it starts on.
     { value: "https://example.com/c.png", line: 10, attribute: "src", element: "img" },
-    { value: "https://example.com/unquoted.png", line: 10, attribute: "src", element: "img" },
+    { value: "https://example.com/unquoted.png", line: 11, attribute: "src", element: "img" },
     { value: "https://example.com/d@2x.png", line: 13, attribute: "srcset", element: "img" },
     { value: "https://example.com/poster.jpg", line: 15, attribute: "poster", element: "video" }
   ]);
@@ -98,7 +97,7 @@ test("ignores text and non-loading attributes inside raw HTML", () => {
   ]);
 });
 
-test("points frames and scripts to the shortcodes instead of images/", () => {
+test("leaves elements that a page may not contain to the raw HTML check", () => {
   const sources = collectExternalMediaSources(
     [
       '<iframe src="https://www.youtube-nocookie.com/embed/abc"></iframe>',
@@ -111,11 +110,9 @@ test("points frames and scripts to the shortcodes instead of images/", () => {
 
   assert.deepEqual(
     sources.map((source) => source.element),
-    ["iframe", "script", "img"]
+    ["img"]
   );
-  assert.match(describeExternalSource(sources[0]), /^external iframe source .*youtube ID/);
-  assert.match(describeExternalSource(sources[1]), /^external script source .*gist user id/);
-  assert.match(describeExternalSource(sources[2]), /^external media source .*images\/ directory/);
+  assert.match(describeExternalSource(sources[0]), /^external media source .*images\/ directory/);
 });
 
 test("check:content fails on external images and passes on local images", async () => {

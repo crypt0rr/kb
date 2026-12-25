@@ -19,9 +19,9 @@ import {
   uniqueStrings
 } from "./metadata.mjs";
 import {
+  expandShortcodes,
   listResourceFiles,
   parseGistReference,
-  replaceShortcodes,
   resourceDirectory,
   type Shortcode
 } from "./shortcodes.mjs";
@@ -404,8 +404,8 @@ export function getPageNeighbors(page: KbPage) {
 }
 
 export function renderPage(page: KbPage) {
-  const prepared = preprocessShortcodes(page.body, page);
-  return md.render(prepared);
+  const { text } = expandShortcodes(page.body, (shortcode) => renderShortcode(shortcode, page));
+  return md.render(text);
 }
 
 // Whether the description has a word that neither the rendered body nor the
@@ -458,23 +458,11 @@ function toKbPage(record: ContentRecord): KbPage {
   };
 }
 
-function preprocessShortcodes(source: string, page: KbPage) {
-  return replaceShortcodes(source, (shortcode) => {
-    if (shortcode.problem) throw new Error(`${pageSource(page)}: ${shortcode.problem}`);
-    if (shortcode.name === "ref") return renderRef(shortcode.target, page);
-    // Every other shortcode is a raw HTML block. Markdown only ends such a block
-    // at a blank line, so without one the text after it would not be parsed. The
-    // blank lines repeat the indentation and quote markers of the shortcode's
-    // line, so the block stays in the list item or quote it is written in.
-    const line = source.slice(0, shortcode.start).split("\n").at(-1) ?? "";
-    const prefix = line.match(/^(?:[ \t>]|(?:[-*+]|\d+[.)])[ \t])*/)?.[0] ?? "";
-    const blank = `\n${prefix.replace(/[^ \t>]/g, " ")}`.repeat(2);
-    return `${line === prefix ? "" : blank}${renderBlock(shortcode, page)}${blank}`;
-  });
-}
-
-function renderBlock({ name, args, attrs }: Shortcode, page: KbPage) {
+function renderShortcode({ name, args, attrs, target, problem }: Shortcode, page: KbPage) {
+  if (problem) throw new Error(`${pageSource(page)}: ${problem}`);
   switch (name) {
+    case "ref":
+      return renderRef(target, page);
     // Notices open and close as separate blocks, so their body stays Markdown.
     case "notice":
       return `<aside class="notice notice-${escapeAttr(args)}">`;
@@ -550,7 +538,7 @@ function visibleChildren(page: KbPage) {
 }
 
 function renderResources(page: KbPage, attrs: Record<string, string>) {
-  const pageDir = path.join(contentRoot, page.sourceDir);
+  const pageDir = path.join(contentRoot, page.slug);
   const directory = resourceDirectory(attrs.directory);
   const files = listResourceFiles(pageDir, attrs);
 

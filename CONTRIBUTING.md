@@ -53,6 +53,7 @@ toolname -u <user> -p <password> <target>
 
 - Use UTF-8 and the same Markdown style as the other pages.
 - Write placeholders in commands as `<user>` or `<target>`, inside a code block.
+- Use Markdown instead of HTML. Only plain elements such as `<br>` and `<video>` are allowed.
 - Give code blocks a language, such as `bash`, `powershell`, or `python`, and use `plain` for output.
 - Describe in the alternative text what an image shows, not just "Example".
 - Do not include client data, real credentials, or secrets.
@@ -68,8 +69,10 @@ These shortcodes are available:
 
 ## Files and addresses
 
-- Every file in `content/` that is not Markdown is published. The limit is 25 MB per file.
-- Show every file in `files/` on the page with the `resources` shortcode.
+- Every file in `content/` that is not Markdown is published. The limit is 25 MB per file, and 1 MB for an image on a page.
+- Every file must be shown, linked, or listed on a page. For downloads in `files/`, use the `resources` shortcode.
+- Save screenshots as WebP. The [README](README.md#checks) shows how to use a short clip instead of a large GIF.
+- Link to other pages by address, such as `../nmap/`, not to their `.md` file.
 - Record every program, script, and archive in `scripts/download-sources.json` with its source, version, licence, and hash. The [README](README.md#checks) explains the fields. Prefer a link to the project's own download page over a copy.
 - Offer an HTML file as a zip.
 - When you move or rename a page, add its old address to `public/_redirects`, once with and once without the trailing slash.

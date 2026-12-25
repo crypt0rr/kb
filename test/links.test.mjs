@@ -44,7 +44,9 @@ test("collects the heading ids the renderer emits", () => {
   assert.ok(anchors.has("link-title"));
   assert.match(html, /<h2 id="link-title"/);
   assert.ok(!anchors.has("link-https-x-y-title"));
-  assert.ok(anchors.has("raw-block"));
+  // Browsers compare ids exactly, so an id in raw HTML is not normalised.
+  assert.ok(anchors.has("Raw_Block"));
+  assert.ok(!anchors.has("raw-block"));
   assert.ok(anchors.has("inline-id"));
 });
 

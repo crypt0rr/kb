@@ -17,6 +17,43 @@ export function isPortableName(name) {
   return !/[<>:"|?*\\\u0000-\u001f]|[. ]$/.test(name) && !windowsReservedName.test(name);
 }
 
+// Top-level names in dist/ that content/ must not use. The copy step and
+// check:content both refuse them.
+export const reservedTopLevelNames = new Set([
+  // Cloudflare Pages runs or applies these.
+  "_worker.js",
+  "_headers",
+  "_redirects",
+  "_routes.json",
+  "functions",
+  // Written by Astro, Pagefind and the asset manifest.
+  "_astro",
+  "pagefind",
+  "index.html",
+  "404",
+  "404.html",
+  "tags",
+  "search.json",
+  "asset-manifest.json",
+  "sitemap-index.xml",
+  "sitemap-0.xml",
+  // Copied from static/.
+  "images",
+  "js"
+]);
+
+/**
+ * Why the build refuses to publish a directory entry, or "" when it may. A
+ * symbolic link could publish a file from outside content/.
+ */
+export function publishProblem(relativePath, entry) {
+  if (entry.isSymbolicLink()) return "symbolic links are not published; commit the file itself";
+  const name = relativePath.replace(/\.md$/, "");
+  return reservedTopLevelNames.has(name)
+    ? `the name ${name} is reserved for the build or for Cloudflare Pages; rename it`
+    : "";
+}
+
 export function contentPathSegments(relativePath) {
   return String(relativePath ?? "")
     .split(/[\\/]+/)

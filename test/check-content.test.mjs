@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, truncate, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -55,14 +55,20 @@ test("reports unresolved, draft-only and ambiguous refs but lets drafts ref draf
 
     assert.equal(result.status, 1);
     assert.deepEqual(errors, [
-      "error: tools/alpha/index.md: ambiguous ref dup matches /commands/dup/, /other/dup/; use a path",
-      "error: tools/alpha/index.md: unresolved ref missing",
-      "error: tools/alpha/index.md: unresolved ref secret"
+      "error: tools/alpha/index.md:6: ambiguous ref dup matches /commands/dup/, /other/dup/; use a path",
+      "error: tools/alpha/index.md:7: unresolved ref secret",
+      "error: tools/alpha/index.md:8: unresolved ref missing"
     ]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+async function writeAsset(root, relative, body = "asset") {
+  const file = path.join(root, "content", relative);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, body);
+}
 
 async function checkPages(writePages) {
   const root = await mkdtemp(path.join(os.tmpdir(), "kb-check-content-"));
@@ -196,4 +202,116 @@ test("reports images that are too large for a page", async () => {
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("reports every file that no page shows, links or lists", async () => {
+  const { errors } = await checkPages(async (root) => {
+    await writePage(
+      root,
+      "tools/alpha/index.md",
+      "title: Alpha",
+      [
+        "![Used](images/used.png)",
+        "![Encoded](images/a%20b%26c.png)",
+        "",
+        '<video poster="images/poster.png"><source src="images/demo.mp4"></video>',
+        "",
+        '<!-- <img src="images/comment.png"> -->',
+        "",
+        "`![Code](images/code.png)`",
+        "",
+        "[List](files/linked.txt)",
+        '{{% resources pattern=".*(csv)" %}}'
+      ].join("\n")
+    );
+    await writePage(root, "tools/beta/index.md", "title: Beta", "![Other](/tools/alpha/images/other.png)");
+    await writePage(root, "tools/plan/index.md", "title: Plan\ndraft: true", "![Draft](images/draft.png)");
+    // The page is /tools/note/, so the browser does not look in tools/images/.
+    await writePage(root, "tools/note.md", "title: Note", "![Note](images/note.png) ![Alpha](../alpha/images/alpha.png)");
+    for (const file of [
+      "alpha/images/used.png",
+      "alpha/images/a b&c.png",
+      "alpha/images/poster.png",
+      "alpha/images/demo.mp4",
+      "alpha/images/comment.png",
+      "alpha/images/code.png",
+      "alpha/images/other.png",
+      "alpha/files/linked.txt",
+      "alpha/files/list.csv",
+      "alpha/files/list.txt",
+      "plan/images/draft.png",
+      "images/note.png",
+      "alpha/images/alpha.png"
+    ]) {
+      await writeAsset(root, `tools/${file}`);
+    }
+  });
+  const advice =
+    "no page uses this file; show it, link it or list it with a resources/attachments shortcode, delete it, or add an allowedAssetWarnings entry";
+
+  assert.deepEqual(errors.sort(), [
+    `error: content/tools/alpha/files/list.txt: ${advice}`,
+    `error: content/tools/alpha/images/code.png: ${advice}`,
+    `error: content/tools/alpha/images/comment.png: ${advice}`,
+    `error: content/tools/images/note.png: ${advice}`
+  ]);
+});
+
+test("reports draft and hidden values that are not booleans, and miscapitalised fields", async () => {
+  const { status, errors } = await checkPages(async (root) => {
+    await writePage(
+      root,
+      "tools/alpha/index.md",
+      'title: Alpha\ndraft: yes\nhidden: "true"\nDescription: Lost\nlinkTitle: A\nAuthor: me'
+    );
+    await writePage(root, "tools/beta/index.md", "title: Beta\ndraft: false\nhidden: true");
+  });
+
+  assert.equal(status, 1);
+  assert.deepEqual(errors, [
+    "error: tools/alpha/index.md: Description must be written as description",
+    "error: tools/alpha/index.md: draft must be true or false, without quotes",
+    "error: tools/alpha/index.md: hidden must be true or false, without quotes"
+  ]);
+});
+
+test("reports the same field mistakes in a cascade once, not for every page below it", async () => {
+  const { errors } = await checkPages(async (root) => {
+    await writePage(root, "tools/_index.md", "title: Tools\ncascade:\n  Tags: [Tools]\n  draft: yes");
+    await writePage(root, "cve/_index.md", 'title: CVE\ncascade: "hidden = no"');
+    await writePage(root, "tools/alpha/index.md", "title: Alpha");
+    await writePage(root, "tools/beta/index.md", "title: Beta");
+  });
+
+  assert.deepEqual(errors.sort(), [
+    "error: cve/_index.md: cascade.hidden must be true or false, without quotes",
+    "error: tools/_index.md: cascade.Tags must be written as tags",
+    "error: tools/_index.md: cascade.draft must be true or false, without quotes"
+  ]);
+});
+
+test("reports raw HTML that a page may not contain once, with file and line", async () => {
+  const { errors } = await checkPages((root) =>
+    writePage(
+      root,
+      "tools/alpha/index.md",
+      "title: Alpha",
+      ["Text", "", '<script src="https://example.com/x.js"></script>', "", "```html", "<form>", "```"].join("\n")
+    )
+  );
+
+  assert.deepEqual(errors, [
+    "error: tools/alpha/index.md:6: raw HTML <script> is not allowed in a page; use the {{< gist user id >}} shortcode for gists and link to anything else"
+  ]);
+});
+
+test("reports a file over the size limit", async () => {
+  const { errors } = await checkPages(async (root) => {
+    await writePage(root, "tools/alpha/index.md", "title: Alpha", "[Demo](files/demo.mp4)");
+    await writeAsset(root, "tools/alpha/files/demo.mp4");
+    // Only the size matters, so the file takes no disk space.
+    await truncate(path.join(root, "content", "tools", "alpha", "files", "demo.mp4"), 25 * 1024 * 1024 + 1);
+  });
+
+  assert.deepEqual(errors, ["error: content assets over 25 MB:"]);
 });

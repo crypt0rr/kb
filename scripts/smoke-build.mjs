@@ -22,6 +22,7 @@ const requiredFiles = [
   "asset-manifest.json",
   "js/kb-app.js",
   "js/kb-search.js",
+  "commands/index.html",
   "tools/techniques/kerberoasting/index.html"
 ];
 // The content trust ledger is a maintainer-only report; its derived state must
@@ -51,6 +52,8 @@ await expectIncludes("index.html", [
   'data-search-dialog',
   '/js/kb-app.js'
 ]);
+// A section page that lists nothing is the first sign of broken listings.
+await expectIncludes("commands/index.html", ['class="children-list"']);
 for (const file of await listGeneratedHtml()) {
   await expectExcludes(file, maintainerOnlyMarkup);
   await expectNoInlineStyles(file);

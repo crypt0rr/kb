@@ -51,6 +51,15 @@ content path with a segment that starts with `.` (for example
 renders it as a page, copies it, links it from a `resources` listing, or lists
 it in the asset manifest, and `npm run smoke` fails if one appears there.
 
+Files in `content/` cannot replace files of the site. The copy step fails, before
+it copies anything, on a file or folder that would replace something in `dist/`,
+on a symbolic link, and on a reserved top-level name: one that Cloudflare Pages
+acts on, such as `_worker.js`, or that the build writes itself, such as `js`. The
+names are listed once, in `src/lib/content-paths.mjs`; add a name there when the
+build writes something new. `npm run check:content` reports the same without a
+build. Astro empties `dist/` first, so run the whole build again instead of only
+the copy step.
+
 Search covers the title, the body and the description of each page. The
 description is left out when the title and the body already contain all of its
 words, so most search excerpts do not show the same sentence twice. Tag pages
@@ -93,10 +102,11 @@ stays literal and is not checked, so show examples and template-injection
 payloads as code.
 
 `npm run check:content` validates frontmatter, shortcodes, references, and
-downloadable content assets. New files under `content/**/files/` must be
-referenced by a `resources` or `attachments` shortcode, or be listed in
-`scripts/content-policy.json` with the reason why they are not. In turn, every
-such shortcode on a published page must match at least one file. HTML files fail,
+downloadable content assets. Every non-Markdown file under `content/` must be
+used by a page: shown, linked, or listed by a `resources` or `attachments`
+shortcode. Delete a file that is no longer used, or list it in
+`scripts/content-policy.json` with the reason why it stays. In turn, every such
+shortcode on a published page must match at least one file. HTML files fail,
 because the site's Content-Security-Policy breaks them; offer them as a zip.
 File names that Windows cannot store fail too. The check also
 fails on any dot-segment file under `content/` other than `.gitkeep` and
@@ -107,9 +117,14 @@ use sources that resolve to another origin, such as absolute `http(s)://` or
 protocol-relative `//` URLs: the deployed CSP only allows same-origin media
 (`img-src 'self' data:`, `media-src 'self'`), so browsers would block them.
 Mirror the file into the page's `images/` directory and reference it
-relatively. External `<iframe>` and `<script>` sources fail the same check and
-point to the `youtube` and `gist` shortcodes instead. Code blocks, text inside
-raw HTML, and attributes such as `data-src` are ignored.
+relatively. Raw HTML in a page may only use the elements listed in
+`src/lib/raw-html.mjs`, the same list the smoke test applies to the built
+articles, and no `<iframe>`. So `<script>`, `<meta>`, `<form>`, `<svg>` and the
+like fail, and so do `on*` attributes, `javascript:` URLs, tags and comments that
+are not closed, and code such as `<?php ... ?>`, which browsers hide as a comment.
+Use the `youtube` and `gist` shortcodes for embeds. Code blocks, text inside raw
+HTML, and attributes such as `data-src` are ignored.
+
 An image on a page may be at most 1 MB, and `npm run smoke` fails when one page
 loads more than 2 MB of images together (`src/lib/page-images.mjs`). Save
 screenshots as WebP, at most 1,800 pixels wide. Use a short WebM clip instead of
@@ -123,12 +138,21 @@ a large GIF, because a clip only loads when the reader starts it:
 ```
 
 Link to a very large image, such as a mind map, from a smaller preview.
+
 `ref` shortcodes must resolve to exactly one published (non-draft) page; a
 basename that matches several equally close pages is reported as ambiguous and
 needs a path. Drafts are not rendered, so their own refs may also point at
 other drafts. The build also fails on an unresolved `ref`.
 `npm run check:links` validates internal Markdown links, anchors, images, and
 downloadable assets. External links are inventoried without network calls.
+Link to a page by its address, such as `../nmap/`, or with `ref`. A relative link
+starts at the address of the page, like in a browser: for a page stored as
+`tools/note.md` that is `/tools/note/`, so its images and downloads belong in
+`tools/note/`. The site has no `.md` files, so a link to one fails, and so does a
+link to a `.html` file that only matches a page. An anchor must match the id
+exactly; only the fragment of a `ref` is turned into a slug first, as the
+renderer does. `README.md` is read on GitHub, so it may link to any file in the
+repository.
 The renderer, both checks, and the content graph share one slug, `ref`, and
 heading-anchor resolver (`src/lib/links.mjs`), and expand `ref` shortcodes in
 headings before deriving ids, so an anchor that passes the check is the id the
@@ -174,7 +198,7 @@ real `content/` tree assert invariants derived from the files and frontmatter
 rather than fixed page counts, so adding a page or a `lastReviewed` date does
 not require test changes. `npm run smoke` checks the built `dist/` output,
 including that no trust-ledger state appears in any generated HTML page or in
-`search.json`.
+`search.json`, and that `/commands/` lists its pages.
 It also fails when an article still shows Markdown as text or lost text to it
 (`src/lib/leftover-markdown.mjs`): an unknown HTML element such as `<target>`, a
 raw link, a stray backtick, an emoji code such as `:x:`, a `[x]` marker, or a
@@ -352,6 +376,14 @@ Content pages may optionally define `lastReviewed` (`YYYY-MM-DD`), `status`
 (`active`, `deprecated`, or `archived`), and `platforms` (a string or list of
 strings). These fields power freshness and compatibility hints without being
 required for existing pages.
+
+`draft: true` keeps a page off the site, and `hidden: true` keeps it out of the
+menu, the section listings, and the related pages. Only the booleans `true` and
+`false` work, so `npm run check:content` fails on a value such as `yes` or
+`"true"`. It also fails on a field name in the wrong case, such as `Description`,
+which the site would ignore. The same goes for a `cascade`. The files of a draft
+page, such as its images and downloads, are published anyway, so do not commit
+files that must stay private.
 
 Section `_index.md` files may also define a `cascade` mapping. Its metadata is
 inherited by descendant pages unless a closer section or the page itself

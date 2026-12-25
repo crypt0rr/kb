@@ -1,7 +1,7 @@
 ---
 title: "Aquatone"
 # pre : ' '
-Description: "A tool for visual inspection of websites across a large amount of hosts and is convenient for quickly gaining an overview of HTTP-based attack surface."
+description: "A tool for visual inspection of websites across a large amount of hosts and is convenient for quickly gaining an overview of HTTP-based attack surface."
 date: 2020-03-10T15:32:28+01:00
 # hidden : true
 # draft : true
