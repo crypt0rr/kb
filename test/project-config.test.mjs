@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { parse } from "yaml";
 
 const readRoot = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
+const readWorkflow = async (name) => parse(await readRoot(`.github/workflows/${name}.yml`));
 const { scripts } = JSON.parse(await readRoot("package.json"));
 
 test("has no npm hooks, because ignore-scripts would skip them silently", async () => {
@@ -12,4 +14,16 @@ test("has no npm hooks, because ignore-scripts would skip them silently", async 
   const hooks = names.flatMap((name) => [`pre${name}`, `post${name}`]);
   const ignored = [...hooks, "install", "prepare"].filter((name) => name in scripts);
   assert.deepEqual(ignored, []);
+});
+
+test("audits dependencies weekly and on dependency changes, not in the build", async () => {
+  const build = await readWorkflow("build");
+  const commands = build.jobs.build.steps.map((step) => step.run ?? "");
+  assert.doesNotMatch([...commands, scripts.validate].join("\n"), /audit/);
+
+  const { on, jobs } = await readWorkflow("dependency-freshness");
+  assert.ok(on.schedule.length);
+  assert.deepEqual(on.pull_request.paths, ["package.json", "package-lock.json", ".npmrc"]);
+  assert.equal(jobs.audit.if, undefined);
+  assert.equal(jobs.outdated.if, "github.event_name != 'pull_request'");
 });

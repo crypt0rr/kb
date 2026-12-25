@@ -22,7 +22,7 @@
     "test": "node --test test/*.test.mjs",
     "test:a11y": "npm run build && playwright test --config=playwright.config.mjs",
     "smoke": "node scripts/smoke-build.mjs",
-    "validate": "npm run doctor && npm test && npm run check && npm run check:content && npm run check:links && npm run content:graph && npm run content:health && npm run build && npm run check:assets && npm run smoke && npm run audit:known"
+    "validate": "npm run doctor && npm test && npm run check && npm run check:content && npm run check:links && npm run content:graph && npm run content:health && npm run build && npm run check:assets && npm run smoke"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",

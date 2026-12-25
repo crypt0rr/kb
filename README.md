@@ -109,7 +109,8 @@ fence text. For the same reason, Markdown table column alignment (`:---`,
 `:---:`, `---:`) renders as `align-left`/`align-center`/`align-right` classes
 instead of markdown-it's inline `text-align` styles, and `npm run smoke` fails
 if any generated page contains an inline `style` attribute.
-`npm run validate` runs the full local validation gate.
+`npm run validate` runs the full local validation gate. It leaves out the
+dependency audit; run `npm run audit:known` as well when you change dependencies.
 
 `npm test` runs focused parser and content-contract tests. Tests against the
 real `content/` tree assert invariants derived from the files and frontmatter
@@ -336,9 +337,14 @@ relies on and hiding stale pages for a year.
 ## Security Notes
 
 `npm run audit:known` expects a clean `npm audit` result and fails on any
-reported vulnerability. Keep Astro/Vite updated through Renovate and review
-dependency advisories before adding any exception. GitHub Actions are pinned
-to reviewed commit SHAs; Renovate keeps those pins current.
+reported vulnerability. It is not part of the build gate, so a new advisory
+does not fail unrelated pull requests. The `audit` job of the `Dependency
+freshness report` workflow runs it weekly, on manual dispatch, and on pull
+requests that change `package.json`, `package-lock.json`, or `.npmrc`. It reads
+only the lockfile, so it needs no installed packages. Keep Astro/Vite updated
+through Renovate and review dependency advisories before adding any exception.
+GitHub Actions are pinned to reviewed commit SHAs; Renovate keeps those pins
+current.
 
 `.npmrc` limits what a compromised npm release can do:
 

@@ -64,6 +64,3 @@ jobs:
 
       - name: Smoke test build output
         run: npm run smoke
-
-      - name: Audit dependencies
-        run: npm run audit:known
