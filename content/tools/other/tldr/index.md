@@ -30,8 +30,10 @@ It certainly doesn't help that the first option explained in man tar is:
 pip3 install tldr
 ```
 
+Homebrew removed the `tldr` formula. Use `tlrc`, the official client written in Rust. The command is still `tldr`.
+
 ```plain
-brew install tldr
+brew install tlrc
 ```
 
 ## Usage
@@ -41,6 +43,8 @@ tldr [-v] [OPTION]... SEARCH
 ```
 
 ## Flags
+
+These are the flags of the old C client, which is no longer maintained. Run `tldr --help` to see the flags of your client.
 
 ```plain
 available commands:
@@ -97,4 +101,4 @@ More information: <https://www.gnu.org/software/tar>.
 
 - [tldr.sh](https://tldr.sh/)
 - [Github.com - tldr](https://github.com/tldr-pages/tldr)
-- [Formulae.brew.sh](https://formulae.brew.sh/formula/tldr#default)
+- [Formulae.brew.sh - tlrc](https://formulae.brew.sh/formula/tlrc)
