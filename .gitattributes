@@ -72,6 +72,9 @@
 # Text files where line endings should be preserved
 *.patch    -text
 
+# Downloads are published exactly as committed, so their hashes match the source
+content/**/files/** -text
+
 #
 # Exclude files from exporting
 #

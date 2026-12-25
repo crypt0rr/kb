@@ -303,5 +303,6 @@ Process(V) ImageBase  Name                 Result
 ## URL List
 
 - [Github.com - volatility](https://github.com/volatilityfoundation/volatility)
+- Standalone Volatility 2.6 for [Linux](https://downloads.volatilityfoundation.org/releases/2.6/volatility_2.6_lin64_standalone.zip), [macOS](https://downloads.volatilityfoundation.org/releases/2.6/volatility_2.6_mac64_standalone.zip) and [Windows](https://downloads.volatilityfoundation.org/releases/2.6/volatility_2.6_win64_standalone.zip)
 - [Github.com - Profiles Mac Linux](https://github.com/volatilityfoundation/profiles)
 - [Book.hacktricks.xyz - Volatility examples](https://book.hacktricks.xyz/forensics/volatility-examples)

@@ -2,11 +2,13 @@ import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { isPrivateContentPath } from "../src/lib/content-paths.mjs";
+import { readDownloadSources } from "./download-sources.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content");
 const distDir = path.join(root, "dist");
 const entries = [];
+const sources = await readDownloadSources(root);
 
 await walk(contentDir);
 
@@ -36,10 +38,16 @@ async function walk(dir) {
     if (item.name.endsWith(".md")) continue;
 
     const bytes = await readFile(absolute);
+    const { source, member, version, licence, note } = sources[`content/${relative}`] ?? {};
     entries.push({
       path: relative,
       bytes: bytes.length,
-      sha256: createHash("sha256").update(bytes).digest("hex")
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+      source,
+      member,
+      version,
+      licence,
+      note
     });
   }
 }

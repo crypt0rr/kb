@@ -207,6 +207,12 @@ $ python3 ldapdomaindump.py -u 'offsec.nl\administrator' -p 'Welkom1234' -d ';' 
 
 {{%resources fa_icon_class="far fa-file-archive" pattern=".*(gz)"/%}}
 
+## Filter high privileged users
+
+This script lists the enabled members of the high privileged groups. Run it in the folder with the `domain_users.grep` file from a dump made with `-d ';'`.
+
+{{%resources title="Script" fa_icon_class="far fa-file-code" pattern=".*(sh)"/%}}
+
 ## URL List
 
 - [Github.com - LDAPdomaindump](https://github.com/dirkjanm/ldapdomaindump)
