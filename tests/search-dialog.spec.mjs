@@ -197,3 +197,75 @@ for (const [name, selector, value, event] of [
     await expect(resultOptions(page).first()).toBeVisible();
   });
 }
+
+for (const [name, dismiss] of [
+  ["Escape", (page) => page.keyboard.press("Escape")],
+  ["the close button", (page) => page.getByRole("button", { name: "Close search" }).click()],
+  ["a click on the backdrop", (page) => page.mouse.click(5, 5)]
+]) {
+  test(`dismissing search with ${name} removes the search from the URL`, async ({ page }) => {
+    await page.goto("/commands/?q=awk&section=commands&tag=Unix&ref=1#main-content");
+    const dialog = page.locator("[data-search-dialog]");
+    await expect(resultOptions(page).first()).toBeVisible();
+    await dismiss(page);
+    await expect(dialog).not.toBeVisible();
+    // Anything in the URL that does not belong to search stays.
+    await expect(page).toHaveURL(/\/commands\/\?ref=1#main-content$/);
+
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(dialog).not.toBeVisible();
+  });
+}
+
+for (const [name, follow] of [
+  ["clicking", (page) => resultOptions(page).first().click()],
+  ["pressing Enter on", (page) => page.keyboard.press("Enter")]
+]) {
+  test(`Back returns to the search after ${name} a result`, async ({ page }) => {
+    await page.goto("/");
+    await page.locator("[data-search-open]").click();
+    await page.locator("[data-search-input]").fill("awk");
+    const first = resultOptions(page).first();
+    await expect(first).toBeVisible();
+    const href = await first.getAttribute("href");
+    await follow(page);
+    await page.waitForURL((url) => url.pathname === href);
+    // The page that was opened does not start with a search box over it.
+    await expect(page.locator("[data-search-dialog]")).not.toBeVisible();
+    expect(new URL(page.url()).search).toBe("");
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/\?q=awk$/);
+    await expect(page.locator("[data-search-input]")).toHaveValue("awk");
+    await expect(first).toHaveAttribute("href", href);
+    await expect(first).toBeVisible();
+  });
+}
+
+for (const [name, options] of [
+  ["Ctrl+click", { modifiers: ["ControlOrMeta"] }],
+  ["Shift+click", { modifiers: ["Shift"] }],
+  ["a middle click", { button: "middle" }]
+]) {
+  test(`${name} opens a result in a new page and keeps the search open`, async ({ context, page }) => {
+    await page.goto("/?q=awk");
+    const first = resultOptions(page).first();
+    await expect(first).toBeVisible();
+    const opened = context.waitForEvent("page");
+    await first.click(options);
+    await expect(await opened).toHaveURL(new RegExp(`${await first.getAttribute("href")}$`));
+    await expect(first).toBeVisible();
+    await expect(page).toHaveURL(/\/\?q=awk$/);
+  });
+}
+
+test("Alt+click keeps the search open", async ({ page }) => {
+  await page.goto("/?q=awk");
+  const first = resultOptions(page).first();
+  await expect(first).toBeVisible();
+  // Chromium downloads the link target.
+  await first.click({ modifiers: ["Alt"] });
+  await page.waitForTimeout(300);
+  await expect(first).toBeVisible();
+  await expect(page).toHaveURL(/\/\?q=awk$/);
+});

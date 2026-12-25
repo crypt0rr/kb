@@ -96,10 +96,10 @@ import {
       const options = [...searchTag.options].map((option) => ({ value: option.value, slug: option.dataset.slug }));
       searchTag.value = resolveTagOption(options, params.get("tag"));
     }
+    dialog.showModal();
     // Rewrite the URL to the applied values, so a tag slug becomes its label and
     // an unknown filter value is dropped rather than left in the address.
     syncSearchUrl();
-    dialog.showModal();
     searchInput?.focus();
     const request = currentSearchRequest();
     if (request || !pagefind) runSearch(request);
@@ -107,7 +107,10 @@ import {
 
   searchOpeners.forEach((button) => button.addEventListener("click", openSearch));
 
+  // The dialog only closes when it is dismissed. Following a result leaves it
+  // open, so the page that is left keeps the search in its history entry.
   dialog?.addEventListener("close", () => {
+    syncSearchUrl();
     lastFocusedElement?.focus?.();
     lastFocusedElement = null;
     clearSearch();
@@ -243,11 +246,6 @@ import {
     setActiveResult([...searchResults.querySelectorAll("a")].indexOf(event.target));
   });
 
-  searchResults?.addEventListener("click", (event) => {
-    if (!event.target.closest("a")) return;
-    dialog?.close();
-  });
-
   async function loadPagefind() {
     if (pagefind) return pagefind;
     try {
@@ -320,12 +318,13 @@ import {
     }
   }
 
+  // Writes the search to the URL while the dialog is open and removes it otherwise.
   function syncSearchUrl() {
     const url = new URL(window.location.href);
     const values = {
-      q: searchInput?.value.trim() ?? "",
-      section: searchSection?.value ?? "",
-      tag: searchTag?.value ?? ""
+      q: (dialog.open && searchInput?.value.trim()) || "",
+      section: (dialog.open && searchSection?.value) || "",
+      tag: (dialog.open && searchTag?.value) || ""
     };
 
     Object.entries(values).forEach(([key, value]) => {

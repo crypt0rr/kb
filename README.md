@@ -60,11 +60,14 @@ tag with its page count, and each page indexes the same tag labels, so a tag
 option always returns the pages it counts. With an empty query, a section or
 tag filter alone runs a filter-only search that shows the first 12 matching
 pages and the total count; there is no paging yet. The query and filters are
-kept in the URL, and opening a link such as `/?tag=Docker`, `/?tag=docker`
-(the `/tags/<slug>/` slug) or `/?section=cve` opens search with those results;
-an unknown filter value is dropped from the URL. When Pagefind cannot be
-loaded, the dialog shows "search unavailable" and tries again on the next search
-or when it is opened again.
+kept in the URL while the dialog is open, and opening a link such as
+`/?tag=Docker`, `/?tag=docker` (the `/tags/<slug>/` slug) or `/?section=cve`
+opens search with those results; an unknown filter value is dropped from the
+URL. Dismissing the dialog with Escape, the close button or a click outside it
+removes them from the URL. Following a result leaves the dialog open and the URL
+as it is, so Back returns to the search. When Pagefind cannot be loaded, the
+dialog shows "search unavailable" and tries again on the next search or when it
+is opened again.
 
 The query input is a combobox: focus stays in it while the arrow keys move the
 active result (`aria-activedescendant`), and Enter opens the active result, or
@@ -160,7 +163,8 @@ Axe smoke suite against representative routes and keyboard interactions,
 `tests/search-filters.spec.mjs` (filter-only search, and tag filter options
 that match the built Pagefind index),
 `tests/search-dialog.spec.mjs` (what a query finds, keyboard and screen reader
-use of the results, and recovery from a failed Pagefind load),
+use of the results, the URL after closing search or following a result, and
+recovery from a failed Pagefind load),
 `tests/code-highlighting.spec.mjs` (highlighted code is themed and the copy
 button copies the original fence text), plus
 `tests/security-headers.spec.mjs`. The `Browser accessibility smoke tests`
