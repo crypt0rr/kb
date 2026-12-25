@@ -6,7 +6,7 @@ date : 2022-01-18T10:07:23+01:00
 # hidden : true
 # draft : true
 weight : 50
-# tags : ['']
+tags : ["Techniques", "Active Directory"]
 ---
 
 On Domain Controller - create snapshot with `vssadmin.exe`.

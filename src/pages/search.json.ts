@@ -10,7 +10,7 @@ export const GET: APIRoute = () => {
     section: page.section,
     date: page.date ?? null,
     lastReviewed: page.lastReviewed ?? null,
-    status: page.status ?? "active",
+    status: page.status ?? null,
     platforms: page.platforms
   }));
 

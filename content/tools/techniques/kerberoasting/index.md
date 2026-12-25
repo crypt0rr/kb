@@ -6,7 +6,7 @@ date : 2020-07-08T09:50:07+02:00
 # hidden : true
 # draft : true
 weight : 30
-# tags : ['']
+tags : ["Techniques", "Active Directory"]
 ---
 
 ---
