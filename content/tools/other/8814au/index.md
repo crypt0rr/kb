@@ -27,7 +27,7 @@ Linux Driver for USB WiFi Adapters that are based on the RTL8814AU Chipset.
 - Supported interface modes
   - IBSS
   - Managed
-  - AP (see *Bridged Wireless Access Point- located in the main directory of this repo)
+  - AP (see *Bridged Wireless Access Point* located in the main directory of this repo)
   - Monitor
 - USB mode control
 - Log level control
@@ -75,7 +75,7 @@ git clone https://github.com/morrownr/8814au.git
 sudo ./install-driver.sh
 ```
 
-**Note:*- please reboot after installation
+**Note:** please reboot after installation
 
 ### Driver Options
 

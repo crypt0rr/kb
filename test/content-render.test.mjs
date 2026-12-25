@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { renderPage } from "../src/lib/content.ts";
 import { buildContentIndex } from "../src/lib/content-index.mjs";
@@ -118,6 +119,137 @@ test("resolves shortcodes nested inside notices", () => {
   assert.match(html, /<aside class="notice notice-warning">/);
   assert.match(html, /<a href="\/commands\/unix\/awk\/">awk<\/a>/);
   assert.doesNotMatch(html, /\{\{|&lt;/);
+});
+
+test("fails on a shortcode it cannot parse instead of dropping it", () => {
+  const cases = [
+    '{{% notice warning "Careful" %}}\nText\n{{% /notice %}}',
+    "{{% notice info }}\nText\n{{% /notice %}}",
+    "{{% children depth=1 %}}",
+    "{{% youtube QWZ_LjzT39k %}}",
+    "{{< figure src=x.png >}}",
+    "{{% children"
+  ];
+
+  for (const body of cases) {
+    assert.throws(
+      () => renderPage({ ...page(`Intro\n\n${body}`), relativeFile: "fixtures/broken.md" }),
+      /^Error: fixtures\/broken\.md: .*shortcode \{\{[%<]/,
+      body
+    );
+  }
+});
+
+test("keeps shortcode-like text in code literal, and the text between payloads", () => {
+  const html = renderPage(
+    page(
+      [
+        "```plain",
+        "{{<svg/onload=alert(1)>",
+        '{{% notice info "x" %}}',
+        "```",
+        "",
+        'Between `{{< ref "awk" >}}` and [`{{%`]({{< ref "awk" >}}) stays.',
+        "",
+        "| Payload |",
+        "| ------- |",
+        "| `{{% children %}}` |",
+        "",
+        "    {{% children depth=1 %}}",
+        "",
+        "```bash",
+        '{{< ref "no-such-page" >}} {{7*7%}} >}}',
+        "```"
+      ].join("\n")
+    )
+  );
+  const text = codeText(html);
+
+  assert.match(text, /\{\{<svg\/onload=alert\(1\)>\n\{\{% notice info "x" %\}\}\n/);
+  assert.match(html, /<p>Between <code>\{\{&lt; ref &quot;awk&quot; &gt;\}\}<\/code> and /);
+  assert.match(html, /<a href="\/commands\/unix\/awk\/"><code>\{\{%<\/code><\/a> stays\.<\/p>/);
+  assert.match(html, /<td><code>\{\{% children %\}\}<\/code><\/td>/);
+  assert.match(html, /<pre><code>\{\{% children depth=1 %\}\}\n<\/code><\/pre>/);
+  assert.match(text, /\{\{< ref "no-such-page" >\}\} \{\{7\*7%\}\} >\}\}\n/);
+});
+
+test("lists resources whose pattern contains braces", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "kb-render-resources-"));
+
+  try {
+    await mkdir(path.join(directory, "files"));
+    await writeFile(path.join(directory, "files", "tool-10.zip"), "a");
+    await writeFile(path.join(directory, "files", "tool-7.zip"), "b");
+    const html = renderPage({
+      ...page('{{% resources title="50%}} {{off" pattern="tool-[0-9]{2}\\.zip" /%}}'),
+      url: "/fixture/",
+      sourceDir: path.relative(contentRoot, directory)
+    });
+
+    assert.match(html, /<section class="resources"><h2>50%\}\} \{\{off<\/h2>/);
+    assert.match(html, /<a href="\/fixture\/files\/tool-10\.zip">/);
+    assert.doesNotMatch(html, /tool-7/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("renders Markdown directly around block shortcodes", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "kb-render-blocks-"));
+
+  try {
+    await mkdir(path.join(directory, "files"));
+    await writeFile(path.join(directory, "files", "tool.zip"), "a");
+    const fixture = {
+      url: "/fixture/",
+      sourceDir: path.relative(contentRoot, directory),
+      children: [{ url: "/fixture/child/", title: "Child", frontmatter: {}, children: [] }]
+    };
+    const blocks = {
+      resources: "{{% resources %}}",
+      children: "{{% children %}}",
+      youtube: "{{< youtube QWZ_LjzT39k >}}",
+      gist: "{{< gist crypt0rr 29ed56a74c73f95f2ba0b99f1b675c1c >}}"
+    };
+
+    for (const [name, block] of Object.entries(blocks)) {
+      const html = renderPage({ ...fixture, ...page(`Before ${block}\n## After\n[Link](x)`) });
+
+      assert.match(html, /^<p>Before<\/p>\n<(section|ul|div|p) class=/, name);
+      assert.match(html, /<h2 id="after"/, name);
+      assert.match(html, /<p><a href="x">Link<\/a><\/p>\n$/, name);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("keeps block shortcodes inside their list item or quote", () => {
+  const gist = "{{< gist crypt0rr 29ed56a74c73f95f2ba0b99f1b675c1c >}}";
+  const cases = [
+    [`1. Step\n\n   ${gist}\n\n   Run \`x\`\n\n1. Next`, "<ol><li>Step GIST Run <code>x</code></li><li>Next</li></ol>"],
+    [`- Step\n\n    ${gist}\n    Run \`x\`\n- Next`, "<ul><li>Step GIST Run <code>x</code></li><li>Next</li></ul>"],
+    [`1. ${gist}\n   Run \`x\`\n1. Next`, "<ol><li>GIST Run <code>x</code></li><li>Next</li></ol>"],
+    [`1. Step ${gist} Run \`x\`\n1. Next`, "<ol><li>Step GIST Run <code>x</code></li><li>Next</li></ol>"],
+    [
+      "- Step\n  {{% notice info %}}\n  Run `x`\n  {{% /notice %}}\n- Next",
+      '<ul><li>Step <aside class="notice notice-info">Run <code>x</code></aside></li><li>Next</li></ul>'
+    ],
+    [
+      "> {{% notice info %}}\n> Run `x`\n> {{% /notice %}}\n\nAfter",
+      '<blockquote><aside class="notice notice-info">Run <code>x</code></aside></blockquote>After'
+    ]
+  ];
+
+  for (const [source, expected] of cases) {
+    const html = renderPage(page(source))
+      .replace(/<p class="gist-embed">.*<\/p>/, " GIST ")
+      .replace(/<\/?p>|\n/g, " ")
+      .replace(/\s+/g, " ")
+      .replace(/(^|>) | (?=<\/|<li|$)/g, "$1");
+
+    assert.equal(html, expected, source);
+  }
 });
 
 test("never nests anchors in headings that contain a link", () => {

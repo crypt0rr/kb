@@ -71,6 +71,17 @@ test("builds deterministic references and reverse edges without treating assets 
   }
 });
 
+test("ignores ref shortcodes shown as code", () => {
+  const targets = collectMarkdownTargets(
+    'Write `{{< ref "missing" >}}`.\n\n```plain\n{{< ref "gone" >}}\n```\n\n[Alpha]({{< ref "alpha" >}})'
+  );
+
+  assert.deepEqual(
+    targets.filter((target) => target.shortcode).map(({ value, line }) => ({ value, line })),
+    [{ value: "alpha", line: 7 }]
+  );
+});
+
 test("validates anchors against the ids the renderer emits", async () => {
   const contentRoot = await mkdtemp(path.join(os.tmpdir(), "kb-content-anchors-"));
 

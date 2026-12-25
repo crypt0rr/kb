@@ -15,12 +15,12 @@ A Mac utility that automatically downloads macOS Firmwares / Installers.
 
 ## Features
 
-- [x] List all available macOS Firmwares / Installers available for download:
+- List all available macOS Firmwares / Installers available for download:
   - Display names, versions, builds, release dates and sizes
   - Optionally show beta versions of macOS
   - Filter macOS versions that are compatible with the Mac the app is being run from
   - Export lists as **CSV**, **JSON**, **Property List** or **YAML**
-- [x] Download available macOS Firmwares / Installers:
+- Download available macOS Firmwares / Installers:
   - For Apple Silicon Macs:
     - Download a Firmware Restore file (.ipsw)
     - Validates the SHA-1 checksum upon download

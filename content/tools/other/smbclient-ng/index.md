@@ -13,31 +13,31 @@ tags : ['Other', 'SMB']
 
 ## Features
 
-- [x] `cd`: Change the current working directory. Syntax: `cd <directory>`
-- [x] `close`: Closes the SMB connection to the remote machine. Syntax: `close`
-- [x] `connect`: Connect to the remote machine (useful if connection timed out). Syntax: `connect`
-- [x] `dir`: List the contents of the current working directory. Syntax: `dir`
-- [x] `exit`: Exits the smbclient-ng script. Syntax: `exit`
-- [x] `get`: Get a remote file. Syntax: `get [-r] <directory or file>`
-- [x] `help`: Displays this help message. Syntax: `help`
-- [x] `info`: Get information about the server and or the share. Syntax: `info [server|share]`
-- [x] `lcd`: Changes the current local directory. Syntax: `lcd <directory>`
-- [x] `lls`: Lists the contents of the current local directory. Syntax: `lls`
-- [x] `lmkdir`: Creates a new local directory. Syntax: `lmkdir <directory>`
-- [x] `lpwd`: Shows the current local directory. Syntax: `lpwd`
-- [x] `lrm`: Removes a local file. Syntax: `lrm <file>`
-- [x] `lrmdir`: Removes a local directory. Syntax: `lrmdir <directory>`
-- [x] `ls`: List the contents of the current remote working directory. Syntax: `ls`
-- [x] `ltree`: Displays a tree view of the local directories. Syntax: `ltree [directory]`
-- [x] `mkdir`: Creates a new remote directory. Syntax: `mkdir <directory>`
-- [x] `module`: Loads a specific module for additional functionalities. Syntax: `module <name>`
-- [x] `put`: Put a local file or directory in a remote directory. Syntax: `put [-r] <directory or file>`
-- [x] `reconnect`: Reconnect to the remote machine (useful if connection timed out). Syntax: `reconnect`
-- [x] `reset`: Reset the TTY output, useful if it was broken after printing a binary file on stdout. Syntax: `reset`
-- [x] `rmdir`: Removes a remote directory. Syntax: `rmdir <directory>`
-- [x] `rm`: Removes a remote file. Syntax: `rm <file>`
-- [x] `shares`: Lists the SMB shares served by the remote machine. Syntax: `shares`
-- [x] `use`: Use a SMB share. Syntax: `use <sharename>`
+- `cd`: Change the current working directory. Syntax: `cd <directory>`
+- `close`: Closes the SMB connection to the remote machine. Syntax: `close`
+- `connect`: Connect to the remote machine (useful if connection timed out). Syntax: `connect`
+- `dir`: List the contents of the current working directory. Syntax: `dir`
+- `exit`: Exits the smbclient-ng script. Syntax: `exit`
+- `get`: Get a remote file. Syntax: `get [-r] <directory or file>`
+- `help`: Displays this help message. Syntax: `help`
+- `info`: Get information about the server and or the share. Syntax: `info [server|share]`
+- `lcd`: Changes the current local directory. Syntax: `lcd <directory>`
+- `lls`: Lists the contents of the current local directory. Syntax: `lls`
+- `lmkdir`: Creates a new local directory. Syntax: `lmkdir <directory>`
+- `lpwd`: Shows the current local directory. Syntax: `lpwd`
+- `lrm`: Removes a local file. Syntax: `lrm <file>`
+- `lrmdir`: Removes a local directory. Syntax: `lrmdir <directory>`
+- `ls`: List the contents of the current remote working directory. Syntax: `ls`
+- `ltree`: Displays a tree view of the local directories. Syntax: `ltree [directory]`
+- `mkdir`: Creates a new remote directory. Syntax: `mkdir <directory>`
+- `module`: Loads a specific module for additional functionalities. Syntax: `module <name>`
+- `put`: Put a local file or directory in a remote directory. Syntax: `put [-r] <directory or file>`
+- `reconnect`: Reconnect to the remote machine (useful if connection timed out). Syntax: `reconnect`
+- `reset`: Reset the TTY output, useful if it was broken after printing a binary file on stdout. Syntax: `reset`
+- `rmdir`: Removes a remote directory. Syntax: `rmdir <directory>`
+- `rm`: Removes a remote file. Syntax: `rm <file>`
+- `shares`: Lists the SMB shares served by the remote machine. Syntax: `shares`
+- `use`: Use a SMB share. Syntax: `use <sharename>`
 
 ## Installation
 

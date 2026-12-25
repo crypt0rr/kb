@@ -1,6 +1,7 @@
 import path from "node:path";
 import MarkdownIt from "markdown-it";
 import anchor from "markdown-it-anchor";
+import { replaceShortcodes } from "./shortcodes.mjs";
 
 /**
  * Single source of truth for slugs, `ref` resolution and heading anchors.
@@ -10,8 +11,6 @@ import anchor from "markdown-it-anchor";
  */
 
 const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
-const refShortcode = /\{\{[<%]\s*ref\s*"?([^"%>}]+)"?\s*[>%]\}\}/g;
-const anyShortcode = /\{\{[%<][\s\S]*?[>%]\}\}/g;
 const headerLink = anchor.permalink.headerLink();
 const anchorMarkdown = createMarkdown();
 
@@ -53,20 +52,6 @@ export function createMarkdown({ highlight } = {}) {
 }
 
 /**
- * Replace every `ref` shortcode with the result of `replace(target)`.
- */
-export function replaceRefShortcodes(source, replace) {
-  return String(source).replace(refShortcode, (_match, target) => replace(String(target).trim()));
-}
-
-/**
- * Drop any shortcode left after the specific shortcodes have been expanded.
- */
-export function stripShortcodes(source) {
-  return String(source).replace(anyShortcode, "");
-}
-
-/**
  * The URL a `ref` renders as: the target page plus its slugified fragment.
  */
 export function refHref(target, page) {
@@ -84,12 +69,11 @@ export function refHref(target, page) {
  */
 export function collectAnchors(source, { page, refIndex } = {}) {
   const anchors = new Set();
-  const prepared = stripShortcodes(
-    replaceRefShortcodes(source, (target) => {
-      const resolved = refIndex ? resolveRef(target, page, refIndex).page : null;
-      return refHref(target, resolved ?? { url: withSlashes(target.split("#")[0]) });
-    })
-  );
+  const prepared = replaceShortcodes(source, ({ name, target, problem }) => {
+    if (name !== "ref" || problem) return "\n\n";
+    const resolved = refIndex ? resolveRef(target, page, refIndex).page : null;
+    return refHref(target, resolved ?? { url: withSlashes(target.split("#")[0]) });
+  });
   const tokens = anchorMarkdown.parse(prepared, {});
 
   for (const token of tokens) {

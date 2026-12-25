@@ -53,7 +53,7 @@ sudo adduser $USER vboxusers
 | Pauze VM                               | `VBoxManage controlvm <vm> pause`                                                             | -                     |
 | Resume VM                              | `VBoxManage controlvm <vm> resume`                                                            | -                     |
 | Memory                                 | `VBoxManage modifyvm <vm> --memory 1024`                                                      | -                     |
-| CPUs                                   | VBoxManage modifyvm <vm> --cpus 4`                                                            | -                     |
+| CPUs                                   | `VBoxManage modifyvm <vm> --cpus 4`                                                           | -                     |
 
 ## X11
 

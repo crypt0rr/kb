@@ -12,6 +12,7 @@ import {
   slugify,
   withSlashes
 } from "./links.mjs";
+import { findShortcodes } from "./shortcodes.mjs";
 
 const markdown = new MarkdownIt({ html: true, linkify: false });
 
@@ -327,15 +328,9 @@ function collectTokenTargets(token, targets, fallbackLine = 1) {
 }
 
 function collectShortcodeTargets(source, targets) {
-  const matcher = /\{\{[<%]\s*ref\s+"?([^"%>}]+)"?\s*[>%]\}\}/g;
-  let match;
-  while ((match = matcher.exec(source))) {
-    targets.push({
-      kind: "link",
-      value: match[1].trim(),
-      line: source.slice(0, match.index).split("\n").length,
-      shortcode: true
-    });
+  for (const { name, target, line, problem } of findShortcodes(source)) {
+    if (name !== "ref" || problem) continue;
+    targets.push({ kind: "link", value: target, line, shortcode: true });
   }
 }
 

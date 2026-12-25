@@ -63,3 +63,110 @@ test("reports unresolved, draft-only and ambiguous refs but lets drafts ref draf
     await rm(root, { recursive: true, force: true });
   }
 });
+
+async function checkPages(writePages) {
+  const root = await mkdtemp(path.join(os.tmpdir(), "kb-check-content-"));
+
+  try {
+    await mkdir(path.join(root, "scripts"), { recursive: true });
+    await writeFile(
+      path.join(root, "scripts", "content-policy.json"),
+      JSON.stringify({ allowedAssetWarnings: [] })
+    );
+    await writePage(root, "_index.md", "title: Root");
+    await writePages(root);
+    const result = spawnSync(process.execPath, [script], { cwd: root, encoding: "utf8" });
+    return {
+      status: result.status,
+      errors: result.stderr.split("\n").filter((line) => line.startsWith("error: "))
+    };
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+}
+
+test("reports shortcodes the renderer cannot parse with file and line", async () => {
+  const { status, errors } = await checkPages((root) =>
+    writePage(
+      root,
+      "tools/alpha/index.md",
+      "title: Alpha",
+      [
+        "Intro",
+        '{{% notice warning "Careful" %}}',
+        "Text",
+        "{{% /notice %}}",
+        "{{% children depth=1 %}}",
+        "{{< youtube QWZ_LjzT39k %}}",
+        "{{< figure src=x.png >}}",
+        "{{% notice info %}}",
+        "Text",
+        "{{% /notice %}}}",
+        "{{% notice info",
+        "{{% children depth=2 %}}"
+      ].join("\n")
+    )
+  );
+
+  assert.equal(status, 1);
+  assert.deepEqual(errors, [
+    'error: tools/alpha/index.md:5: cannot parse shortcode {{% notice warning "Careful" %}}; use the form {{% notice info %}}',
+    'error: tools/alpha/index.md:8: cannot parse shortcode {{% children depth=1 %}}; use the form {{% children depth="1" %}}',
+    "error: tools/alpha/index.md:9: cannot parse shortcode {{< youtube QWZ_LjzT39k %}}; use the form {{< youtube ID >}}",
+    "error: tools/alpha/index.md:10: unsupported shortcode {{< figure src=x.png >}}",
+    "error: tools/alpha/index.md:13: shortcode /notice has an extra closing brace",
+    "error: tools/alpha/index.md:14: cannot parse shortcode {{% notice info; use the form {{% notice info %}}",
+    'error: tools/alpha/index.md:15: cannot parse shortcode {{% children depth=2 %}}; use the form {{% children depth="1" %}}',
+    "error: tools/alpha/index.md: unbalanced notice shortcode"
+  ]);
+});
+
+test("ignores shortcode-like text in code and accepts braces in a pattern", async () => {
+  const result = await checkPages(async (root) => {
+    await writePage(
+      root,
+      "tools/alpha/index.md",
+      "title: Alpha",
+      [
+        "```plain",
+        '{{% notice info "x" %}} {{<svg/onload=alert(1)>',
+        "```",
+        "",
+        'Write `{{< ref "missing" >}}` or `{{% figure %}}}`.',
+        "",
+        "```plain",
+        "{{7*7>}}",
+        "```",
+        "",
+        '{{% resources pattern="tool-[0-9]{2}.zip" /%}}'
+      ].join("\n")
+    );
+    await mkdir(path.join(root, "content", "tools", "alpha", "files"));
+    await writeFile(path.join(root, "content", "tools", "alpha", "files", "tool-10.zip"), "a");
+  });
+
+  assert.deepEqual(result, { status: 0, errors: [] });
+});
+
+test("reports each resources shortcode on a published page that matches no file", async () => {
+  const { errors } = await checkPages(async (root) => {
+    const body = [
+      '{{% resources pattern=".*(exe)" %}}',
+      '{{% resources pattern=".*(zip)" %}}',
+      '{{% attachments directory="ARM64" %}}',
+      '{{% resources pattern="keep" %}}'
+    ].join("\n");
+    await writePage(root, "tools/alpha/index.md", "title: Alpha", body);
+    await writePage(root, "tools/plan/index.md", "title: Plan\ndraft: true", body);
+    const files = path.join(root, "content", "tools", "alpha", "files");
+    await mkdir(files);
+    await writeFile(path.join(files, "tool.zip"), "a");
+    await writeFile(path.join(files, ".gitkeep"), "");
+  });
+
+  assert.deepEqual(errors, [
+    "error: tools/alpha/index.md:4: resources shortcode matches no file in files/",
+    "error: tools/alpha/index.md:6: attachments shortcode matches no file in files/ARM64/",
+    "error: tools/alpha/index.md:7: resources shortcode matches no file in files/"
+  ]);
+});

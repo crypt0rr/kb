@@ -2,17 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { buildContentIndex, normalizeWeight } from "./content-index.mjs";
 import { buildContentGraph } from "./content-graph.mjs";
-import { isPrivateContentPath } from "./content-paths.mjs";
 import { normalizeDate } from "./date.mjs";
 import { highlightCode } from "./highlight.mjs";
 import {
   createMarkdown,
   createRefIndex,
   refHref,
-  replaceRefShortcodes,
   resolveRef,
-  slash,
-  stripShortcodes,
   withSlashes,
   type RefIndex
 } from "./links.mjs";
@@ -21,7 +17,13 @@ import {
   tagKey,
   uniqueStrings
 } from "./metadata.mjs";
-import { parseGistReference } from "./shortcodes.mjs";
+import {
+  listResourceFiles,
+  parseGistReference,
+  replaceShortcodes,
+  resourceDirectory,
+  type Shortcode
+} from "./shortcodes.mjs";
 
 const contentRoot = path.join(process.cwd(), "content");
 const pageCollator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
@@ -387,51 +389,51 @@ function toKbPage(record: ContentRecord): KbPage {
 }
 
 function preprocessShortcodes(source: string, page: KbPage) {
-  let output = source;
+  return replaceShortcodes(source, (shortcode) => {
+    if (shortcode.problem) throw new Error(`${pageSource(page)}: ${shortcode.problem}`);
+    if (shortcode.name === "ref") return renderRef(shortcode.target, page);
+    // Every other shortcode is a raw HTML block. Markdown only ends such a block
+    // at a blank line, so without one the text after it would not be parsed. The
+    // blank lines repeat the indentation and quote markers of the shortcode's
+    // line, so the block stays in the list item or quote it is written in.
+    const line = source.slice(0, shortcode.start).split("\n").at(-1) ?? "";
+    const prefix = line.match(/^(?:[ \t>]|(?:[-*+]|\d+[.)])[ \t])*/)?.[0] ?? "";
+    const blank = `\n${prefix.replace(/[^ \t>]/g, " ")}`.repeat(2);
+    return `${line === prefix ? "" : blank}${renderBlock(shortcode, page)}${blank}`;
+  });
+}
 
-  // Open and close notices as raw HTML blocks so the body is parsed as Markdown
-  // in the main pass; the blank lines end each HTML block.
-  output = output.replace(
-    /\{\{%\s*notice\s+([a-zA-Z0-9_-]+)\s*%\}\}/g,
-    (_match, kind) => `<aside class="notice notice-${escapeAttr(kind)}">\n\n`
-  );
-  output = output.replace(/\{\{%\s*\/notice\s*%\}\}/g, "\n\n</aside>\n\n");
+function renderBlock({ name, args, attrs }: Shortcode, page: KbPage) {
+  switch (name) {
+    // Notices open and close as separate blocks, so their body stays Markdown.
+    case "notice":
+      return `<aside class="notice notice-${escapeAttr(args)}">`;
+    case "/notice":
+      return "</aside>";
+    case "children":
+      return renderChildren(page, attrs);
+    case "resources":
+    case "attachments":
+      return renderResources(page, attrs);
+    case "youtube":
+      return `<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${escapeAttr(
+        args
+      )}" title="YouTube video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+    case "gist":
+      return renderGist(args);
+    default:
+      throw new Error(`${pageSource(page)}: no renderer for shortcode ${name}`);
+  }
+}
 
-  output = output.replace(
-    /\{\{%\s*children\s*([^%}]*)%\}\}/g,
-    (_match, rawAttrs) => renderChildren(page, parseAttrs(rawAttrs))
-  );
+function renderGist(value: string) {
+  const reference = parseGistReference(value);
+  if (!reference) {
+    return '<p class="gist-embed gist-embed-invalid">Invalid GitHub Gist reference.</p>';
+  }
 
-  output = output.replace(
-    /\{\{%\s*(resources|attachments)\s*([^%}]*)\/?\s*%\}\}/g,
-    (_match, _name, rawAttrs) => renderResources(page, parseAttrs(rawAttrs))
-  );
-
-  output = output.replace(
-    /\{\{<\s*youtube\s+([^>\s]+)\s*>\}\}/g,
-    (_match, videoId) =>
-      `<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${escapeAttr(
-        videoId
-      )}" title="YouTube video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`
-  );
-
-  output = output.replace(
-    /\{\{<\s*gist\s+([^>\s]+)\s+([^>\s]+)\s*>\}\}/g,
-    (_match, owner, gistId) => {
-      const reference = parseGistReference(`${owner} ${gistId}`);
-      if (!reference) {
-        return '<p class="gist-embed gist-embed-invalid">Invalid GitHub Gist reference.</p>';
-      }
-
-      const href = `https://gist.github.com/${reference.owner}/${reference.gistId}`;
-      return `<p class="gist-embed"><a href="${escapeAttr(href)}" rel="noreferrer">View GitHub Gist</a></p>`;
-    }
-  );
-
-  output = replaceRefShortcodes(output, (target) => renderRef(target, page));
-  output = stripShortcodes(output);
-
-  return output;
+  const href = `https://gist.github.com/${reference.owner}/${reference.gistId}`;
+  return `<p class="gist-embed"><a href="${escapeAttr(href)}" rel="noreferrer">View GitHub Gist</a></p>`;
 }
 
 function renderChildren(page: KbPage, attrs: Record<string, string>) {
@@ -479,67 +481,43 @@ function visibleChildren(page: KbPage) {
 
 function renderResources(page: KbPage, attrs: Record<string, string>) {
   const pageDir = path.join(contentRoot, page.sourceDir);
-  const directory = normalizeResourceDirectory(attrs.directory);
-  const filesDir = path.join(pageDir, "files", directory);
-  if (!fs.existsSync(filesDir)) return "";
-
-  const pattern = attrs.pattern ? new RegExp(attrs.pattern) : null;
-  const files = fs
-    .readdirSync(filesDir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && !isPrivateContentPath(entry.name))
-    .filter((entry) => !pattern || pattern.test(entry.name))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const directory = resourceDirectory(attrs.directory);
+  const files = listResourceFiles(pageDir, attrs);
 
   if (!files.length) return "";
 
   const title = attrs.title ?? "Resources";
   const items = files
-    .map((entry) => {
-      const absolute = path.join(filesDir, entry.name);
+    .map((name) => {
+      const absolute = path.join(pageDir, "files", directory, name);
       const size = Math.ceil(fs.statSync(absolute).size / 1024);
       const hrefParts = [
         page.url,
         "files/",
         directory ? `${directory}/` : "",
-        encodeURIComponent(entry.name)
+        encodeURIComponent(name)
       ];
       const href = hrefParts.join("");
-      return `<li><a href="${href}">${escapeHtml(entry.name)}</a><span>${size} KB</span></li>`;
+      return `<li><a href="${href}">${escapeHtml(name)}</a><span>${size} KB</span></li>`;
     })
     .join("");
 
   return `<section class="resources"><h2>${escapeHtml(title)}</h2><ul>${items}</ul></section>`;
 }
 
-function normalizeResourceDirectory(value?: string) {
-  if (!value) return "";
-  const clean = slash(value)
-    .split("/")
-    .filter((part) => part && part !== "." && part !== "..")
-    .join("/");
-
-  return clean;
-}
-
 function renderRef(target: string, page: KbPage) {
   getPages();
   const resolved = refIndex ? resolveRef(target, page, refIndex) : null;
   if (!resolved?.page) {
-    const source = page.relativeFile || page.url || "page";
-    throw new Error(`${source}: unresolved ref "${target}"`);
+    throw new Error(`${pageSource(page)}: unresolved ref "${target}"`);
   }
 
   return refHref(target, resolved.page);
 }
 
-function parseAttrs(rawAttrs: string) {
-  const attrs: Record<string, string> = {};
-  const matcher = /([a-zA-Z0-9_-]+)\s*=\s*"([^"]*)"/g;
-  let match: RegExpExecArray | null;
-  while ((match = matcher.exec(rawAttrs))) {
-    attrs[match[1]] = match[2];
-  }
-  return attrs;
+// Names the page in build errors.
+function pageSource(page: KbPage) {
+  return page.relativeFile || page.url || "page";
 }
 
 function buildBreadcrumbs(page: KbPage, byUrl: Map<string, KbPage>) {

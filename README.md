@@ -64,13 +64,22 @@ in `static/js/kb-search.js`.
 The supported angle shortcodes are rendered through the static page pipeline:
 `youtube` embeds use the privacy-preserving `youtube-nocookie.com` host and
 `gist` renders as a CSP-safe link to GitHub. The content checker validates the
-required identifiers for both forms; unsupported or malformed shortcodes must
-be fixed before publishing.
+required identifiers for both forms.
+
+The renderer, the checks, and the content graph read shortcodes with one parser
+(`src/lib/shortcodes.mjs`). A `{{%` or `{{<` that does not start a shortcode the
+renderer can expand, such as a `notice` with a title or an unquoted attribute
+value, fails `npm run check:content` with its file and line, and also fails the
+build. Quoted attribute values may contain braces, so `pattern="v[0-9]{2}"`
+works. Shortcode-like text in fenced or indented code blocks and inline code
+stays literal and is not checked, so show examples and template-injection
+payloads as code.
 
 `npm run check:content` validates frontmatter, shortcodes, references, and
 downloadable content assets. New files under `content/**/files/` must be
 referenced by a `resources` or `attachments` shortcode unless they are an
-intentional mirror/bulk asset listed in `scripts/content-policy.json`. It also
+intentional mirror/bulk asset listed in `scripts/content-policy.json`. In turn,
+every such shortcode on a published page must match at least one file. It also
 fails on any dot-segment file under `content/` other than `.gitkeep` and
 `.DS_Store` files and the git-ignored `.rumdl_cache` lint cache directory, so an
 accidentally committed `.env`, credential file, or dot-directory page fails CI.
@@ -94,6 +103,9 @@ headings before deriving ids, so an anchor that passes the check is the id the
 page renders, including `-1` suffixes for repeated headings.
 `notice` bodies are ordinary Markdown, so code blocks and other shortcodes work
 inside them.
+Every shortcode except `ref` renders as a block of its own, so Markdown directly
+before or after it needs no blank line. To keep one inside a list item or quote,
+indent or quote its line like the rest of that item.
 Fenced code is syntax highlighted at build time with highlight.js
 (`src/lib/highlight.mjs`), so pages ship no highlighting script. Only fences
 labelled with a known language are highlighted (`bash`/`sh`, `shell`,
@@ -118,6 +130,11 @@ rather than fixed page counts, so adding a page or a `lastReviewed` date does
 not require test changes. `npm run smoke` checks the built `dist/` output,
 including that no trust-ledger state appears in any generated HTML page or in
 `search.json`.
+It also fails when an article still shows Markdown as text or lost text to it
+(`src/lib/leftover-markdown.mjs`): an unknown HTML element such as `<target>`, a
+raw link, a stray backtick, an emoji code such as `:x:`, a `[x]` marker, or a
+leftover shortcode. Code is ignored, so write placeholders as inline code or as
+`&lt;target&gt;`.
 `npm run doctor` checks the Node.js version, required project paths, and local
 npm availability. A different Node.js major version than `.node-version` fails;
 a minor or patch difference only prints a warning. CI installs the exact pinned

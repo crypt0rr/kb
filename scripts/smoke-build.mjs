@@ -1,6 +1,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { isPrivateContentPath } from "../src/lib/content-paths.mjs";
+import { findLeftoverMarkdown } from "../src/lib/leftover-markdown.mjs";
 import { slash } from "../src/lib/links.mjs";
 import { cacheRuleProblems } from "./serve-dist.mjs";
 
@@ -52,6 +53,7 @@ await expectIncludes("index.html", [
 for (const file of await listGeneratedHtml()) {
   await expectExcludes(file, maintainerOnlyMarkup);
   await expectNoInlineStyles(file);
+  await expectNoLeftoverMarkdown(file);
 }
 await expectSearchIndex();
 await expectJson("pagefind/pagefind-entry.json");
@@ -143,6 +145,20 @@ async function expectNoInlineStyles(file) {
   const match = body.match(inlineStyleAttribute);
   if (match) {
     errors.push(`${file}: inline style attribute blocked by style-src 'self' (${match[0].slice(0, 80)})`);
+  }
+}
+
+async function expectNoLeftoverMarkdown(file) {
+  let body = "";
+  try {
+    body = await readFile(path.join(distDir, file), "utf8");
+  } catch {
+    return;
+  }
+
+  const article = body.match(/<article\b[^>]*>([\s\S]*)<\/article>/)?.[1] ?? "";
+  for (const finding of findLeftoverMarkdown(article)) {
+    errors.push(`${file}: ${finding}`);
   }
 }
 

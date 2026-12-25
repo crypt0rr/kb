@@ -19,19 +19,19 @@ A python script to automatically coerce a Windows server to authenticate on an a
 ## Features
 
 - Core:
-  - [x] Lists open SMB pipes on the remote machine (in modes [scan](https://github.com/p0dalirius/Coercer/blob/master/documentation/Scan-mode.md) authenticated and [fuzz](https://github.com/p0dalirius/Coercer/blob/master/documentation/Fuzz-mode.md) authenticated)
-  - [x] Tries to connect on a list of known SMB pipes on the remote machine (in modes [scan](https://github.com/p0dalirius/Coercer/blob/master/documentation/Scan-mode.md) unauthenticated and [fuzz](https://github.com/p0dalirius/Coercer/blob/master/documentation/Fuzz-mode.md) unauthenticated)
-  - [x] Calls one by one all the vulnerable RPC functions to coerce the server to authenticate on an arbitrary machine.
-  - [x] Random UNC paths generation to avoid caching failed attempts (all modes)
-  - [x] Configurable delay between attempts with `--delay`
+  - Lists open SMB pipes on the remote machine (in modes [scan](https://github.com/p0dalirius/Coercer/blob/master/documentation/Scan-mode.md) authenticated and [fuzz](https://github.com/p0dalirius/Coercer/blob/master/documentation/Fuzz-mode.md) authenticated)
+  - Tries to connect on a list of known SMB pipes on the remote machine (in modes [scan](https://github.com/p0dalirius/Coercer/blob/master/documentation/Scan-mode.md) unauthenticated and [fuzz](https://github.com/p0dalirius/Coercer/blob/master/documentation/Fuzz-mode.md) unauthenticated)
+  - Calls one by one all the vulnerable RPC functions to coerce the server to authenticate on an arbitrary machine.
+  - Random UNC paths generation to avoid caching failed attempts (all modes)
+  - Configurable delay between attempts with `--delay`
 - Options:
-  - [x] Filter by method name with `--filter-method-name`, by protocol name with `--filter-protocol-name` or by pipe name with `--filter-pipe-name` (all modes)
-  - [x] Target a single machine `--target` or a list of targets from a file with `--targets-file`
-  - [x] Specify IP address OR interface to listen on for incoming authentications. (modes [scan](https://github.com/p0dalirius/Coercer/blob/master/documentation/Scan-mode.md) and [fuzz](https://github.com/p0dalirius/Coercer/blob/master/documentation/Fuzz-mode.md))
+  - Filter by method name with `--filter-method-name`, by protocol name with `--filter-protocol-name` or by pipe name with `--filter-pipe-name` (all modes)
+  - Target a single machine `--target` or a list of targets from a file with `--targets-file`
+  - Specify IP address OR interface to listen on for incoming authentications. (modes [scan](https://github.com/p0dalirius/Coercer/blob/master/documentation/Scan-mode.md) and [fuzz](https://github.com/p0dalirius/Coercer/blob/master/documentation/Fuzz-mode.md))
 - Exporting results
-  - [x] Export results in SQLite format (modes [scan](https://github.com/p0dalirius/Coercer/blob/master/documentation/Scan-mode.md) and [fuzz](https://github.com/p0dalirius/Coercer/blob/master/documentation/Fuzz-mode.md))
-  - [x] Export results in JSON format (modes [scan](https://github.com/p0dalirius/Coercer/blob/master/documentation/Scan-mode.md) and [fuzz](https://github.com/p0dalirius/Coercer/blob/master/documentation/Fuzz-mode.md))
-  - [x] Export results in XSLX format (modes [scan](https://github.com/p0dalirius/Coercer/blob/master/documentation/Scan-mode.md) and [fuzz](https://github.com/p0dalirius/Coercer/blob/master/documentation/Fuzz-mode.md))
+  - Export results in SQLite format (modes [scan](https://github.com/p0dalirius/Coercer/blob/master/documentation/Scan-mode.md) and [fuzz](https://github.com/p0dalirius/Coercer/blob/master/documentation/Fuzz-mode.md))
+  - Export results in JSON format (modes [scan](https://github.com/p0dalirius/Coercer/blob/master/documentation/Scan-mode.md) and [fuzz](https://github.com/p0dalirius/Coercer/blob/master/documentation/Fuzz-mode.md))
+  - Export results in XSLX format (modes [scan](https://github.com/p0dalirius/Coercer/blob/master/documentation/Scan-mode.md) and [fuzz](https://github.com/p0dalirius/Coercer/blob/master/documentation/Fuzz-mode.md))
 
 ## Installation
 

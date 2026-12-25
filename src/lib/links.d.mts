@@ -25,8 +25,6 @@ export function slash(value: unknown): string;
 export function createMarkdown(options?: {
   highlight?: (code: string, lang: string, attrs: string) => string;
 }): MarkdownIt;
-export function replaceRefShortcodes(source: string, replace: (target: string) => string): string;
-export function stripShortcodes(source: string): string;
 export function refHref(target: string, page: Pick<RefPage, "url">): string;
 export function collectAnchors<T extends RefPage>(
   source: string,
