@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, truncate, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -298,4 +298,15 @@ test("reports raw HTML that a page may not contain once, with file and line", as
   assert.deepEqual(errors, [
     "error: tools/alpha/index.md:6: raw HTML <script> is not allowed in a page; use the {{< gist user id >}} shortcode for gists and link to anything else"
   ]);
+});
+
+test("reports a file over the size limit", async () => {
+  const { errors } = await checkPages(async (root) => {
+    await writePage(root, "tools/alpha/index.md", "title: Alpha", "[Demo](files/demo.mp4)");
+    await writeAsset(root, "tools/alpha/files/demo.mp4");
+    // Only the size matters, so the file takes no disk space.
+    await truncate(path.join(root, "content", "tools", "alpha", "files", "demo.mp4"), 25 * 1024 * 1024 + 1);
+  });
+
+  assert.deepEqual(errors, ["error: content assets over 25 MB:"]);
 });

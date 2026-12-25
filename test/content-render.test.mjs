@@ -224,6 +224,29 @@ test("renders Markdown directly around block shortcodes", async () => {
   }
 });
 
+test("lists visible children down to the requested depth", () => {
+  const child = (name, extra = {}) => ({
+    url: `/fixture/${name}/`,
+    title: name,
+    description: `About ${name}`,
+    frontmatter: {},
+    children: [],
+    ...extra
+  });
+  const children = [
+    child("a", { children: [child("a/b"), child("a/hidden", { frontmatter: { hidden: true } })] }),
+    child("hidden", { frontmatter: { hidden: true } }),
+    child("c")
+  ];
+  const links = (shortcode) =>
+    [...renderPage({ ...page(shortcode), children }).matchAll(/<a href="([^"]*)"/g)].map(([, href]) => href);
+
+  assert.deepEqual(links("{{% children %}}"), ["/fixture/a/", "/fixture/c/"]);
+  assert.deepEqual(links('{{% children depth="2" %}}'), ["/fixture/a/", "/fixture/a/b/", "/fixture/c/"]);
+  assert.doesNotMatch(renderPage({ ...page("{{% children %}}"), children }), /About/);
+  assert.match(renderPage({ ...page('{{% children description="true" %}}'), children }), /<p>About a<\/p>/);
+});
+
 test("keeps block shortcodes inside their list item or quote", () => {
   const gist = "{{< gist crypt0rr 29ed56a74c73f95f2ba0b99f1b675c1c >}}";
   const cases = [
