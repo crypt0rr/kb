@@ -1,6 +1,8 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { isPrivateContentPath } from "../src/lib/content-paths.mjs";
+import { slash } from "../src/lib/links.mjs";
+import { cacheRuleProblems } from "./serve-dist.mjs";
 
 const root = process.cwd();
 const distDir = path.join(root, "dist");
@@ -54,12 +56,22 @@ await expectSearchIndex();
 await expectJson("pagefind/pagefind-entry.json");
 await expectAssetManifest();
 await expectIncludes("sitemap-index.xml", ["<sitemapindex"]);
+await expectHashedCacheFiles();
 
 if (errors.length) {
   for (const error of errors) {
     console.error(`error: ${error}`);
   }
   process.exitCode = 1;
+}
+
+async function expectHashedCacheFiles() {
+  const source = await readFile(path.join(distDir, "_headers"), "utf8");
+  const files = (await readdir(distDir, { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile())
+    .map((entry) => slash(path.relative(distDir, path.join(entry.parentPath, entry.name))));
+
+  errors.push(...cacheRuleProblems(source, files).map((problem) => `_headers: ${problem}`));
 }
 
 async function expectIncludes(file, needles) {
