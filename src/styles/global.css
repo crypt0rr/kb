@@ -153,6 +153,11 @@ kbd {
   cursor: pointer;
 }
 
+.not-found-search {
+  max-width: 420px;
+  margin-bottom: 24px;
+}
+
 .search-trigger:hover,
 .search-trigger:focus-visible {
   color: var(--text);

@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getRootSections } from "@lib/content";
+
+const sections = getRootSections();
+---
+
+<BaseLayout
+  notFound
+  title="Page not found"
+  description="This address does not exist. The page may have been moved or removed."
+>
+  <button class="search-trigger not-found-search" type="button" data-search-open>
+    <span>Search notes</span>
+    <kbd>/</kbd>
+  </button>
+  <section class="listing-grid" aria-label="Sections">
+    {sections.map((section) => (
+      <a class="listing-item" href={section.url}>
+        <span>{section.title}</span>
+        {section.description && <p>{section.description}</p>}
+      </a>
+    ))}
+  </section>
+</BaseLayout>

@@ -14,9 +14,11 @@ type Props = {
   page?: KbPage;
   title: string;
   description?: string;
+  // The 404 page is shown at any address, so it has no address of its own.
+  notFound?: boolean;
 };
 
-const { page, title, description = "" } = Astro.props;
+const { page, title, description = "", notFound = false } = Astro.props;
 const sections = getRootSections();
 const tags = getPopularTags();
 // The search tag filter lists every tag; its values are the labels the page
@@ -73,11 +75,11 @@ function renderNav(items: KbPage[], level = 0): string {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description || "Offensive security knowledge base"} />
-    <link rel="canonical" href={canonical} />
+    {notFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={`${title} :: Knowledge Base`} />
     <meta property="og:description" content={description || "Offensive security knowledge base"} />
     <meta property="og:type" content={page?.url && page.url !== "/" ? "article" : "website"} />
-    <meta property="og:url" content={canonical} />
+    {!notFound && <meta property="og:url" content={canonical} />}
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={`${title} :: Knowledge Base`} />
     <meta name="twitter:description" content={description || "Offensive security knowledge base"} />
@@ -151,7 +153,7 @@ function renderNav(items: KbPage[], level = 0): string {
 
         <main class="page-frame" id="main-content" tabindex="-1">
           <header class="page-header">
-            <div class="eyebrow">::{page?.section || "index"}</div>
+            <div class="eyebrow">::{notFound ? "404" : page?.section || "index"}</div>
             <h1>{title || "Knowledge Base"}</h1>
             {description && <p>{description}</p>}
             {page && (page.date || page.lastReviewed || page.status || page.platforms.length) ? (

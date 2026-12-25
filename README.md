@@ -133,6 +133,10 @@ workflow runs the same check on pull requests, pushes to `main`, and manual
 dispatches. For a first local run, install the test browser once with
 `npx playwright install chromium`.
 
+`src/pages/404.astro` becomes `dist/404.html`. Cloudflare Pages shows it with
+status 404 for every unknown address; without that file it would answer with the
+home page and status 200, so `npm run smoke` requires it.
+
 `scripts/serve-dist.mjs` is a dependency-free static server for `dist/` that
 applies the response headers from `dist/_headers` (falling back to
 `public/_headers`) using the Cloudflare Pages `_headers` syntax, so browser
