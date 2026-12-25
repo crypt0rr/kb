@@ -33,24 +33,23 @@ export function resolveTagOption(options, wanted) {
 }
 
 export function formatResultCount(shown, total) {
+  if (!total) return "no results";
   const noun = total === 1 ? "result" : "results";
   return shown < total ? `showing ${shown} of ${total} ${noun}` : `${total} ${noun}`;
 }
 
-// Renders the loaded result data; total is the full match count, which may be
-// larger than the number of results shown.
-export function renderSearchResults(results, total = results.length) {
-  if (!results.length) return '<p class="search-status" role="status">no results</p>';
-
-  return `<p class="search-status" role="status">${formatResultCount(results.length, total)}</p>${results
+// Renders the loaded result data as the options of the search listbox. Each
+// option is the link itself, so Ctrl+click and middle click keep working.
+export function renderSearchResults(results) {
+  return results
     .map(
-      (result) => `<a href="${escapeAttr(result.url)}">
+      (result, index) => `<a href="${escapeAttr(result.url)}" role="option" id="search-result-${index}" aria-selected="false">
             <strong>${escapeHtml(result.meta?.title || result.url)}</strong>
             ${result.meta?.section ? `<small>${escapeHtml(result.meta.section)}</small>` : ""}
             <p>${sanitizePagefindExcerpt(result.excerpt || result.url)}</p>
           </a>`
     )
-    .join("")}`;
+    .join("");
 }
 
 export function escapeHtml(value) {
@@ -65,8 +64,13 @@ export function escapeAttr(value) {
   return escapeHtml(value).replace(/'/g, "&#39;");
 }
 
+// Pagefind already escapes < and > in excerpts. Escaping everything again is a
+// safety net; afterwards the marks and the entities Pagefind wrote are restored.
+// The marks go first, so a literal <mark> in the page text stays text.
 export function sanitizePagefindExcerpt(value) {
   return escapeHtml(value)
     .replaceAll("&lt;mark&gt;", "<mark>")
-    .replaceAll("&lt;/mark&gt;", "</mark>");
+    .replaceAll("&lt;/mark&gt;", "</mark>")
+    .replaceAll("&amp;lt;", "&lt;")
+    .replaceAll("&amp;gt;", "&gt;");
 }

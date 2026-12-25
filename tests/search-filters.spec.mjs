@@ -88,7 +88,7 @@ test("clearing the query and every filter clears the results", async ({ page }) 
   const indexFilters = await pagefindFilters(page);
   await page.locator("[data-search-open]").click();
   const results = page.locator("[data-search-dialog] .search-results");
-  const status = results.locator(".search-status");
+  const status = page.locator("[data-search-dialog] .search-status");
   const sectionStatus = expectedStatus(indexFilters.section.commands);
 
   await page.locator("[data-search-section]").selectOption("commands");
@@ -104,6 +104,7 @@ test("clearing the query and every filter clears the results", async ({ page }) 
 
   await page.locator("[data-search-section]").selectOption("");
   await expect(results).toBeEmpty();
+  await expect(status).toBeEmpty();
   await expect(results).toHaveAttribute("aria-busy", "false");
   expect(new URL(page.url()).search).toBe("");
 });

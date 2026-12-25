@@ -1,4 +1,10 @@
-import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption } from "./kb-search.js";
+import {
+  MAX_RESULTS,
+  buildSearchRequest,
+  formatResultCount,
+  renderSearchResults,
+  resolveTagOption
+} from "./kb-search.js";
 
 (() => {
   const body = document.body;
@@ -8,10 +14,12 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
   const dialog = document.querySelector("[data-search-dialog]");
   const searchOpeners = document.querySelectorAll("[data-search-open]");
   const searchInput = document.querySelector("[data-search-input]");
+  const searchStatus = document.querySelector("[data-search-status]");
   const searchResults = document.querySelector("[data-search-results]");
   const searchSection = document.querySelector("[data-search-section]");
   const searchTag = document.querySelector("[data-search-tag]");
   let pagefind = null;
+  let pagefindRetries = 0;
   let searchController = null;
   let searchTimer = null;
   let activeResultIndex = -1;
@@ -78,7 +86,7 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
     block.append(button);
   });
 
-  const openSearch = async () => {
+  const openSearch = () => {
     if (!dialog || dialog.open) return;
     lastFocusedElement = document.activeElement;
     const params = new URLSearchParams(window.location.search);
@@ -88,22 +96,24 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
       const options = [...searchTag.options].map((option) => ({ value: option.value, slug: option.dataset.slug }));
       searchTag.value = resolveTagOption(options, params.get("tag"));
     }
+    dialog.showModal();
     // Rewrite the URL to the applied values, so a tag slug becomes its label and
     // an unknown filter value is dropped rather than left in the address.
     syncSearchUrl();
-    dialog.showModal();
     searchInput?.focus();
-    await loadPagefind();
     const request = currentSearchRequest();
-    if (request) runSearch(request);
+    if (request || !pagefind) runSearch(request);
   };
 
   searchOpeners.forEach((button) => button.addEventListener("click", openSearch));
 
+  // The dialog only closes when it is dismissed. Following a result leaves it
+  // open, so the page that is left keeps the search in its history entry.
   dialog?.addEventListener("close", () => {
+    syncSearchUrl();
     lastFocusedElement?.focus?.();
     lastFocusedElement = null;
-    activeResultIndex = -1;
+    clearSearch();
   });
 
   const counters = document.querySelectorAll("[data-count]");
@@ -180,22 +190,14 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
     if (!searchResults) return;
     const request = currentSearchRequest();
     syncSearchUrl();
-    clearTimeout(searchTimer);
-    activeResultIndex = -1;
-
-    if (!request) {
-      clearSearch();
-      return;
-    }
-
-    searchTimer = setTimeout(() => runSearch(request), 180);
+    clearSearch(request ? "searching" : "");
+    if (request) searchTimer = setTimeout(() => runSearch(request), 180);
   });
 
   [searchSection, searchTag].forEach((filter) => {
     filter?.addEventListener("change", () => {
       if (!searchResults) return;
       syncSearchUrl();
-      clearTimeout(searchTimer);
       const request = currentSearchRequest();
       if (request) runSearch(request);
       else clearSearch();
@@ -207,46 +209,51 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
     openSearch();
   }
 
-  searchInput?.addEventListener("keydown", (event) => {
-    const resultLinks = [...searchResults.querySelectorAll("a")];
-    if (!resultLinks.length && event.key !== "Escape") return;
+  const handleResultKeys = (event) => {
+    // An input method uses the same keys to compose text.
+    if (event.isComposing) return;
 
     if (event.key === "Escape") {
       dialog?.close();
       return;
     }
 
-    if (event.key === "ArrowDown") {
+    const resultLinks = [...searchResults.querySelectorAll("a")];
+    if (!resultLinks.length) return;
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      activeResultIndex = Math.min(activeResultIndex + 1, resultLinks.length - 1);
-      updateActiveResult(resultLinks);
+      searchInput.focus();
+      const index = activeResultIndex + (event.key === "ArrowDown" ? 1 : -1);
+      setActiveResult(Math.min(Math.max(index, 0), resultLinks.length - 1));
+      resultLinks[activeResultIndex].scrollIntoView({ block: "nearest" });
     }
 
-    if (event.key === "ArrowUp") {
+    // Without an arrow key first, Enter opens the first result. On a focused
+    // result it follows the link by itself.
+    if (event.key === "Enter" && event.target === searchInput) {
       event.preventDefault();
-      activeResultIndex = Math.max(activeResultIndex - 1, 0);
-      updateActiveResult(resultLinks);
+      resultLinks[Math.max(activeResultIndex, 0)].click();
     }
+  };
 
-    if (event.key === "Enter" && activeResultIndex >= 0) {
-      event.preventDefault();
-      resultLinks[activeResultIndex].click();
-    }
-  });
-
-  searchResults?.addEventListener("click", (event) => {
-    if (!event.target.closest("a")) return;
-    dialog?.close();
+  // Focus stays in the input while the arrow keys move the active result. The
+  // results are links that Tab still reaches: a focused result becomes the
+  // active one, and an arrow key goes back to the input.
+  searchInput?.addEventListener("keydown", handleResultKeys);
+  searchResults?.addEventListener("keydown", handleResultKeys);
+  searchResults?.addEventListener("focusin", (event) => {
+    setActiveResult([...searchResults.querySelectorAll("a")].indexOf(event.target));
   });
 
   async function loadPagefind() {
     if (pagefind) return pagefind;
-    if (searchResults) {
-      searchResults.innerHTML = '<p class="search-status">loading index</p>';
-    }
-    pagefind = await import("/pagefind/pagefind.js");
-    if (searchResults?.querySelector(".search-status")) {
-      searchResults.innerHTML = "";
+    try {
+      pagefind = await import(`/pagefind/pagefind.js${pagefindRetries ? `?retry=${pagefindRetries}` : ""}`);
+    } catch (error) {
+      // Some browsers remember a failed import, so the next attempt needs a new URL.
+      pagefindRetries += 1;
+      throw error;
     }
     return pagefind;
   }
@@ -259,48 +266,65 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
     });
   }
 
-  function clearSearch() {
-    // Drop any search still in flight so it cannot repaint the cleared results.
+  function clearSearch(status = "") {
+    // Drop any search still waiting or in flight so it cannot repaint the cleared results.
+    clearTimeout(searchTimer);
     searchController?.abort();
     searchController = null;
-    activeResultIndex = -1;
-    searchResults.innerHTML = "";
+    showResults(status);
     searchResults.setAttribute("aria-busy", "false");
   }
 
-  async function runSearch({ term, options }) {
-    const controller = new AbortController();
-    searchController?.abort();
-    searchController = controller;
+  // The status line is the only live region, so a screen reader announces the
+  // number of results instead of every result, and an unchanged status only once.
+  function showResults(status, html = "") {
+    if (searchStatus.textContent !== status) searchStatus.textContent = status;
+    searchResults.innerHTML = html;
+    searchResults.hidden = !html;
+    searchInput.setAttribute("aria-expanded", String(Boolean(html)));
+    setActiveResult(-1);
+  }
 
-    searchResults.innerHTML = '<p class="search-status" role="status">searching</p>';
+  // Without a request this only loads Pagefind, so the first query is quicker.
+  async function runSearch(request) {
+    clearSearch(pagefind ? "searching" : "loading index");
+    const controller = new AbortController();
+    searchController = controller;
     searchResults.setAttribute("aria-busy", "true");
 
     try {
       const index = await loadPagefind();
+      if (controller.signal.aborted) return;
+      if (!request) {
+        showResults("");
+        return;
+      }
+
       // A null term with filters is a filter-only search that lists every matching page.
-      const search = await index.search(term, options);
+      const search = await index.search(request.term, request.options);
       if (controller.signal.aborted) return;
 
       const results = await Promise.all(search.results.slice(0, MAX_RESULTS).map((result) => result.data()));
       if (controller.signal.aborted) return;
 
-      activeResultIndex = -1;
-      searchResults.innerHTML = renderSearchResults(results, search.results.length);
+      showResults(formatResultCount(results.length, search.results.length), renderSearchResults(results));
     } catch {
       if (controller.signal.aborted) return;
-      searchResults.innerHTML = '<p class="search-status" role="status">search unavailable</p>';
+      // Pagefind keeps the state of a failed index load; drop it so the next search starts over.
+      pagefind?.destroy();
+      showResults("search unavailable");
     } finally {
       if (!controller.signal.aborted) searchResults.setAttribute("aria-busy", "false");
     }
   }
 
+  // Writes the search to the URL while the dialog is open and removes it otherwise.
   function syncSearchUrl() {
     const url = new URL(window.location.href);
     const values = {
-      q: searchInput?.value.trim() ?? "",
-      section: searchSection?.value ?? "",
-      tag: searchTag?.value ?? ""
+      q: (dialog.open && searchInput?.value.trim()) || "",
+      section: (dialog.open && searchSection?.value) || "",
+      tag: (dialog.open && searchTag?.value) || ""
     };
 
     Object.entries(values).forEach(([key, value]) => {
@@ -310,11 +334,14 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
     window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
   }
 
-  function updateActiveResult(resultLinks) {
-    resultLinks.forEach((link, index) => {
-      const active = index === activeResultIndex;
+  function setActiveResult(activeIndex) {
+    activeResultIndex = activeIndex;
+    searchInput.removeAttribute("aria-activedescendant");
+    searchResults.querySelectorAll("a").forEach((link, index) => {
+      const active = index === activeIndex;
       link.classList.toggle("is-active", active);
-      if (active) link.scrollIntoView({ block: "nearest" });
+      link.setAttribute("aria-selected", String(active));
+      if (active) searchInput.setAttribute("aria-activedescendant", link.id);
     });
   }
 })();

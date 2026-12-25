@@ -347,6 +347,15 @@ export function renderPage(page: KbPage) {
   return md.render(prepared);
 }
 
+// Whether the description has a word that neither the rendered body nor the
+// title contains. Only then does indexing it help a search; most bodies open with
+// the same sentence, and excerpts would show it twice.
+export function descriptionAddsWords(page: KbPage, html: string) {
+  const words = (value: string) => value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const known = new Set(words(`${page.title} ${html.replace(/<[^>]*>|&[#\w]+;/g, " ")}`));
+  return words(page.description).some((word) => !known.has(word));
+}
+
 export function renderInlineMarkdown(source: string) {
   return md.renderInline(source);
 }

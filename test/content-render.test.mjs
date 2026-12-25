@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { renderPage } from "../src/lib/content.ts";
+import { descriptionAddsWords, renderPage } from "../src/lib/content.ts";
 import { buildContentIndex } from "../src/lib/content-index.mjs";
 import { parseFrontmatter } from "../src/lib/frontmatter.mjs";
 import { MAX_HIGHLIGHT_LENGTH, highlightCode, highlightLanguage } from "../src/lib/highlight.mjs";
@@ -404,4 +404,18 @@ test("renders table column alignment as classes instead of inline styles", () =>
   assert.match(html, /<td class="align-center">b<\/td>/);
   assert.match(html, /<td class="align-right">c<\/td>/);
   assert.match(html, /<td>d<\/td>/);
+});
+
+test("detects a description with words that the title and the body lack", () => {
+  const body = "---\n\nIs a [tool](https://example.com/) to map \"ASN\" ranges & hosts.";
+  const addsWords = (description) =>
+    descriptionAddsWords({ ...page(body), title: "asnmap", description }, renderPage(page(body)));
+
+  // Bodies often leave out the name that the description starts with.
+  assert.equal(addsWords("Asnmap is a tool to map ASN ranges & 'hosts'."), false);
+  assert.equal(addsWords(""), false);
+  assert.equal(addsWords("Map the ASN ranges"), true);
+  // Words have to match in full, and link targets are not text.
+  assert.equal(addsWords("ASN range"), true);
+  assert.equal(addsWords("example"), true);
 });

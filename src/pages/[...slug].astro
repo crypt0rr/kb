@@ -1,6 +1,13 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getFilterTags, getPageConnections, getPageNeighbors, getPages, renderPage } from "@lib/content";
+import {
+  descriptionAddsWords,
+  getFilterTags,
+  getPageConnections,
+  getPageNeighbors,
+  getPages,
+  renderPage
+} from "@lib/content";
 
 export function getStaticPaths() {
   return getPages()
@@ -17,7 +24,12 @@ const connections = getPageConnections(page);
 const neighbors = getPageNeighbors(page);
 ---
 
-<BaseLayout page={page} title={page.title} description={page.description}>
+<BaseLayout
+  page={page}
+  title={page.title}
+  description={page.description}
+  indexDescription={descriptionAddsWords(page, html)}
+>
   <article class="content prose" data-pagefind-body set:html={html} />
   <div class="pagefind-meta" aria-hidden="true">
     <span data-pagefind-meta="section" data-pagefind-filter="section">{page.section}</span>
