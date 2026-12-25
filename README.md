@@ -409,8 +409,9 @@ Remove an override as soon as the parents ask for a fixed version themselves.
 
 `npm run check:outdated` lists dependency updates allowed by the declared
 ranges (and fails when any exist) plus newer versions outside those ranges.
-Versions that `min-release-age` still holds back are left out. The check is not
-part of the build gate, so pull requests do not depend on npm registry
+Versions that `min-release-age` still holds back are left out, and so is the
+older version that npm offers for a package installed before that age. The check
+is not part of the build gate, so pull requests do not depend on npm registry
 state. The scheduled `Dependency freshness report` workflow runs it weekly or on
 manual dispatch and writes both lists to the job summary
 (`--summary-file <path>` appends the same Markdown summary locally).

@@ -34,7 +34,7 @@ export function parseOutdatedJson(stdout) {
 }
 
 // Splits `npm outdated --json` output into updates allowed by the declared
-// ranges (current !== wanted) and newer releases outside those ranges.
+// ranges (wanted) and newer releases outside those ranges (latest).
 export function classifyOutdated(outdated) {
   const entries = Object.entries(outdated ?? {})
     .map(([name, dependency]) => ({
@@ -46,11 +46,20 @@ export function classifyOutdated(outdated) {
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return {
-    compatibleUpdates: entries.filter((entry) => entry.current !== entry.wanted),
+    compatibleUpdates: entries.filter((entry) => isUpdate(entry.current, entry.wanted)),
     newerMajors: entries.filter(
-      (entry) => entry.current === entry.wanted && entry.wanted !== entry.latest
+      (entry) =>
+        !isUpdate(entry.current, entry.wanted) && isUpdate(entry.current, entry.latest)
     )
   };
+}
+
+// While an installed version is younger than min-release-age in .npmrc, npm
+// offers an older one. That is a downgrade, not an update.
+function isUpdate(current, offered) {
+  if (current === "missing") return true;
+  const [from, to] = [current, offered].map((version) => version.split("-")[0]);
+  return current !== offered && to.localeCompare(from, undefined, { numeric: true }) >= 0;
 }
 
 export function renderConsoleReport({ compatibleUpdates, newerMajors }) {
