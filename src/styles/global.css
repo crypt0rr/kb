@@ -659,7 +659,8 @@ h1 {
   color: var(--green);
 }
 
-.prose img {
+.prose img,
+.prose video {
   display: block;
   max-width: 100%;
   height: auto;

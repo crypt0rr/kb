@@ -19,8 +19,8 @@ Download newest release from [titanium-software.fr](https://www.titanium-softwar
 
 ## Examples
 
-![CalHash window with the SHA-256 checksum of a file and a field to paste the checksum to compare it with](images/example1.png)
-![CalHash message saying the checksums are identical and the data integrity is verified](images/example2.png)
+![CalHash window with the SHA-256 checksum of a file and a field to paste the checksum to compare it with](images/example1.webp)
+![CalHash message saying the checksums are identical and the data integrity is verified](images/example2.webp)
 
 ## URL List
 

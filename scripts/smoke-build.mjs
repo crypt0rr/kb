@@ -3,6 +3,7 @@ import path from "node:path";
 import { isPrivateContentPath } from "../src/lib/content-paths.mjs";
 import { findLeftoverMarkdown } from "../src/lib/leftover-markdown.mjs";
 import { slash } from "../src/lib/links.mjs";
+import { MAX_PAGE_IMAGE_BYTES, pageImages } from "../src/lib/page-images.mjs";
 import { CONTENTS_MIN_HEADINGS, collectHeadings } from "../src/lib/page-outline.mjs";
 import { cacheRuleProblems } from "./serve-dist.mjs";
 
@@ -55,6 +56,7 @@ for (const file of await listGeneratedHtml()) {
   await expectNoInlineStyles(file);
   await expectNoLeftoverMarkdown(file);
   await expectContentsList(file);
+  await expectImageBudget(file);
 }
 await expectSearchIndex();
 await expectJson("pagefind/pagefind-entry.json");
@@ -175,6 +177,34 @@ async function expectContentsList(file) {
   if (links.join("\n") !== expected.join("\n")) {
     errors.push(`${file}: contents list has ${links.length} link(s) for ${expected.length} heading(s)`);
   }
+}
+
+async function expectImageBudget(file) {
+  let body = "";
+  try {
+    body = await readFile(path.join(distDir, file), "utf8");
+  } catch {
+    return;
+  }
+
+  const images = await Promise.all(
+    pageImages(body, file).map(async (image) => ({
+      image,
+      size: await stat(path.join(distDir, image)).then(({ size }) => size, () => 0)
+    }))
+  );
+  const total = images.reduce((sum, { size }) => sum + size, 0);
+  if (total <= MAX_PAGE_IMAGE_BYTES) return;
+
+  const [largest] = images.sort((a, b) => b.size - a.size);
+  errors.push(
+    `${file}: loads ${megabytes(total)} of images, more than ${megabytes(MAX_PAGE_IMAGE_BYTES)} ` +
+      `(largest: ${largest.image}, ${megabytes(largest.size)})`
+  );
+}
+
+function megabytes(bytes) {
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
 async function expectSearchIndex() {

@@ -23,8 +23,14 @@ cd dnSpy
 
 ## Examples
 
-![dnSpy debugger stepping through a decompiled C# program while the Locals panel shows the changing variables](images/example-1.gif)
-![dnSpy Edit Code window where lines are added to a method with code completion, after which the changed code appears](images/example-2.gif)
+<video controls muted loop playsinline preload="none" width="848" height="640"
+       poster="images/example-1.webp" aria-label="dnSpy debugger stepping through a decompiled C# program while the Locals panel shows the changing variables">
+    <source src="images/example-1.webm" type="video/webm">
+</video>
+<video controls muted loop playsinline preload="none" width="842" height="556"
+       poster="images/example-2.webp" aria-label="dnSpy Edit Code window where lines are added to a method with code completion, after which the changed code appears">
+    <source src="images/example-2.webm" type="video/webm">
+</video>
 
 ## URL List
 

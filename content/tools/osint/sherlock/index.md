@@ -65,7 +65,10 @@ optional arguments:
 
 ## Examples
 
-![Animation of Sherlock checking one username and listing per site the profile link or Not Found](images/sherlock_demo.gif)
+<video controls muted loop playsinline preload="none" width="680" height="630"
+       poster="images/sherlock_demo.webp" aria-label="Animation of Sherlock checking one username and listing per site the profile link or Not Found">
+    <source src="images/sherlock_demo.webm" type="video/webm">
+</video>
 
 ## URL List
 

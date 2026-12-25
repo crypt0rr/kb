@@ -18,4 +18,4 @@ NetCraft DNS lookup, includes sub-domains.
 ## Examples
 
 ![Netcraft hostname search with one result, showing first seen date, netblock and operating system](images/example-1.png)
-![Netcraft hostname search with 354 results, listing the first subdomains with their netblock and operating system](images/example-2.png)
+![Netcraft hostname search with 354 results, listing the first subdomains with their netblock and operating system](images/example-2.webp)

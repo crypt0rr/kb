@@ -17,7 +17,7 @@ BadBlood fills a Microsoft Active Directory Domain with a structure and thousand
 
 ## Examples
 
-![Active Directory Users and Computers before BadBlood, almost empty, and after, filled with OUs, users, groups and permissions](images/example1.png)
+![Active Directory Users and Computers before BadBlood, almost empty, and after, filled with OUs, users, groups and permissions](images/example1.webp)
 ![BadBlood in PowerShell warning that it is for test domains only and asking to type badblood to start](images/example2.png)
 ![BadBlood running in PowerShell with a progress bar for creating users and a message about creating the tiered OU structure](images/example3.png)
 

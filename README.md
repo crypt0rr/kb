@@ -110,6 +110,19 @@ Mirror the file into the page's `images/` directory and reference it
 relatively. External `<iframe>` and `<script>` sources fail the same check and
 point to the `youtube` and `gist` shortcodes instead. Code blocks, text inside
 raw HTML, and attributes such as `data-src` are ignored.
+An image on a page may be at most 1 MB, and `npm run smoke` fails when one page
+loads more than 2 MB of images together (`src/lib/page-images.mjs`). Save
+screenshots as WebP, at most 1,800 pixels wide. Use a short WebM clip instead of
+a large GIF, because a clip only loads when the reader starts it:
+
+```html
+<video controls muted loop playsinline preload="none" width="800" height="500"
+       poster="images/demo.webp" aria-label="What the clip shows">
+    <source src="images/demo.webm" type="video/webm">
+</video>
+```
+
+Link to a very large image, such as a mind map, from a smaller preview.
 `ref` shortcodes must resolve to exactly one published (non-draft) page; a
 basename that matches several equally close pages is reported as ambiguous and
 needs a path. Drafts are not rendered, so their own refs may also point at

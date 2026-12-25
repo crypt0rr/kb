@@ -21,7 +21,7 @@ Non-subscription based version.
 
 ## Examples
 
-![inSSIDer Home start page, the Learn tab, with the selected Wi-Fi adapter, a feedback box and MetaGeek news](images/example.png)
+![inSSIDer Home start page, the Learn tab, with the selected Wi-Fi adapter, a feedback box and MetaGeek news](images/example.webp)
 ![inSSIDer Networks tab with nearby Wi-Fi networks, their signal and security, and channel graphs for 2.4 and 5 GHz](images/example1.png)
 
 ## URL List

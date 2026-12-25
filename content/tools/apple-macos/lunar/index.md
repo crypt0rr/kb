@@ -70,9 +70,9 @@ Download newest release from [Github.com](https://github.com/alin23/Lunar/releas
 ## Examples
 
 ![Lunar menu with brightness sliders for the built-in screen and an external monitor, plus brightness presets](images/example1.png)
-![Lunar options on the Menu layout tab, with a list of controls to show or hide in the menu next to it](images/example2.png)
-![Lunar options on the Advanced settings tab, with BlackOut, DDC and experimental settings](images/example3.png)
-![Lunar options on the HDR tab, with settings for XDR Brightness, contrast and Sub-zero Dimming](images/example4.png)
+![Lunar options on the Menu layout tab, with a list of controls to show or hide in the menu next to it](images/example2.webp)
+![Lunar options on the Advanced settings tab, with BlackOut, DDC and experimental settings](images/example3.webp)
+![Lunar options on the HDR tab, with settings for XDR Brightness, contrast and Sub-zero Dimming](images/example4.webp)
 
 ## URL List
 

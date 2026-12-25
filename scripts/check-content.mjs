@@ -26,6 +26,10 @@ const root = process.cwd();
 const contentDir = path.join(root, "content");
 const policyFile = path.join(root, "scripts", "content-policy.json");
 const maxBytes = 25 * 1024 * 1024;
+// npm run smoke also limits all images of one page together. An SVG file is only
+// covered by that, because a page may link to a large one without loading it.
+const maxImageBytes = 1024 * 1024;
+const pageImage = /\.(?:avif|gif|jpe?g|png|webp)$/i;
 const maxWarnings = Number(process.env.CHECK_CONTENT_MAX_WARNINGS ?? 30);
 const reportedExtensions = new Set([
   ".bat",
@@ -421,6 +425,10 @@ async function printAssetSummary() {
 
     if (relative.includes("/files/")) {
       filesDirAssets.push({ file, relative, entryName });
+    } else if (pageImage.test(entryName) && size > maxImageBytes) {
+      errors.push(
+        `${relative}: ${formatBytes(size)} is too large for an image on a page (at most ${formatBytes(maxImageBytes)}); save it smaller or as WebP`
+      );
     }
   }
 

@@ -13,7 +13,10 @@ weight : 120
 
 The most user-friendly problem fixer for Mac. Delete system junk, unwanted apps and malware, and tune your Mac for maximum speed. For a slow computer, use immediately.
 
-![Animation of a CleanMyMac X Smart Scan, from the welcome screen to the cleanup, protection and speed checks](images/overview.gif)
+<video controls muted loop playsinline preload="none" width="800" height="500"
+       poster="images/overview.webp" aria-label="Animation of a CleanMyMac X Smart Scan, from the welcome screen to the cleanup, protection and speed checks">
+    <source src="images/overview.webm" type="video/webm">
+</video>
 
 ## Installation
 
@@ -36,7 +39,7 @@ Need to filter out just movies or months-old documents? No problem.
 
 This tool builds an interactive map of your entire drive. You can visually spot the largest space-wasters to quickly free up space on Mac.
 
-![CleanMyMac System Junk page with a Scan button and a sidebar that lists all cleaning modules](images/clean-up-your-mac.png)
+![CleanMyMac System Junk page with a Scan button and a sidebar that lists all cleaning modules](images/clean-up-your-mac.webp)
 
 ### Speed up your Mac
 
@@ -48,7 +51,7 @@ When your Mac stalls, free up its RAM memory in a click. Also, run Maintenance s
 
 Find and disable apps that cannibalize your memory resources. Switch off background plugins and fix small errors like an Apple genius.
 
-![CleanMyMac Maintenance page with tasks such as flushing the DNS cache and Free Up RAM selected](images/speed-up-your-mac.png)
+![CleanMyMac Maintenance page with tasks such as flushing the DNS cache and Free Up RAM selected](images/speed-up-your-mac.webp)
 
 ### Remove malware from Mac
 
@@ -60,7 +63,7 @@ CleanMyMac X officially holds a “Gold” level of Mac virus detection. We give
 
 Delete tracking cookies so advertisers cannot follow you across the web. Erase sensitive details like messenger chats and browser history.
 
-![CleanMyMac Malware Removal scan in progress, with a biohazard icon and a Stop button](images/malware.png)
+![CleanMyMac Malware Removal scan in progress, with a biohazard icon and a Stop button](images/malware.webp)
 
 ### Manage apps and extensions
 
@@ -72,7 +75,7 @@ Mass delete unwanted apps, plugins, and extensions. You can find unused apps tha
 
 Update all your apps in one sweep, including the macOS itself. Everything is refreshed, and you can see what’s been added in each update.
 
-![CleanMyMac Updater with a list of outdated apps and the release notes of the selected app](images/manage-apps-and-extensions.png)
+![CleanMyMac Updater with a list of outdated apps and the release notes of the selected app](images/manage-apps-and-extensions.webp)
 
 ## URL List
 

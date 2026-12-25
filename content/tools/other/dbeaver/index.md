@@ -23,7 +23,7 @@ Download newest binary from [dbeaver.io](https://dbeaver.io/download/)
 
 ![DBeaver dialog to select a database driver, with popular choices such as MySQL, Oracle, PostgreSQL and SQLite](images/example1.png)
 ![DBeaver main window with the Database Navigator on the left while it connects to a SQL Server table](images/example2.png)
-![DBeaver data view of a customer table in a SQLite sample database, with column metadata on the right](images/example3.png)
+![DBeaver data view of a customer table in a SQLite sample database, with column metadata on the right](images/example3.webp)
 
 ## URL List
 

@@ -47,7 +47,7 @@ For more help please refer to the 'man 8 powertop'
 
 ## Examples
 
-![PowerTOP overview with the battery discharge rate, remaining time and estimated power use per process](images/example.png)
+![PowerTOP overview with the battery discharge rate, remaining time and estimated power use per process](images/example.webp)
 
 ## URL List
 

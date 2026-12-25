@@ -73,9 +73,9 @@ $ python3 nmap-converter.py kb-offsec.xml -o kb-offsec-nl.xls
 [+] Processing NmapHost: [172.67.180.148 (kb.offsec.nl) - up]
 ```
 
-![Summary sheet in Excel with the Nmap command, version, scan times and number of hosts up and down](images/example1.png)
-![Hosts sheet in Excel with the scanned host, its IP address, status and number of services](images/example2.png)
-![Results sheet in Excel with a row per finding on ports 80 and 443, including service, product and script output](images/example3.png)
+![Summary sheet in Excel with the Nmap command, version, scan times and number of hosts up and down](images/example1.webp)
+![Hosts sheet in Excel with the scanned host, its IP address, status and number of services](images/example2.webp)
+![Results sheet in Excel with a row per finding on ports 80 and 443, including service, product and script output](images/example3.webp)
 
 {{%resources title="Example file" fa_icon_class="fas fa-file-excel" pattern=".*(xls)"/%}}
 

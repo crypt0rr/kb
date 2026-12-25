@@ -266,7 +266,7 @@ $ python3 ccat.py sample-cisco.config
  - Unicast traffic Storm Control                   [DISABLED]
 ```
 
-![Ccat results for a sample Cisco configuration, with each check colored green, yellow or red by risk](images/example.png)
+![Ccat results for a sample Cisco configuration, with each check colored green, yellow or red by risk](images/example.webp)
 
 ### Sample configuration file
 

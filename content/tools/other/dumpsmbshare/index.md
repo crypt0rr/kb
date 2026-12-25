@@ -72,7 +72,7 @@ connection:
 
 ## Examples
 
-![DumpSMBShare debug output that walks through the SYSVOL share and lists folders and matching policy files](images/example.png)
+![DumpSMBShare debug output that walks through the SYSVOL share and lists folders and matching policy files](images/example.webp)
 
 ## URL List
 

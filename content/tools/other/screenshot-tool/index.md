@@ -19,7 +19,7 @@ Installation via [extensions.gnome.org](https://extensions.gnome.org/extension/1
 
 ## Examples
 
-![Screenshot Tool settings window next to its panel menu with options to capture an area, window or desktop](images/example.png)
+![Screenshot Tool settings window next to its panel menu with options to capture an area, window or desktop](images/example.webp)
 
 ## URL List
 

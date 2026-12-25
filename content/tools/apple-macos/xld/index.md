@@ -21,9 +21,9 @@ Download newest release from [tmkk.undo.jp](https://tmkk.undo.jp/xld/index_e.htm
 
 ## Examples
 
-![XLD preferences in Dutch, General tab, with AIFF as output format and the output folder set to the same as the input](images/example1.png)
-![XLD window with an audio CD loaded, showing cover art, a list of 17 selected tracks and the Extract button](images/example2.png)
-![XLD progress window with eight tracks completed, one being converted and the rest waiting](images/example3.png)
+![XLD preferences in Dutch, General tab, with AIFF as output format and the output folder set to the same as the input](images/example1.webp)
+![XLD window with an audio CD loaded, showing cover art, a list of 17 selected tracks and the Extract button](images/example2.webp)
+![XLD progress window with eight tracks completed, one being converted and the rest waiting](images/example3.webp)
 
 ```plain
 X Lossless Decoder version 20210101 (153.1)
