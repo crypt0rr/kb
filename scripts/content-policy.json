@@ -1,6 +1,5 @@
 {
   "allowedAssetWarnings": [
-    "content/tools/windows/sysinternals/files/**",
     "content/stuff/cheatsheets/defaultcreds/files/DefaultCreds-Cheat-Sheet.csv",
     "content/tools/forensics/volatility/files/volatility_2.6_lin64_standalone.zip",
     "content/tools/forensics/volatility/files/volatility_2.6_mac64_standalone.zip",

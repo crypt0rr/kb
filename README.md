@@ -25,7 +25,6 @@ npm run check:links
 npm run check:external-links
 npm run audit:known
 npm run check:outdated
-npm run sysinternals:check
 npm run content:review
 npm run content:graph
 npm run content:health
@@ -278,22 +277,12 @@ without rewriting content frontmatter. The content checker validates cascade
 values, including the legacy `tags= [...]` form, and the site normalizes known
 tag aliases such as `Wirehark` to `Wireshark`.
 
-Use `npm run sysinternals:check` to compare the published Sysinternals files
-with `https://live.sysinternals.com/`. The check uses the reviewed
-`scripts/sysinternals-manifest.json` SHA-256 inventory, so an upstream listing
-change requires an explicit `npm run sysinternals:refresh-manifest` review
-before syncing. Use `npm run sysinternals:sync` to download missing or changed
-root and ARM64 files; every replacement is checked against the manifest hash
-before the atomic rename. Manifest refresh downloads temporary copies only; it
-does not modify the mirrored files. The sync workflow skips live directories,
-marker files, and files over the 25MB Cloudflare Pages limit.
-Every upstream listing entry must have a plain file name
-(`[A-Za-z0-9][A-Za-z0-9._-]*`, never `..`) and a same-origin absolute link, or
-the run stops with an error. Requests use HTTPS only and fail after 30 seconds
-without network activity, and a failed download never leaves its temporary
-`.download` file behind.
-The mirror path preserves upstream bytes and line endings so the manifest hashes
-remain reproducible after checkout.
+The site does not host the Sysinternals tools. Their licence does not allow
+publishing them for others to copy, and Microsoft's
+[licensing FAQ](https://learn.microsoft.com/en-us/sysinternals/license-faq)
+answers "No" to distributing them on a website. Link to
+`https://live.sysinternals.com/` instead. `public/_redirects` sends the old
+download addresses there.
 
 ## Reviewing Content
 
@@ -382,7 +371,8 @@ Feel free to open a PR with your content/changes. Some rules:
 - Content is UTF-8;
 - Single file size limit 25MB;
 - Non-Markdown files in `content/` are published as downloadable assets;
-- When you move or rename a page, add its old address to `public/_redirects`;
+- When you move or rename a page, add its old address to `public/_redirects`,
+  once with and once without the trailing slash;
 - PR naming describes content.
 
 ## License
