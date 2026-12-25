@@ -86,6 +86,8 @@ for (const { name, path, open } of [
   });
 }
 
+// Unlike above, this does not check for page errors: Pagefind's own fallback to
+// the main thread leaves the rejection of a failed index load unhandled.
 test("search recovers after the Pagefind index failed to load", async ({ context, page }) => {
   await context.route("**/pagefind/pagefind-entry.json*", (route) => route.abort());
   await page.goto("/?q=nmap");
@@ -161,6 +163,19 @@ test("Enter opens the first result without an arrow key", async ({ page }) => {
   const href = await first.getAttribute("href");
   await page.keyboard.press("Enter");
   await page.waitForURL((url) => url.pathname === href);
+});
+
+test("keys that compose text in an input method leave the results alone", async ({ page }) => {
+  await page.goto("/?q=awk");
+  await expect(resultOptions(page).first()).toBeVisible();
+  const handled = await page.locator("[data-search-input]").evaluate((input) =>
+    ["ArrowDown", "Enter", "Escape"].filter(
+      (key) => !input.dispatchEvent(new KeyboardEvent("keydown", { key, isComposing: true, bubbles: true, cancelable: true }))
+    )
+  );
+  expect(handled).toEqual([]);
+  await expect(page.locator("[data-search-input]")).not.toHaveAttribute("aria-activedescendant");
+  await expect(resultOptions(page).first()).toBeVisible();
 });
 
 test("a search that is still running cannot show results for a changed query", async ({ context, page }) => {
