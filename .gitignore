@@ -1,17 +1,5 @@
 
-# Created by https://www.toptal.com/developers/gitignore/api/windows,hugo,macos,linux
-# Edit at https://www.toptal.com/developers/gitignore?templates=windows,hugo,macos,linux
-
-### Hugo ###
-# Generated files by hugo
-/public/*
-/resources/_gen/
-/cache/
-
-# Executable may be added to repository
-hugo.exe
-hugo.darwin
-hugo.linux
+# Based on https://www.toptal.com/developers/gitignore/api/windows,macos,linux
 
 ### Linux ###
 *~
@@ -83,16 +71,16 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
-# End of https://www.toptal.com/developers/gitignore/api/windows,hugo,macos,linux
+# Installers that a page offers as a download are published, so git must see them
+!/content/**/files/**/*.cab
+!/content/**/files/**/*.msi
+!/content/**/files/**/*.msix
 
 # Custom
-.hugo_build.lock
 .sync
 .rumdl_cache/
 .reports/
 codex.resume
-!/public/_headers
-!/public/_redirects
 
 # Astro / Node
 .astro/
