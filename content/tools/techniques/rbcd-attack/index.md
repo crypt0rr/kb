@@ -3,6 +3,7 @@ title : "RBCD-attack"
 # pre : ' '
 description : "Resource-Based Constrained Delegation Attack (Kerberos RBCD / KRBCD)."
 date : 2021-02-17T15:54:06+01:00
+lastReviewed: 2026-12-25
 # hidden : true
 # draft : true
 weight : 90

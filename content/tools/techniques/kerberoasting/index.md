@@ -3,6 +3,7 @@ title : "Kerberoasting"
 # pre : ' '
 description : "Abusing the Kerberos protocol to gain service ticket (TGS) hashes to crack."
 date : 2020-07-08T09:50:07+02:00
+lastReviewed: 2026-12-25
 # hidden : true
 # draft : true
 weight : 30

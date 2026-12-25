@@ -3,6 +3,7 @@ title : "NTDS.dit Dump & Extract"
 # pre : ' '
 description : "How to dump NTDS.dit and extract the hashes with ShadowCopy and Secretsdump."
 date : 2022-01-18T10:07:23+01:00
+lastReviewed: 2026-12-25
 # hidden : true
 # draft : true
 weight : 50

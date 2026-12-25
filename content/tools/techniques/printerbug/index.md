@@ -3,6 +3,7 @@ title : "PrinterBug (MS-RPRN abuse)"
 # pre : ' '
 description : "Triggers RPC call using SpoolService bug."
 date : 2023-05-03T20:08:19+02:00
+lastReviewed: 2026-12-25
 # hidden : true
 # draft : true
 weight : 70

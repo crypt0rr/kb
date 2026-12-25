@@ -3,6 +3,7 @@ title : "Pass-the-hash"
 # pre : ' '
 description : "Use the hash of a user to authenticate around the network."
 date : 2020-07-08T09:50:00+02:00
+lastReviewed: 2026-12-25
 # hidden : true
 # draft : true
 weight : 60

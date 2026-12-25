@@ -3,6 +3,7 @@ title : "KrbRelayUp"
 # pre : ' '
 description : "Local privilege escalation in Windows domain environments by relaying Kerberos authentication to LDAP or AD CS."
 date : 2022-04-26T13:05:29+02:00
+lastReviewed: 2026-12-25
 # hidden : true
 # draft : true
 weight : 40
