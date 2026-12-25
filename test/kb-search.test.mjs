@@ -107,3 +107,19 @@ test("escapes HTML and attribute values and keeps only Pagefind marks", () => {
     "<mark>hit</mark>&lt;script&gt;x&lt;/script&gt;"
   );
 });
+
+test("shows the angle brackets that Pagefind escaped in an excerpt", () => {
+  // Pagefind 1.6 output for "smbclient" on /tools/other/smbclient/, shortened.
+  const excerpt =
+    "<mark>smbclient</mark> -L //&lt;target-ip&gt; -N SMB NULL-sessions. <mark>smbclient</mark> //&lt;victim_ip&gt;/IPC$ -N Success #:/smb&gt; Connect to SMB-share.";
+
+  assert.equal(sanitizePagefindExcerpt(excerpt), excerpt);
+});
+
+test("does not turn escaped page text into markup", () => {
+  // Pagefind escapes page text, so these are a literal <mark> and <img> on the page.
+  assert.equal(
+    sanitizePagefindExcerpt("<mark>hit</mark> &lt;mark&gt; &lt;img src=x onerror=alert(1)&gt; a && b"),
+    "<mark>hit</mark> &lt;mark&gt; &lt;img src=x onerror=alert(1)&gt; a &amp;&amp; b"
+  );
+});

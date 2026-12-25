@@ -65,8 +65,13 @@ export function escapeAttr(value) {
   return escapeHtml(value).replace(/'/g, "&#39;");
 }
 
+// Pagefind already escapes < and > in excerpts. Escaping everything again is a
+// safety net; afterwards the marks and the entities Pagefind wrote are restored.
+// The marks go first, so a literal <mark> in the page text stays text.
 export function sanitizePagefindExcerpt(value) {
   return escapeHtml(value)
     .replaceAll("&lt;mark&gt;", "<mark>")
-    .replaceAll("&lt;/mark&gt;", "</mark>");
+    .replaceAll("&lt;/mark&gt;", "</mark>")
+    .replaceAll("&amp;lt;", "&lt;")
+    .replaceAll("&amp;gt;", "&gt;");
 }

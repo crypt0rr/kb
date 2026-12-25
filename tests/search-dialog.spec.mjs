@@ -24,3 +24,11 @@ test("an excerpt does not repeat a description that the body already contains", 
   await expect(excerpt).toBeVisible();
   expect((await excerpt.innerText()).split("quickly mapping organization network ranges")).toHaveLength(2);
 });
+
+test("excerpts show placeholders as text, not as HTML entities", async ({ page }) => {
+  await page.goto("/?q=smbclient");
+  const results = page.locator("[data-search-results]");
+  await expect(results).toContainText("//<target-ip>");
+  await expect(results).not.toContainText("&lt;");
+  await expect(results).not.toContainText("&gt;");
+});
