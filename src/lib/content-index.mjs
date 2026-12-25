@@ -55,7 +55,9 @@ export function buildContentIndex(options = {}) {
 
 function parseRecord(file, contentRoot) {
   const relativeFile = slash(path.relative(contentRoot, file));
-  const parsed = parseFrontmatter(fs.readFileSync(file, "utf8"), relativeFile);
+  const source = fs.readFileSync(file, "utf8");
+  const parsed = parseFrontmatter(source, relativeFile);
+  const bodyStart = source.length - parsed.content.trimStart().length;
   const slug = slugFromFile(relativeFile);
 
   return {
@@ -66,6 +68,8 @@ function parseRecord(file, contentRoot) {
     url: slug ? `/${slug}/` : "/",
     section: slug.split("/")[0] ?? "",
     body: parsed.content.trim(),
+    // Lines before the body; add it to a line in the body to get the line in the file.
+    lineOffset: source.slice(0, bodyStart).split("\n").length - 1,
     frontmatter: parsed.data,
     effectiveFrontmatter: parsed.data,
     metadataProvenance: {},

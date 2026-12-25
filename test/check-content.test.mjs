@@ -55,9 +55,9 @@ test("reports unresolved, draft-only and ambiguous refs but lets drafts ref draf
 
     assert.equal(result.status, 1);
     assert.deepEqual(errors, [
-      "error: tools/alpha/index.md: ambiguous ref dup matches /commands/dup/, /other/dup/; use a path",
-      "error: tools/alpha/index.md: unresolved ref missing",
-      "error: tools/alpha/index.md: unresolved ref secret"
+      "error: tools/alpha/index.md:6: ambiguous ref dup matches /commands/dup/, /other/dup/; use a path",
+      "error: tools/alpha/index.md:7: unresolved ref secret",
+      "error: tools/alpha/index.md:8: unresolved ref missing"
     ]);
   } finally {
     await rm(root, { recursive: true, force: true });

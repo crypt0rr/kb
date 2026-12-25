@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { buildContentIndex } from "../src/lib/content-index.mjs";
@@ -140,6 +139,7 @@ function parsePages() {
       effectiveFrontmatter: record.effectiveFrontmatter,
       metadataProvenance: record.metadataProvenance,
       metadataErrors: record.metadataErrors,
+      lineOffset: record.lineOffset,
       body: record.body
     });
   }
@@ -304,11 +304,10 @@ function validateRefsAndShortcodes() {
     const draft = page.effectiveFrontmatter.draft === true;
     const refIndex = draft ? draftRefIndex : publishedRefIndex;
     const shortcodes = findShortcodes(page.body);
-    const lineOffset = shortcodes.length ? bodyLineOffset(page) : 0;
     const resourceRegexes = new Map();
 
     for (const { name, args, attrs, target, line, end, problem } of shortcodes) {
-      const location = `${page.relativeFile}:${line + lineOffset}`;
+      const location = `${page.relativeFile}:${line + page.lineOffset}`;
       if (problem) {
         errors.push(`${location}: ${problem}`);
         continue;
@@ -320,25 +319,25 @@ function validateRefsAndShortcodes() {
       if (name === "ref") {
         const resolved = resolveRef(target, page, refIndex);
         if (!resolved.page) {
-          errors.push(`${page.relativeFile}: unresolved ref ${target}`);
+          errors.push(`${location}: unresolved ref ${target}`);
         } else if (resolved.ambiguous) {
           const urls = resolved.candidates.map((candidate) => candidate.url).join(", ");
-          errors.push(`${page.relativeFile}: ambiguous ref ${target} matches ${urls}; use a path`);
+          errors.push(`${location}: ambiguous ref ${target} matches ${urls}; use a path`);
         }
       }
 
       if (name === "youtube" && !isValidYoutubeId(args)) {
-        errors.push(`${page.relativeFile}: youtube shortcode requires a safe video id`);
+        errors.push(`${location}: youtube shortcode requires a safe video id`);
       }
 
       if (name === "gist" && !parseGistReference(args)) {
-        errors.push(`${page.relativeFile}: gist shortcode requires an owner and gist id`);
+        errors.push(`${location}: gist shortcode requires an owner and gist id`);
       }
 
       if (name === "resources" || name === "attachments") {
         const directory = resourceDirectory(attrs.directory);
         const resources = resourceRegexes.get(directory) ?? [];
-        const pattern = attrs.pattern ? safeRegex(attrs.pattern, page.relativeFile) : null;
+        const pattern = attrs.pattern ? safeRegex(attrs.pattern, location) : null;
         resources.push({ pattern });
         resourceRegexes.set(directory, resources);
 
@@ -369,24 +368,11 @@ function validateRefsAndShortcodes() {
 
 function validateExternalMedia() {
   for (const page of pages) {
-    const sources = collectExternalMediaSources(page.body);
-    if (!sources.length) continue;
-
-    const lineOffset = bodyLineOffset(page);
-    for (const source of sources) {
-      errors.push(`${page.relativeFile}:${source.line + lineOffset}: ${describeExternalSource(source)}`);
+    for (const source of collectExternalMediaSources(page.body)) {
+      errors.push(
+        `${page.relativeFile}:${source.line + page.lineOffset}: ${describeExternalSource(source)}`
+      );
     }
-  }
-}
-
-// Page bodies exclude frontmatter and are trimmed; map body lines back to file lines.
-function bodyLineOffset(page) {
-  try {
-    const raw = readFileSync(page.file, "utf8");
-    const start = raw.lastIndexOf(page.body);
-    return start === -1 ? 0 : raw.slice(0, start).split("\n").length - 1;
-  } catch {
-    return 0;
   }
 }
 

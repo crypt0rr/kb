@@ -1,14 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { buildContentIndex } from "../src/lib/content-index.mjs";
-import { parseFrontmatter } from "../src/lib/frontmatter.mjs";
 import {
   collectMarkdownTargets,
   createContentResolver,
+  hasAnchor,
   isInternalTarget,
   splitTarget
 } from "../src/lib/content-graph.mjs";
-import { collectAnchors, createRefIndex, slash, slugify } from "../src/lib/links.mjs";
+import { collectAnchors, createRefIndex, slash } from "../src/lib/links.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content");
@@ -46,18 +46,16 @@ if (errors.length) {
 }
 
 function checkMarkdownFile(file) {
-  const raw = readFileSync(file, "utf8");
   const source = slash(path.relative(root, file));
-  const parsed = parseFrontmatter(raw, source);
   const page = pagesByFile.get(path.resolve(file)) ?? null;
   const baseDir = page ? path.join(contentDir, page.sourceDir) : path.dirname(file);
 
-  for (const target of collectMarkdownTargets(parsed.content)) {
-    checkTarget(target, source, baseDir, page);
+  for (const target of collectMarkdownTargets(page ? page.body : readFileSync(file, "utf8"))) {
+    checkTarget(target, `${source}:${target.line + (page?.lineOffset ?? 0)}`, baseDir, page);
   }
 }
 
-function checkTarget(target, source, baseDir, page) {
+function checkTarget(target, location, baseDir, page) {
   const rawTarget = String(target.value ?? "").trim();
   if (!rawTarget || rawTarget.startsWith("javascript:")) return;
 
@@ -79,12 +77,15 @@ function checkTarget(target, source, baseDir, page) {
     ? resolver.resolveRef(targetPath, page)
     : resolver.resolve(targetPath, baseDir, page);
 
-  if (!resolved?.page && !resolved?.file) {
-    errors.push(`${source}:${target.line}: missing ${target.kind} target ${rawTarget}`);
+  if (!resolved?.file && (!resolved?.page || target.kind === "asset")) {
+    const hint = page && !target.shortcode && /\.(?:md|html?)$/i.test(targetPath)
+      ? "; pages have no .md or .html address, so link to the folder or use a ref shortcode"
+      : "";
+    errors.push(`${location}: missing ${target.kind} target ${rawTarget}${hint}`);
     return;
   }
 
-  if (fragment && resolved.page && !resolved.page.anchors.has(slugify(fragment))) {
-    errors.push(`${source}:${target.line}: missing anchor #${fragment} in ${resolved.page.url}`);
+  if (fragment && resolved.page && !hasAnchor(resolved.page.anchors, fragment, target)) {
+    errors.push(`${location}: missing anchor #${fragment} in ${resolved.page.url}`);
   }
 }

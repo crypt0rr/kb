@@ -12,6 +12,7 @@ import {
   slugify,
   withSlashes
 } from "./links.mjs";
+import { htmlTags, locateTokens } from "./raw-html.mjs";
 import { findShortcodes } from "./shortcodes.mjs";
 
 const markdown = new MarkdownIt({ html: true, linkify: false });
@@ -77,7 +78,7 @@ export function buildContentGraph(options = {}) {
           findings.brokenLinks += 1;
           unresolved.push({
             source: page.relativeFile,
-            line: target.line,
+            line: target.line + (page.lineOffset ?? 0),
             target: rawTarget
           });
         }
@@ -98,14 +99,14 @@ export function buildContentGraph(options = {}) {
           });
           anchorsByUrl.set(resolved.page.url, anchors);
         }
-        if (!anchors.has(slugify(parsed.fragment))) findings.missingAnchors += 1;
+        if (!hasAnchor(anchors, parsed.fragment, target)) findings.missingAnchors += 1;
       }
 
       edges.push({
         fromUrl: page.url,
         toUrl: resolved.page.url,
         kind: "reference",
-        line: target.line,
+        line: target.line + (page.lineOffset ?? 0),
         rawTarget,
         fragment: parsed.fragment
       });
@@ -230,18 +231,25 @@ export function createContentResolver({
  */
 export function collectMarkdownTargets(source) {
   const targets = [];
-  const tokens = markdown.parse(String(source), {});
-  let line = 1;
 
-  for (const token of tokens) {
-    // Inline tokens inside table cells have no map; use the enclosing row's line.
-    if (token.map) line = token.map[0] + 1;
-    collectTokenTargets(token, targets, line);
+  for (const { token, line } of locateTokens(markdown.parse(String(source), {}))) {
+    if (token.type === "link_open") {
+      targets.push({ kind: "link", value: token.attrGet("href") ?? "", line, shortcode: false });
+    } else if (token.type === "image") {
+      targets.push({ kind: "asset", value: token.attrGet("src") ?? "", line });
+    } else if (token.type === "html_inline" || token.type === "html_block") {
+      targets.push(...htmlTargets(token.content, line));
+    }
   }
   collectShortcodeTargets(String(source), targets);
   return targets;
 }
 
+/**
+ * Resolve a link like the site does. A page can only link to the address of
+ * another page or to a published file; README.md (no `page`) is read on GitHub,
+ * so it may link to any file in the repository.
+ */
 export function resolveInternalTarget(targetPath, context) {
   const {
     root,
@@ -266,10 +274,12 @@ export function resolveInternalTarget(targetPath, context) {
       contentRelative,
       contentRoot,
       pagesByFile,
-      pagesByUrl
+      pagesByUrl,
+      page
     );
     if (contentTarget) return contentTarget;
   }
+  if (page) return null;
 
   const repoRelative = slash(path.relative(root, absolute));
   if (repoRelative !== ".." && !repoRelative.startsWith("../") && isFile(absolute)) {
@@ -288,10 +298,18 @@ export function splitTarget(value) {
   const cleanPath = queryIndex === -1 ? pathPart : pathPart.slice(0, queryIndex);
 
   return {
-    path: decodeUriPath(cleanPath),
+    path: decodeUri(cleanPath),
     fragment,
     target
   };
+}
+
+/**
+ * Whether a link's fragment is the id of an element. Browsers compare exactly,
+ * but the renderer slugifies the fragment of a `ref` first.
+ */
+export function hasAnchor(anchors, fragment, { shortcode } = {}) {
+  return anchors.has(shortcode ? slugify(fragment) : decodeUri(fragment));
 }
 
 export function isInternalTarget(value) {
@@ -302,31 +320,6 @@ export function isInternalTarget(value) {
     !/^[a-z][a-z0-9+.-]*:/i.test(target);
 }
 
-function collectTokenTargets(token, targets, fallbackLine = 1) {
-  const line = token.map ? token.map[0] + 1 : fallbackLine;
-
-  if (token.type === "inline" && token.children) {
-    for (const child of token.children) {
-      collectTokenTargets({ ...child, map: token.map }, targets, line);
-    }
-    return;
-  }
-
-  if (token.type === "link_open") {
-    targets.push({ kind: "link", value: getAttr(token, "href"), line, shortcode: false });
-    return;
-  }
-
-  if (token.type === "image") {
-    targets.push({ kind: "asset", value: getAttr(token, "src"), line });
-    return;
-  }
-
-  if (token.type === "html_inline" || token.type === "html_block") {
-    for (const target of htmlTargets(token.content)) targets.push({ ...target, line });
-  }
-}
-
 function collectShortcodeTargets(source, targets) {
   for (const { name, target, line, problem } of findShortcodes(source)) {
     if (name !== "ref" || problem) continue;
@@ -335,7 +328,7 @@ function collectShortcodeTargets(source, targets) {
 }
 
 function resolveAbsoluteSiteTarget(targetPath, pagesByUrl, contentAssets, contentRoot) {
-  const normalized = withSlashes(targetPath.replace(/\/index\.html?$/i, ""));
+  const normalized = withSlashes(targetPath);
   if (pagesByUrl.has(normalized)) return { page: pagesByUrl.get(normalized) };
 
   const assetPath = `/${targetPath.replace(/^\/+/, "")}`;
@@ -346,11 +339,12 @@ function resolveAbsoluteSiteTarget(targetPath, pagesByUrl, contentAssets, conten
   return null;
 }
 
-function resolveContentRelative(relative, contentRoot, pagesByFile, pagesByUrl) {
+function resolveContentRelative(relative, contentRoot, pagesByFile, pagesByUrl, sourcePage) {
   const normalized = slash(path.posix.normalize(relative));
   const absolute = path.join(contentRoot, normalized);
 
   if (normalized.endsWith(".md")) {
+    if (sourcePage) return null;
     const page = pagesByFile.get(path.resolve(absolute));
     if (page) return { page };
   }
@@ -365,7 +359,7 @@ function resolveContentRelative(relative, contentRoot, pagesByFile, pagesByUrl) 
   const sectionPage = pagesByFile.get(path.resolve(sectionFile));
   if (sectionPage) return { page: sectionPage };
 
-  const url = withSlashes(normalized.replace(/\.html?$/i, ""));
+  const url = withSlashes(normalized);
   if (pagesByUrl.has(url)) return { page: pagesByUrl.get(url) };
 
   return null;
@@ -389,28 +383,23 @@ function listFiles(directory) {
   });
 }
 
-// Only real start tags count, and attributes are read pair by pair, so text in a
-// raw <pre> block, data-src, or "src=" inside another quoted value is not a target.
-const htmlTagMatcher = /<([a-z][\w-]*)((?:"[^"]*"|'[^']*'|[^"'>])*)>/gi;
-const htmlAttributeMatcher = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 const targetAttributes = new Set(["href", "src", "srcset", "poster"]);
 
-function htmlTargets(value) {
+function htmlTargets(html, firstLine) {
   const targets = [];
 
-  for (const [, tagName, attributes] of String(value).matchAll(htmlTagMatcher)) {
-    for (const match of attributes.matchAll(htmlAttributeMatcher)) {
-      const attribute = match[1].toLowerCase();
-      const rawValue = match[2] ?? match[3] ?? match[4];
-      if (!targetAttributes.has(attribute) || rawValue === undefined) continue;
+  for (const { name, end, attributes, line } of htmlTags(html)) {
+    if (end) continue;
+    for (const [attribute, value] of attributes) {
+      if (!targetAttributes.has(attribute) || value === undefined) continue;
 
-      const values = attribute === "srcset" ? srcsetUrls(rawValue) : [rawValue];
-      for (const target of values) {
+      for (const target of attribute === "srcset" ? srcsetUrls(value) : [value]) {
         targets.push({
           kind: attribute === "href" ? "link" : "asset",
           value: target,
+          line: firstLine + line,
           attribute,
-          element: tagName.toLowerCase(),
+          element: name,
           shortcode: false
         });
       }
@@ -426,14 +415,9 @@ function srcsetUrls(value) {
     .filter(Boolean);
 }
 
-function getAttr(token, name) {
-  if (typeof token.attrGet === "function") return token.attrGet(name) ?? "";
-  return token.attrs?.find(([key]) => key === name)?.[1] ?? "";
-}
-
-function decodeUriPath(value) {
+function decodeUri(value) {
   try {
-    return decodeURI(value);
+    return decodeURIComponent(value);
   } catch {
     return value;
   }

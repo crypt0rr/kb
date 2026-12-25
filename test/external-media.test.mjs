@@ -70,9 +70,8 @@ test("collects external Markdown images and raw HTML media attributes", () => {
       attribute: "image",
       element: "img"
     },
-    // An HTML block reports the line it starts on.
     { value: "https://example.com/c.png", line: 10, attribute: "src", element: "img" },
-    { value: "https://example.com/unquoted.png", line: 10, attribute: "src", element: "img" },
+    { value: "https://example.com/unquoted.png", line: 11, attribute: "src", element: "img" },
     { value: "https://example.com/d@2x.png", line: 13, attribute: "srcset", element: "img" },
     { value: "https://example.com/poster.jpg", line: 15, attribute: "poster", element: "video" }
   ]);
