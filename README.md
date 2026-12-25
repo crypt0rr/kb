@@ -206,9 +206,9 @@ than the page, and that takes focus so the arrow keys can scroll it.
 its final newline, so a pasted command does not run at once. A block that starts
 with a `$` prompt gets a second button that copies only the commands, without the
 prompts and the output. A `#` prompt only counts when the line does not look like
-a comment. `static/js/kb-commands.js` finds the commands and gives up when they are
-not clear, such as with a here-document. The buttons sit next to the block, so they
-stay in its corner while the code scrolls. Only blocks that scroll are a tab stop.
+a comment. `static/js/kb-commands.js` finds the commands and gives up when a command
+clearly goes on without a backslash, such as with a here-document or an open quote.
+The buttons sit next to the block, so they stay in its corner while the code scrolls.
 `npm run validate` runs the full local validation gate. It leaves out the
 dependency audit; run `npm run audit:known` as well when you change dependencies.
 

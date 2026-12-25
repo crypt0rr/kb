@@ -76,6 +76,17 @@ test("does not take a comment for a root prompt", () => {
     null
   );
   assert.equal(extractCommands(block("# nmap -sV also shows versions", "nmap -sV 10.10.10.10")), null);
+  assert.equal(extractCommands(block("# add -Verbose for details", "Get-ADUser -Filter *")), null);
+  assert.equal(extractCommands(block("# add -v for details", "$ nmap 10.10.10.10")), null);
+  assert.equal(extractCommands(block("# add -v for details", "Verbose output is long.", "# the rest")), null);
+});
+
+test("leaves out a root command that could be a comment", () => {
+  // tools/framework/searchsploit
+  assert.equal(
+    extractCommands(block("# searchsploit sweetrice", "-".repeat(100), " Exploit Title")),
+    null
+  );
   assert.equal(extractCommands(block("# id", "uid=0(root)")), null);
 });
 
@@ -119,8 +130,39 @@ test("keeps the lines that a backslash continues", () => {
     extractCommands(block("$ curl --request GET \\", "  --url https://offsec.nl/", "<html>", "$ echo a\\\\", "a\\")),
     "curl --request GET \\\n  --url https://offsec.nl/\necho a\\\\"
   );
+  // A quote may go on after the backslash.
+  assert.equal(
+    extractCommands(block("$ curl -d '{\\", "}' https://offsec.nl/", "<html>")),
+    "curl -d '{\\\n}' https://offsec.nl/"
+  );
   // A ">" here is a prompt or a redirect, so the command is not clear.
   assert.equal(extractCommands(block("$ curl \\", "> https://offsec.nl/")), null);
+  // The rest of the command is missing.
+  assert.equal(extractCommands("$ curl \\"), null);
+});
+
+test("leaves a command that goes on without a backslash to the button that copies everything", () => {
+  for (const lines of [
+    ["$ python3 -c '", "import os", "print(os.getuid())", "'", "0"],
+    ['$ echo "one', 'two"', "one", "two"],
+    ["$ for i in 1 2; do", ">   echo $i", "> done", "1", "2"],
+    ["$ if true; then", "echo yes", "fi", "yes"],
+    ["$ cat hosts |", "sort", "10.10.10.10"],
+    ["$ cd /tmp &&", "ls", "hosts"],
+    ["$ scan() {", 'nmap "$1"', "}"]
+  ]) {
+    assert.equal(extractCommands(block(...lines)), null, lines[0]);
+  }
+  // These are complete.
+  for (const command of [
+    "for i in 1 2; do echo $i; done",
+    "secretsdump.py offsec.nl/john-adm@10.10.10.10 -just-dc-user john.do",
+    `awk '{print "|"}' hosts`,
+    "echo it\\'s",
+    'echo "it\'s \\"here\\""'
+  ]) {
+    assert.equal(extractCommands(block(`$ ${command}`, "output")), command);
+  }
 });
 
 test("leaves a here-document to the button that copies everything", () => {
