@@ -70,7 +70,7 @@ export function refHref(target, page) {
 export function collectAnchors(source, { page, refIndex } = {}) {
   const anchors = new Set();
   const prepared = replaceShortcodes(source, ({ name, target, problem }) => {
-    if (name !== "ref" || problem) return "";
+    if (name !== "ref" || problem) return "\n\n";
     const resolved = refIndex ? resolveRef(target, page, refIndex).page : null;
     return refHref(target, resolved ?? { url: withSlashes(target.split("#")[0]) });
   });

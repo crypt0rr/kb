@@ -19,17 +19,17 @@ With this tool you can quickly see if your attack worked and if it changed LDAP 
 
 | Feature | [Python (.py)](files/pyLDAPmonitor.py) | [CSharp (.exe)](files/SharpLDAPmonitor.exe) | [Powershell (.ps1)](files/psLDAPmonitor.ps1) |
 |---------|--------|--------|------------|
-| LDAPS support                                    | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| Random delay in seconds between queries          | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| Custom delay in seconds between queries          | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| Save output to logfile                           | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| Colored or not colored output with `--no-colors` | :heavy_check_mark: | :x: | :x: |
-| Custom page size for paged queries               | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| Authenticate with user and password              | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| Authenticate as current shell user               | :x: | :heavy_check_mark: | :heavy_check_mark: |
-| Authenticate with LM:NT hashes                   | :heavy_check_mark: | :x: | :x: |
-| Authenticate with kerberos tickets               | :heavy_check_mark: | :x: | :x: |
-| Option to ignore user logon events               | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| LDAPS support                                    | ✅ | ✅ | ✅ |
+| Random delay in seconds between queries          | ✅ | ✅ | ✅ |
+| Custom delay in seconds between queries          | ✅ | ✅ | ✅ |
+| Save output to logfile                           | ✅ | ✅ | ✅ |
+| Colored or not colored output with `--no-colors` | ✅ | ❌ | ❌ |
+| Custom page size for paged queries               | ✅ | ✅ | ✅ |
+| Authenticate with user and password              | ✅ | ✅ | ✅ |
+| Authenticate as current shell user               | ❌ | ✅ | ✅ |
+| Authenticate with LM:NT hashes                   | ✅ | ❌ | ❌ |
+| Authenticate with kerberos tickets               | ✅ | ❌ | ❌ |
+| Option to ignore user logon events               | ✅ | ✅ | ✅ |
 
 ## Installation
 

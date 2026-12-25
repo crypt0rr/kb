@@ -21,7 +21,8 @@ import {
   listResourceFiles,
   parseGistReference,
   replaceShortcodes,
-  resourceDirectory
+  resourceDirectory,
+  type Shortcode
 } from "./shortcodes.mjs";
 
 const contentRoot = path.join(process.cwd(), "content");
@@ -388,33 +389,36 @@ function toKbPage(record: ContentRecord): KbPage {
 }
 
 function preprocessShortcodes(source: string, page: KbPage) {
-  return replaceShortcodes(source, ({ name, args, attrs, target, problem }) => {
-    if (problem) throw new Error(`${pageSource(page)}: ${problem}`);
-
-    switch (name) {
-      // Open and close notices as raw HTML blocks so the body is parsed as Markdown
-      // in the main pass; the blank lines end each HTML block.
-      case "notice":
-        return `<aside class="notice notice-${escapeAttr(args)}">\n\n`;
-      case "/notice":
-        return "\n\n</aside>\n\n";
-      case "children":
-        return renderChildren(page, attrs);
-      case "resources":
-      case "attachments":
-        return renderResources(page, attrs);
-      case "youtube":
-        return `<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${escapeAttr(
-          args
-        )}" title="YouTube video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
-      case "gist":
-        return renderGist(args);
-      case "ref":
-        return renderRef(target, page);
-      default:
-        throw new Error(`${pageSource(page)}: no renderer for shortcode ${name}`);
-    }
+  return replaceShortcodes(source, (shortcode) => {
+    if (shortcode.problem) throw new Error(`${pageSource(page)}: ${shortcode.problem}`);
+    if (shortcode.name === "ref") return renderRef(shortcode.target, page);
+    // Every other shortcode is a raw HTML block. Markdown only ends such a block
+    // at a blank line, so without one the text after it would not be parsed.
+    return `\n\n${renderBlock(shortcode, page)}\n\n`;
   });
+}
+
+function renderBlock({ name, args, attrs }: Shortcode, page: KbPage) {
+  switch (name) {
+    // Notices open and close as separate blocks, so their body stays Markdown.
+    case "notice":
+      return `<aside class="notice notice-${escapeAttr(args)}">`;
+    case "/notice":
+      return "</aside>";
+    case "children":
+      return renderChildren(page, attrs);
+    case "resources":
+    case "attachments":
+      return renderResources(page, attrs);
+    case "youtube":
+      return `<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${escapeAttr(
+        args
+      )}" title="YouTube video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+    case "gist":
+      return renderGist(args);
+    default:
+      throw new Error(`${pageSource(page)}: no renderer for shortcode ${name}`);
+  }
 }
 
 function renderGist(value: string) {

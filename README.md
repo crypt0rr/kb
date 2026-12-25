@@ -102,6 +102,8 @@ headings before deriving ids, so an anchor that passes the check is the id the
 page renders, including `-1` suffixes for repeated headings.
 `notice` bodies are ordinary Markdown, so code blocks and other shortcodes work
 inside them.
+Every shortcode except `ref` renders as a block of its own, so Markdown directly
+before or after it needs no blank line.
 Fenced code is syntax highlighted at build time with highlight.js
 (`src/lib/highlight.mjs`), so pages ship no highlighting script. Only fences
 labelled with a known language are highlighted (`bash`/`sh`, `shell`,

@@ -191,6 +191,36 @@ test("lists resources whose pattern contains braces", async () => {
   }
 });
 
+test("renders Markdown directly around block shortcodes", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "kb-render-blocks-"));
+
+  try {
+    await mkdir(path.join(directory, "files"));
+    await writeFile(path.join(directory, "files", "tool.zip"), "a");
+    const fixture = {
+      url: "/fixture/",
+      sourceDir: path.relative(contentRoot, directory),
+      children: [{ url: "/fixture/child/", title: "Child", frontmatter: {}, children: [] }]
+    };
+    const blocks = {
+      resources: "{{% resources %}}",
+      children: "{{% children %}}",
+      youtube: "{{< youtube QWZ_LjzT39k >}}",
+      gist: "{{< gist crypt0rr 29ed56a74c73f95f2ba0b99f1b675c1c >}}"
+    };
+
+    for (const [name, block] of Object.entries(blocks)) {
+      const html = renderPage({ ...fixture, ...page(`Before ${block}\n## After\n[Link](x)`) });
+
+      assert.match(html, /^<p>Before<\/p>\n<(section|ul|div|p) class=/, name);
+      assert.match(html, /<h2 id="after"/, name);
+      assert.match(html, /<p><a href="x">Link<\/a><\/p>\n$/, name);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("never nests anchors in headings that contain a link", () => {
   const html = renderPage(page("## [Link](https://x.y) title\n\n## Plain"));
 
