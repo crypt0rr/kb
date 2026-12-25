@@ -32,3 +32,47 @@ test("excerpts show placeholders as text, not as HTML entities", async ({ page }
   await expect(results).not.toContainText("&lt;");
   await expect(results).not.toContainText("&gt;");
 });
+
+for (const { name, path, open } of [
+  { name: "a query link", path: "/?q=nmap", open: async () => {} },
+  { name: "the search button", path: "/", open: (page) => page.locator("[data-search-open]").click() },
+  { name: "the shortcut", path: "/", open: (page) => page.locator("body").press("/") }
+]) {
+  test(`${name} reports a failed Pagefind load and can recover`, async ({ context, page }) => {
+    const pageErrors = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await context.route("**/pagefind/pagefind.js*", (route) => route.abort());
+
+    await page.goto(path, { waitUntil: "networkidle" });
+    await open(page);
+    const dialog = page.locator("[data-search-dialog]");
+    const status = dialog.locator(".search-status");
+    await expect(dialog).toBeVisible();
+    await expect(status).toHaveText("search unavailable");
+
+    // Opening again tries again, also without a query.
+    await page.keyboard.press("Escape");
+    await page.locator("[data-search-open]").click();
+    await expect(status).toHaveText("search unavailable");
+    expect(pageErrors).toEqual([]);
+
+    await context.unroute("**/pagefind/pagefind.js*");
+    await page.keyboard.press("Escape");
+    await page.locator("[data-search-open]").click();
+    await expect(dialog).not.toContainText("search unavailable");
+    await page.locator("[data-search-input]").fill("awk");
+    await expect(dialog.locator(".search-results a").first()).toBeVisible();
+    expect(pageErrors).toEqual([]);
+  });
+}
+
+test("search recovers after the Pagefind index failed to load", async ({ context, page }) => {
+  await context.route("**/pagefind/pagefind-entry.json*", (route) => route.abort());
+  await page.goto("/?q=nmap");
+  const dialog = page.locator("[data-search-dialog]");
+  await expect(dialog.locator(".search-status")).toHaveText("search unavailable");
+
+  await context.unroute("**/pagefind/pagefind-entry.json*");
+  await page.locator("[data-search-input]").fill("awk");
+  await expect(dialog.locator(".search-results a").first()).toBeVisible();
+});

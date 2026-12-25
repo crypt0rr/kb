@@ -12,6 +12,7 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
   const searchSection = document.querySelector("[data-search-section]");
   const searchTag = document.querySelector("[data-search-tag]");
   let pagefind = null;
+  let pagefindRetries = 0;
   let searchController = null;
   let searchTimer = null;
   let activeResultIndex = -1;
@@ -78,7 +79,7 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
     block.append(button);
   });
 
-  const openSearch = async () => {
+  const openSearch = () => {
     if (!dialog || dialog.open) return;
     lastFocusedElement = document.activeElement;
     const params = new URLSearchParams(window.location.search);
@@ -93,9 +94,8 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
     syncSearchUrl();
     dialog.showModal();
     searchInput?.focus();
-    await loadPagefind();
     const request = currentSearchRequest();
-    if (request) runSearch(request);
+    if (request || !pagefind) runSearch(request);
   };
 
   searchOpeners.forEach((button) => button.addEventListener("click", openSearch));
@@ -241,12 +241,12 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
 
   async function loadPagefind() {
     if (pagefind) return pagefind;
-    if (searchResults) {
-      searchResults.innerHTML = '<p class="search-status">loading index</p>';
-    }
-    pagefind = await import("/pagefind/pagefind.js");
-    if (searchResults?.querySelector(".search-status")) {
-      searchResults.innerHTML = "";
+    try {
+      pagefind = await import(`/pagefind/pagefind.js${pagefindRetries ? `?retry=${pagefindRetries}` : ""}`);
+    } catch (error) {
+      // Some browsers remember a failed import, so the next attempt needs a new URL.
+      pagefindRetries += 1;
+      throw error;
     }
     return pagefind;
   }
@@ -268,18 +268,25 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
     searchResults.setAttribute("aria-busy", "false");
   }
 
-  async function runSearch({ term, options }) {
+  // Without a request this only loads Pagefind, so the first query is quicker.
+  async function runSearch(request) {
     const controller = new AbortController();
     searchController?.abort();
     searchController = controller;
 
-    searchResults.innerHTML = '<p class="search-status" role="status">searching</p>';
+    searchResults.innerHTML = `<p class="search-status" role="status">${pagefind ? "searching" : "loading index"}</p>`;
     searchResults.setAttribute("aria-busy", "true");
 
     try {
       const index = await loadPagefind();
+      if (controller.signal.aborted) return;
+      if (!request) {
+        searchResults.innerHTML = "";
+        return;
+      }
+
       // A null term with filters is a filter-only search that lists every matching page.
-      const search = await index.search(term, options);
+      const search = await index.search(request.term, request.options);
       if (controller.signal.aborted) return;
 
       const results = await Promise.all(search.results.slice(0, MAX_RESULTS).map((result) => result.data()));
@@ -289,6 +296,8 @@ import { MAX_RESULTS, buildSearchRequest, renderSearchResults, resolveTagOption 
       searchResults.innerHTML = renderSearchResults(results, search.results.length);
     } catch {
       if (controller.signal.aborted) return;
+      // Pagefind keeps the state of a failed index load; drop it so the next search starts over.
+      pagefind?.destroy();
       searchResults.innerHTML = '<p class="search-status" role="status">search unavailable</p>';
     } finally {
       if (!controller.signal.aborted) searchResults.setAttribute("aria-busy", "false");

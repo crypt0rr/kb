@@ -62,8 +62,10 @@ tag filter alone runs a filter-only search that shows the first 12 matching
 pages and the total count; there is no paging yet. The query and filters are
 kept in the URL, and opening a link such as `/?tag=Docker`, `/?tag=docker`
 (the `/tags/<slug>/` slug) or `/?section=cve` opens search with those results;
-an unknown filter value is dropped from the URL. The pure search helpers live
-in `static/js/kb-search.js`.
+an unknown filter value is dropped from the URL. When Pagefind cannot be
+loaded, the dialog shows "search unavailable" and tries again on the next search
+or when it is opened again. The pure search helpers live in
+`static/js/kb-search.js`.
 
 The supported angle shortcodes are rendered through the static page pipeline:
 `youtube` embeds use the privacy-preserving `youtube-nocookie.com` host and
@@ -150,7 +152,8 @@ version.
 Axe smoke suite against representative routes and keyboard interactions,
 `tests/search-filters.spec.mjs` (filter-only search, and tag filter options
 that match the built Pagefind index),
-`tests/search-dialog.spec.mjs` (what a query finds),
+`tests/search-dialog.spec.mjs` (what a query finds, and recovery from a failed
+Pagefind load),
 `tests/code-highlighting.spec.mjs` (highlighted code is themed and the copy
 button copies the original fence text), plus
 `tests/security-headers.spec.mjs`. The `Browser accessibility smoke tests`
