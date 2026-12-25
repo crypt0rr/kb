@@ -47,10 +47,10 @@ export function isExternalSource(value) {
 /**
  * Find Markdown images and raw HTML src/srcset/poster values that point to
  * another origin. Code blocks are ignored because targets come from the
- * Markdown token stream.
+ * Markdown token stream; pass them when they are already collected.
  */
-export function collectExternalMediaSources(source) {
-  return collectMarkdownTargets(source)
+export function collectExternalMediaSources(source, targets = collectMarkdownTargets(source)) {
+  return targets
     .filter((target) => target.kind === "asset" && isExternalSource(target.value))
     .map(({ value, line, attribute, element }) => ({
       value: String(value).trim(),

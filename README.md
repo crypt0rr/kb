@@ -93,10 +93,11 @@ stays literal and is not checked, so show examples and template-injection
 payloads as code.
 
 `npm run check:content` validates frontmatter, shortcodes, references, and
-downloadable content assets. New files under `content/**/files/` must be
-referenced by a `resources` or `attachments` shortcode, or be listed in
-`scripts/content-policy.json` with the reason why they are not. In turn, every
-such shortcode on a published page must match at least one file. HTML files fail,
+downloadable content assets. Every non-Markdown file under `content/` must be
+used by a page: shown, linked, or listed by a `resources` or `attachments`
+shortcode. Delete a file that is no longer used, or list it in
+`scripts/content-policy.json` with the reason why it stays. In turn, every such
+shortcode on a published page must match at least one file. HTML files fail,
 because the site's Content-Security-Policy breaks them; offer them as a zip.
 File names that Windows cannot store fail too. The check also
 fails on any dot-segment file under `content/` other than `.gitkeep` and

@@ -64,6 +64,12 @@ test("reports unresolved, draft-only and ambiguous refs but lets drafts ref draf
   }
 });
 
+async function writeAsset(root, relative, body = "asset") {
+  const file = path.join(root, "content", relative);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, body);
+}
+
 async function checkPages(writePages) {
   const root = await mkdtemp(path.join(os.tmpdir(), "kb-check-content-"));
 
@@ -196,4 +202,52 @@ test("reports images that are too large for a page", async () => {
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("reports every file that no page shows, links or lists", async () => {
+  const { errors } = await checkPages(async (root) => {
+    await writePage(
+      root,
+      "tools/alpha/index.md",
+      "title: Alpha",
+      [
+        "![Used](images/used.png)",
+        "![Encoded](images/a%20b%26c.png)",
+        "",
+        '<video poster="images/poster.png"><source src="images/demo.mp4"></video>',
+        "",
+        '<!-- <img src="images/comment.png"> -->',
+        "",
+        "`![Code](images/code.png)`",
+        "",
+        "[List](files/linked.txt)",
+        '{{% resources pattern=".*(csv)" %}}'
+      ].join("\n")
+    );
+    await writePage(root, "tools/beta/index.md", "title: Beta", "![Other](/tools/alpha/images/other.png)");
+    await writePage(root, "tools/plan/index.md", "title: Plan\ndraft: true", "![Draft](images/draft.png)");
+    for (const file of [
+      "alpha/images/used.png",
+      "alpha/images/a b&c.png",
+      "alpha/images/poster.png",
+      "alpha/images/demo.mp4",
+      "alpha/images/comment.png",
+      "alpha/images/code.png",
+      "alpha/images/other.png",
+      "alpha/files/linked.txt",
+      "alpha/files/list.csv",
+      "alpha/files/list.txt",
+      "plan/images/draft.png"
+    ]) {
+      await writeAsset(root, `tools/${file}`);
+    }
+  });
+  const advice =
+    "no page uses this file; show it, link it or list it with a resources/attachments shortcode, delete it, or add an allowedAssetWarnings entry";
+
+  assert.deepEqual(errors.sort(), [
+    `error: content/tools/alpha/files/list.txt: ${advice}`,
+    `error: content/tools/alpha/images/code.png: ${advice}`,
+    `error: content/tools/alpha/images/comment.png: ${advice}`
+  ]);
 });

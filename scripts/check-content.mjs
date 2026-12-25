@@ -1,5 +1,10 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import {
+  collectMarkdownTargets,
+  createContentResolver,
+  splitTarget
+} from "../src/lib/content-graph.mjs";
 import { buildContentIndex } from "../src/lib/content-index.mjs";
 import {
   ignoredContentDirectories,
@@ -55,7 +60,8 @@ const errors = [];
 const allowedWarnings = [];
 const reportedMetadataErrors = new Set();
 const flagged = new Map();
-const resourcePatterns = new Map();
+// Absolute paths of the files that a page shows, links or lists.
+const usedFiles = new Set();
 const policy = await readPolicy();
 const allowedAssetWarnings = (policy.allowedAssetWarnings ?? []).map((entry) => ({
   matcher: globToRegExp(entry.path),
@@ -66,7 +72,7 @@ await walk(contentDir);
 await parsePages();
 validatePages();
 validateRefsAndShortcodes();
-validateExternalMedia();
+validateTargets();
 validateAssets();
 await printAssetSummary();
 await validateDownloadSources();
@@ -304,7 +310,6 @@ function validateRefsAndShortcodes() {
     const draft = page.effectiveFrontmatter.draft === true;
     const refIndex = draft ? draftRefIndex : publishedRefIndex;
     const shortcodes = findShortcodes(page.body);
-    const resourceRegexes = new Map();
 
     for (const { name, args, attrs, target, line, end, problem } of shortcodes) {
       const location = `${page.relativeFile}:${line + page.lineOffset}`;
@@ -336,13 +341,13 @@ function validateRefsAndShortcodes() {
 
       if (name === "resources" || name === "attachments") {
         const directory = resourceDirectory(attrs.directory);
-        const resources = resourceRegexes.get(directory) ?? [];
-        const pattern = attrs.pattern ? safeRegex(attrs.pattern, location) : null;
-        resources.push({ pattern });
-        resourceRegexes.set(directory, resources);
-
+        const valid = !attrs.pattern || isValidPattern(attrs.pattern, location);
         const pageDir = path.join(contentDir, page.sourceDir);
-        if (!draft && pattern !== false && !listResourceFiles(pageDir, attrs).length) {
+        // One error is enough: a broken pattern does not also make its files unused.
+        const files = listResourceFiles(pageDir, valid ? attrs : { directory });
+        for (const file of files) usedFiles.add(path.join(pageDir, "files", directory, file));
+
+        if (!draft && valid && !files.length) {
           errors.push(
             `${location}: ${name} shortcode matches no file in files/${directory && `${directory}/`}`
           );
@@ -354,24 +359,26 @@ function validateRefsAndShortcodes() {
     if (count("notice") !== count("/notice")) {
       errors.push(`${page.relativeFile}: unbalanced notice shortcode`);
     }
-
-    if (resourceRegexes.size) {
-      for (const [directory, patterns] of resourceRegexes) {
-        resourcePatterns.set(
-          resourceKey(page.sourceDir, directory),
-          patterns.filter((item) => item.pattern !== false)
-        );
-      }
-    }
   }
 }
 
-function validateExternalMedia() {
+function validateTargets() {
+  const resolver = createContentResolver({ root, contentRoot: contentDir, pages });
+
   for (const page of pages) {
-    for (const source of collectExternalMediaSources(page.body)) {
+    const targets = collectMarkdownTargets(page.body);
+
+    for (const source of collectExternalMediaSources(page.body, targets)) {
       errors.push(
         `${page.relativeFile}:${source.line + page.lineOffset}: ${describeExternalSource(source)}`
       );
+    }
+
+    // Files of drafts are published too, so a draft counts as a page that uses them.
+    const pageDir = path.join(contentDir, page.sourceDir);
+    for (const { value, shortcode } of targets) {
+      const target = shortcode ? null : resolver.resolve(splitTarget(value).path, pageDir, page);
+      if (target?.file) usedFiles.add(target.file);
     }
   }
 }
@@ -398,46 +405,25 @@ function validateAssets() {
 
 async function printAssetSummary() {
   const oversized = [];
-  const filesDirAssets = [];
 
   for (const file of contentFiles) {
     const relative = slash(path.relative(root, file));
-    const entryName = path.basename(file);
     const size = (await stat(file)).size;
 
     if (size > maxBytes) {
       oversized.push(`${relative} (${formatBytes(size)})`);
     }
 
-    if (relative.includes("/files/")) {
-      filesDirAssets.push({ file, relative, entryName });
-    } else if (pageImage.test(entryName) && size > maxImageBytes) {
+    if (!relative.includes("/files/") && pageImage.test(relative) && size > maxImageBytes) {
       errors.push(
         `${relative}: ${formatBytes(size)} is too large for an image on a page (at most ${formatBytes(maxImageBytes)}); save it smaller or as WebP`
       );
     }
+    if (!usedFiles.has(file)) reportAssetFinding(relative, "no page uses this file");
   }
 
   for (const [extension, files] of [...flagged.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     console.log(`${extension}: ${files.length} content asset(s)`);
-  }
-
-  for (const asset of filesDirAssets) {
-    const resourceLocation = resourceLocationForAsset(asset.file);
-    if (!resourceLocation) continue;
-
-    const patterns = resourcePatterns.get(
-      resourceKey(resourceLocation.pageDir, resourceLocation.directory)
-    );
-    if (!patterns?.length) {
-      reportAssetFinding(asset.relative, "file is not referenced by a resources shortcode");
-      continue;
-    }
-
-    const matched = patterns.some(({ pattern }) => !pattern || pattern.test(asset.entryName));
-    if (!matched) {
-      reportAssetFinding(asset.relative, "file does not match any resources shortcode pattern");
-    }
   }
 
   if (oversized.length) {
@@ -462,7 +448,7 @@ function reportAssetFinding(relative, reason) {
   }
 
   errors.push(
-    `${message}; reference it with a resources/attachments shortcode or add an allowedAssetWarnings entry`
+    `${message}; show it, link it or list it with a resources/attachments shortcode, delete it, or add an allowedAssetWarnings entry`
   );
 }
 
@@ -524,28 +510,14 @@ function escapeRegExp(value) {
   return value.replace(/[\\^$+?.()|[\]{}]/g, "\\$&");
 }
 
-function safeRegex(pattern, source) {
+function isValidPattern(pattern, location) {
   try {
-    return new RegExp(pattern);
+    new RegExp(pattern);
+    return true;
   } catch (error) {
-    errors.push(`${source}: invalid resources pattern ${pattern}: ${error.message}`);
+    errors.push(`${location}: invalid resources pattern ${pattern}: ${error.message}`);
     return false;
   }
-}
-
-function resourceLocationForAsset(file) {
-  const parts = path.relative(contentDir, file).split(path.sep);
-  const filesIndex = parts.lastIndexOf("files");
-  if (filesIndex <= 0 || filesIndex === parts.length - 1) return null;
-
-  return {
-    pageDir: slash(parts.slice(0, filesIndex).join(path.sep)),
-    directory: slash(parts.slice(filesIndex + 1, -1).join(path.sep))
-  };
-}
-
-function resourceKey(pageDir, directory) {
-  return `${pageDir}\0${directory}`;
 }
 
 function formatBytes(bytes) {
