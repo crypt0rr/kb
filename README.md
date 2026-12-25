@@ -51,6 +51,10 @@ content path with a segment that starts with `.` (for example
 renders it as a page, copies it, links it from a `resources` listing, or lists
 it in the asset manifest, and `npm run smoke` fails if one appears there.
 
+Search covers the body of each page and its description. The description is
+left out when the body already contains the same words, so search excerpts do
+not show the sentence twice. Tag pages are not indexed.
+
 The search dialog filters by section and by tag; the tag filter lists every
 tag with its page count, and each page indexes the same tag labels, so a tag
 option always returns the pages it counts. With an empty query, a section or
@@ -146,6 +150,7 @@ version.
 Axe smoke suite against representative routes and keyboard interactions,
 `tests/search-filters.spec.mjs` (filter-only search, and tag filter options
 that match the built Pagefind index),
+`tests/search-dialog.spec.mjs` (what a query finds),
 `tests/code-highlighting.spec.mjs` (highlighted code is themed and the copy
 button copies the original fence text), plus
 `tests/security-headers.spec.mjs`. The `Browser accessibility smoke tests`

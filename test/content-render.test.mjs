@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { renderPage } from "../src/lib/content.ts";
+import { bodyRepeatsDescription, renderPage } from "../src/lib/content.ts";
 import { buildContentIndex } from "../src/lib/content-index.mjs";
 import { parseFrontmatter } from "../src/lib/frontmatter.mjs";
 import { MAX_HIGHLIGHT_LENGTH, highlightCode, highlightLanguage } from "../src/lib/highlight.mjs";
@@ -404,4 +404,14 @@ test("renders table column alignment as classes instead of inline styles", () =>
   assert.match(html, /<td class="align-center">b<\/td>/);
   assert.match(html, /<td class="align-right">c<\/td>/);
   assert.match(html, /<td>d<\/td>/);
+});
+
+test("detects a body that already contains the page description", () => {
+  const html = renderPage(page("---\n\nMap [ASN](https://example.com/) ranges & \"hosts\".\n\n- ASN to CIDR"));
+
+  assert.equal(bodyRepeatsDescription(html, 'Map ASN ranges & "hosts"'), true);
+  assert.equal(bodyRepeatsDescription(html, "map ASN ranges & 'hosts'."), true);
+  // Every word has to match in full and in order.
+  assert.equal(bodyRepeatsDescription(html, "ASN range"), false);
+  assert.equal(bodyRepeatsDescription(html, "ARP poisoning"), false);
 });

@@ -347,6 +347,15 @@ export function renderPage(page: KbPage) {
   return md.render(prepared);
 }
 
+// Whether the rendered body already contains the description, ignoring markup
+// and punctuation. Most bodies open with it, and indexing it a second time would
+// show the same sentence twice in search excerpts.
+export function bodyRepeatsDescription(html: string, description: string) {
+  const words = (value: string) =>
+    ` ${(value.replace(/<[^>]*>|&[#\w]+;/g, " ").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).join(" ")} `;
+  return words(html).includes(words(escapeHtml(description)));
+}
+
 export function renderInlineMarkdown(source: string) {
   return md.renderInline(source);
 }
