@@ -844,6 +844,8 @@ h1 {
 
 .search-dialog {
   width: min(720px, calc(100vw - 30px));
+  /* Not centred vertically, so the input stays in place while results come and go. */
+  margin-top: 5vh;
   padding: 0;
   color: var(--text);
   background: var(--panel);

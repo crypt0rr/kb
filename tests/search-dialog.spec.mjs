@@ -213,6 +213,16 @@ for (const [name, selector, value, event] of [
   });
 }
 
+test("the query input stays in place while results come and go", async ({ page }) => {
+  await page.goto("/?q=awk");
+  const input = page.locator("[data-search-input]");
+  await expect(resultOptions(page).first()).toBeVisible();
+  const withResults = await input.boundingBox();
+  await input.fill("");
+  await expect(resultOptions(page)).toHaveCount(0);
+  expect(await input.boundingBox()).toEqual(withResults);
+});
+
 for (const [name, dismiss] of [
   ["Escape", (page) => page.keyboard.press("Escape")],
   ["the close button", (page) => page.getByRole("button", { name: "Close search" }).click()],
