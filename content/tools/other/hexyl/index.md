@@ -15,14 +15,14 @@ weight : 810
 
 ## Color Reference
 
-| Type of Byte     | Color                                                   | ANSI Code |
-| ---------------- | ------------------------------------------------------- | --------- |
-| NULL             | ![#555753](images/swatch-bright-black.png) Bright Black | 90        |
-| OFFSET           | ![#555753](images/swatch-bright-black.png) Bright Black | 90        |
-| ASCII Printable  | ![#06989a](images/swatch-cyan.png) Cyan                 | 36        |
-| ASCII Whitespace | ![#4e9a06](images/swatch-green.png) Green               | 32        |
-| ASCII Other      | ![#4e9a06](images/swatch-green.png) Green               | 32        |
-| Non-ASCII        | ![#c4a000](images/swatch-yellow.png) Yellow             | 33        |
+| Type of Byte     | Color                                                                 | ANSI Code |
+| ---------------- | --------------------------------------------------------------------- | --------- |
+| NULL             | ![Colour sample #555753](images/swatch-bright-black.png) Bright Black | 90        |
+| OFFSET           | ![Colour sample #555753](images/swatch-bright-black.png) Bright Black | 90        |
+| ASCII Printable  | ![Colour sample #06989a](images/swatch-cyan.png) Cyan                 | 36        |
+| ASCII Whitespace | ![Colour sample #4e9a06](images/swatch-green.png) Green               | 32        |
+| ASCII Other      | ![Colour sample #4e9a06](images/swatch-green.png) Green               | 32        |
+| Non-ASCII        | ![Colour sample #c4a000](images/swatch-yellow.png) Yellow             | 33        |
 
 ## Installation
 

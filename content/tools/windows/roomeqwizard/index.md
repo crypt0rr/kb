@@ -27,7 +27,7 @@ Download installation from [RoomEQwizard.com](https://www.roomeqwizard.com/)
 ![REW real time analyser with the spectrum of a 1 kHz test tone, its harmonics and the measured distortion](images/rta-window.png)
 ![REW spectrogram with sound decay from 15 to 200 Hz, where the strongest and longest decay is near 27 and 60 Hz](images/spectrogram.png)
 ![The same REW spectrogram with 3D enhancement and contour lines that mark the sound levels](images/3d-enhanced-spectogram.png)
-![REW waterfall plot with the sound level from 20 to 200 Hz as it decays over 500 ms, with slow decay near 60 Hz](images/waterfall.png)
+![REW waterfall plot with the sound level from 20 to 200 Hz as it decays over 500 ms, with the slowest decay near 27 Hz and also slow decay near 60 Hz](images/waterfall.png)
 ![REW wavelet spectrogram from 15 to 200 Hz, with a dashed line across the frequencies and finer time detail at the high end](images/wavelet-spectogram.png)
 
 ## URL List

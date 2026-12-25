@@ -31,7 +31,7 @@ Install via [extensions.gnome.org](https://extensions.gnome.org/extension/1160/d
 | Metro                          | Ciliora/Dashes                          |
 | ------------------------------ | --------------------------------------- |
 | ![Metro indicators: a solid line under each running app, with a darker end part if it has more windows](images/metro.png)   | ![Ciliora and dashes indicators: a line with small blocks under the focused app, short dashes under the others](images/ciliora-dashes.png)   |
-| ![Ciliora indicators: a line under each running app, followed by a small block for every extra window](images/ciliora.png) | ![Squares and segments indicators: small squares under the focused app, a line split into segments under the others](images/squares-segments.png) |
+| ![Ciliora indicators: a line under each running app, followed by a small block for every extra window](images/ciliora.png) | ![Squares and segments indicators: a small square per window under the focused app, a line split into one segment per window under the other running apps](images/squares-segments.png) |
 | ![Dashes indicators: one short dash under the app icon for every open window](images/dashes.png)  | ![Dots and solid indicators: a dot per window under the focused app, a solid line under the other running apps](images/dots-solid.png)       |
 
 ### Live previews on hover

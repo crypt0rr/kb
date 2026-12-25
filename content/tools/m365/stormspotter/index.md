@@ -115,15 +115,15 @@ Once you've started up the UI, you will see a section in the database tab labele
 
 ### View Permissions on a KeyVault
 
-![Screenshot1](images/screenshot1.png)
+![Stormspotter graph of an AAD group with a Permissions and a Contributor edge to a key vault, with the granted certificate, key and secret permissions listed](images/screenshot1.png)
 
 ### Show Members of an Azure AD Role
 
-![Screenshot2](images/screenshot2.png)
+![Stormspotter graph of the AAD roles, with two users linked by MemberOf edges to the User Account Administrator role](images/screenshot2.png)
 
 ### Show Incoming and Outgoing Relationships
 
-![Screenshot3](images/screenshot3.png)
+![Stormspotter graph of a subscription, with Owner, Contributor, Reader and Contains edges coming in and Contains edges to four resource groups](images/screenshot3.png)
 
 ## URL List
 
