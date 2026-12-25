@@ -109,7 +109,9 @@ Program launched in interactive mode - press any key to terminate the program
 
 ## Example Report
 
-{{%resources fa_icon_class="far fa-file" pattern=".*(html)"/%}}
+The zip contains the HTML report and the XML file. Extract it and open the HTML file in a browser.
+
+{{%resources fa_icon_class="far fa-file-archive" pattern=".*(zip)"/%}}
 
 ## URL list
 

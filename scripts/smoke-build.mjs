@@ -7,7 +7,6 @@ import { cacheRuleProblems } from "./serve-dist.mjs";
 
 const root = process.cwd();
 const distDir = path.join(root, "dist");
-const contentDir = path.join(root, "content");
 const requiredFiles = [
   "index.html",
   // Without this file Cloudflare Pages answers every unknown address with the
@@ -98,8 +97,6 @@ async function expectIncludes(file, needles) {
   }
 }
 
-// HTML files copied verbatim from content/ (for example saved tool reports) are
-// published assets, not rendered pages, so only generated pages are scanned.
 async function listGeneratedHtml() {
   let entries = [];
   try {
@@ -108,15 +105,10 @@ async function listGeneratedHtml() {
     return [];
   }
 
-  const files = [];
-  for (const entry of entries.filter((name) => name.endsWith(".html")).sort()) {
-    const copiedFromContent = await stat(path.join(contentDir, entry)).then(
-      () => true,
-      () => false
-    );
-    if (!copiedFromContent) files.push(entry.split(path.sep).join("/"));
-  }
-  return files;
+  return entries
+    .filter((name) => name.endsWith(".html"))
+    .map((name) => name.split(path.sep).join("/"))
+    .sort();
 }
 
 async function expectExcludes(file, needles) {
@@ -212,5 +204,17 @@ async function expectAssetManifest() {
 
   for (const asset of manifest.assets.filter((item) => isPrivateContentPath(item.path))) {
     errors.push(`asset-manifest.json: private dot-segment asset included (${asset.path})`);
+  }
+
+  for (const asset of manifest.assets) {
+    const size = await stat(path.join(distDir, asset.path)).then(
+      (info) => info.size,
+      () => null
+    );
+    if (size !== asset.bytes) {
+      errors.push(
+        `asset-manifest.json: ${asset.path} ${size === null ? "does not exist" : "has another size"} in dist/`
+      );
+    }
   }
 }

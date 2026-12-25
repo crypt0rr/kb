@@ -191,6 +191,7 @@ addcomputer.py -computer-name 'RECEPTION$' -delete -dc-ip 10.10.10.10 offsec.nl/
 
 ## URL List
 
+- [Github.com - Rubeus](https://github.com/GhostPack/Rubeus)
 - [iRED.team - Kerberos Resource-based Constrained Delegation: Computer Object Take Over](https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/resource-based-constrained-delegation-ad-computer-object-take-over-and-privilged-code-execution)
 - [Github.com - Abusing Kerberos Resource-Based Constrained Delegation](https://github.com/tothi/rbcd-attack)
 - [harmj0y.net - A case study in wagging the dog computer takeover](https://blog.harmj0y.net/activedirectory/a-case-study-in-wagging-the-dog-computer-takeover/)

@@ -77,9 +77,11 @@ payloads as code.
 
 `npm run check:content` validates frontmatter, shortcodes, references, and
 downloadable content assets. New files under `content/**/files/` must be
-referenced by a `resources` or `attachments` shortcode unless they are an
-intentional mirror/bulk asset listed in `scripts/content-policy.json`. In turn,
-every such shortcode on a published page must match at least one file. It also
+referenced by a `resources` or `attachments` shortcode, or be listed in
+`scripts/content-policy.json` with the reason why they are not. In turn, every
+such shortcode on a published page must match at least one file. HTML files fail,
+because the site's Content-Security-Policy breaks them; offer them as a zip.
+File names that Windows cannot store fail too. The check also
 fails on any dot-segment file under `content/` other than `.gitkeep` and
 `.DS_Store` files and the git-ignored `.rumdl_cache` lint cache directory, so an
 accidentally committed `.env`, credential file, or dot-directory page fails CI.
@@ -298,6 +300,27 @@ provides an explicit value. This preserves the existing Hugo-style taxonomy
 without rewriting content frontmatter. The content checker validates cascade
 values, including the legacy `tags= [...]` form, and the site normalizes known
 tag aliases such as `Wirehark` to `Wireshark`.
+
+`scripts/download-sources.json` records the SHA-256 hash, source, version, and
+licence of every executable, script, and archive under `content/`; only plain
+data such as images, text, and video needs no entry. `npm run check:content`
+fails when such a file is not listed or its content differs from the recorded
+hash, and the message shows the hash to record. It works offline and does not
+check the file against its source, so when you add or replace a download:
+
+- take it from the project's own release page and use that direct address as
+  `source`, so anyone can download it again and compare the hash. If the file
+  is part of an archive at that address, name it in `member`;
+- use `own` for files made for this site, such as example output from the lab;
+- use `unknown` when no identical public copy exists, and say in `note` what is
+  known about the file;
+- take the licence from the project itself, and prefer a link over a copy when
+  it does not allow redistribution.
+
+Files under `content/**/files/` are published with exactly the bytes in git;
+`.gitattributes` turns off line ending conversion for them. If the check reports a
+file you did not change after updating an old clone, run `git restore` on it once.
+The source, version, and licence are also published in `asset-manifest.json`.
 
 The site does not host the Sysinternals tools. Their licence does not allow
 publishing them for others to copy, and Microsoft's

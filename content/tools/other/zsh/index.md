@@ -75,7 +75,9 @@ git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:
 
 ### Theme
 
-{{%resources fa_icon_class="far fa-file-alt" pattern=".*(txt)"/%}}
+A variant of the `bira` theme of Oh My Zsh. Save it in `~/.oh-my-zsh/custom/themes/` and set `ZSH_THEME="kb"` in `~/.zshrc`.
+
+{{%resources fa_icon_class="far fa-file-alt" pattern=".*(zsh-theme)"/%}}
 
 ## URL List
 

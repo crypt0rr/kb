@@ -278,5 +278,6 @@ addcomputer.py -computer-name 'JDIWKAKA$' -delete -dc-ip 10.10.20.53 -hashes :97
 
 ## URL list
 
+- [Github.com - Rubeus](https://github.com/GhostPack/Rubeus)
 - [Github.com - printerbug.py](https://github.com/dirkjanm/krbrelayx/blob/master/printerbug.py)
 - [Thehacker.recipes - MS-RPRN abuse (PrinterBug)](https://www.thehacker.recipes/ad/movement/mitm-and-coerced-authentications/rpc-coercions/ms-rprn)

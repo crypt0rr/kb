@@ -9,6 +9,14 @@ export const ignoredContentFiles = new Set([".DS_Store", ".gitkeep"]);
 // Local tool caches that may exist in a working copy and are skipped silently.
 export const ignoredContentDirectories = new Set([".rumdl_cache"]);
 
+// Names that Windows cannot store. A clone or an extracted zip with such a file
+// fails there, and a backslash also reads as a folder in URLs.
+const windowsReservedName = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i;
+
+export function isPortableName(name) {
+  return !/[<>:"|?*\\\u0000-\u001f]|[. ]$/.test(name) && !windowsReservedName.test(name);
+}
+
 export function contentPathSegments(relativePath) {
   return String(relativePath ?? "")
     .split(/[\\/]+/)

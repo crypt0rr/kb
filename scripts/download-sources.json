@@ -1,0 +1,593 @@
+{
+  "content/commands/unix/host/files/dns-axfr.sh": {
+    "sha256": "d1e9a23976d74eeb5feb799866db22fc06eaa4fa468dfa8d49b67634f15f76e9",
+    "source": "own",
+    "version": "unknown",
+    "licence": "GPL-3.0",
+    "note": "Loop around the host command"
+  },
+  "content/commands/unix/nc/files/nc.exe": {
+    "sha256": "be4211fe5c1a19ff393a2bcfa21dad8d0a687663263a63789552bda446d9421b",
+    "source": "https://web.archive.org/web/20010604221300id_/http://www.atstake.com:80/research/tools/nc11nt.zip",
+    "member": "nc.exe",
+    "version": "1.10 NT (nc11nt.zip, built 1998-01-03)",
+    "licence": "Freeware, credit required"
+  },
+  "content/commands/unix/wget/files/wget.exe": {
+    "sha256": "3d28e43da1d24dc517b4d570f7a8851fa2766caaad330001795b51191f2cc2f8",
+    "source": "https://raw.githubusercontent.com/interference-security/kali-windows-binaries/1f027dc478b620de46dfd0ff4734c299ebdfcc9f/wget.exe",
+    "version": "1.9.1",
+    "licence": "GPL-2.0-or-later"
+  },
+  "content/commands/windows/cmd/files/cmd.exe": {
+    "sha256": "ff79d3c4a0b7eb191783c323ab8363ebd1fd10be58d8bcc96b07067743ca81d5",
+    "source": "https://msdl.microsoft.com/download/symbols/cmd.exe/98868D6865000/cmd.exe",
+    "version": "10.0.18362.449 (Windows 10 1903/1909)",
+    "licence": "Proprietary (Microsoft)"
+  },
+  "content/commands/windows/netsh/files/Show_All_WiFi_Password.ps1": {
+    "sha256": "ee2865b0f7459239e5c72b9ed6ccbce1579e942f62a3b69eb755d9d28b341cf2",
+    "source": "unknown",
+    "version": "unknown",
+    "licence": "unknown",
+    "note": "Widely shared script; no identical public copy was found"
+  },
+  "content/commands/windows/powershell/files/Microsoft.ActiveDirectory.Management.dll": {
+    "sha256": "1a6af7b8f8bce5b35ff873e2528746480c980526d86e38ca5acd04c2e9037157",
+    "source": "unknown",
+    "version": "10.0.19041.1",
+    "licence": "Proprietary (Microsoft)",
+    "note": "The Microsoft strong-name signature is valid for this content; Microsoft offers no direct download of this file"
+  },
+  "content/commands/windows/powershell/files/powershell.exe": {
+    "sha256": "7762a4766bc394b4cb2d658144b207183ff23b3139181cd74e615db63e6e57d6",
+    "source": "unknown",
+    "version": "10.0.18362.1 (32-bit, Windows 10 1903/1909)",
+    "licence": "Proprietary (Microsoft)",
+    "note": "The hash is listed for Windows 10 1903 on https://winbindex.m417z.com/?file=powershell.exe; Microsoft offers no direct download of this file"
+  },
+  "content/commands/windows/powershell/files/powershell_ise.exe": {
+    "sha256": "72f9449a487f7e41f38f7a936d11b01cff73f7dc43d7a13e020cc50940c4ae84",
+    "source": "unknown",
+    "version": "10.0.18362.1 (Windows 10 1903/1909)",
+    "licence": "Proprietary (Microsoft)",
+    "note": "Part of Windows 10 1903 and 1909; Microsoft offers no direct download of this file"
+  },
+  "content/commands/windows/regedit/files/ntrights.exe": {
+    "sha256": "f46baa1b6227226518e42263e9b4808f81c27d060207df160f9ac64deae4f4f5",
+    "source": "https://web.archive.org/web/20131121011042id_/http://download.microsoft.com/download/8/e/c/8ec3a7d8-05b4-440a-a71e-ca3ee25fe057/rktools.exe",
+    "member": "rktools.msi/ntrights.exe",
+    "version": "Windows Server 2003 Resource Kit Tools",
+    "licence": "Proprietary (Microsoft)"
+  },
+  "content/cve/cve-2014-6321/files/winshock_test.sh": {
+    "sha256": "02d17f27008be70d4b74f1322317204e4efb6843e154962961b84fd3feccef3d",
+    "source": "https://raw.githubusercontent.com/anexia-it/winshock-test/80697db6c7f2f0229ff6bab8f309019c1669e31b/winshock_test.sh",
+    "version": "0.2.1",
+    "licence": "MIT"
+  },
+  "content/cve/cve-2014-8272/files/cve-2014-8272.py": {
+    "sha256": "b4ec1ad58b3891f9d7363ec651f727d4b1458d431e2577b637ab82dbe74153c7",
+    "source": "https://www.exploit-db.com/download/35770",
+    "version": "EDB-ID 35770",
+    "licence": "none stated",
+    "note": "The source has CRLF line endings; with LF the content is identical"
+  },
+  "content/cve/cve-2017-8917/files/joomblah.py": {
+    "sha256": "a7c83c519a0d8ce13296af60dd666ea5b175329436b815a821b41e6461bf5c82",
+    "source": "https://raw.githubusercontent.com/stefanlucas/Exploit-Joomla/686e2ce5e6bdd3874d446cca0fc4c802ff3f98fc/joomblah.py",
+    "version": "686e2ce (2017-11-20)",
+    "licence": "none stated"
+  },
+  "content/cve/cve-2018-10933/files/cve-2018-10933.py": {
+    "sha256": "8386a59a7bf2f4d7bd25a4aad703a6c74c2b934eb13510a69fa711cfb8583d85",
+    "source": "https://gist.githubusercontent.com/mgeeky/a7271536b1d815acfb8060fd8b65bd5d/raw/61fe4992232b630107dea4d8fc412aa732bf9ec8/cve-2018-10993.py",
+    "version": "gist revision d4425b8 (2018-12-04)",
+    "licence": "none stated",
+    "note": "The source has a typing error in the file name"
+  },
+  "content/cve/cve-2019-5392/files/cve-2019-5392.py": {
+    "sha256": "90651bb18733d8d98ce36bfeaa9b6860dd3bf4cd1ae0f927a5b73bf8808609c7",
+    "source": "https://gitlab.com/exploit-database/exploitdb/-/raw/36c084c3515aafced3ecc881ecf0f80f88cc4e28/exploits/watchos/remote/47408.py",
+    "version": "EDB-ID 47408",
+    "licence": "none stated"
+  },
+  "content/cve/cve-2020-1472/files/printerbug.py": {
+    "sha256": "a2d824380c4b2fa48bf78a12e815dbffd8d254d90f2ef1959b28ba86988f040c",
+    "source": "https://raw.githubusercontent.com/dirkjanm/krbrelayx/a4666bf584cc3b0d6fece99779f2c3f31e81d3c3/printerbug.py",
+    "version": "commit a4666bf (2020-07-16)",
+    "licence": "MIT"
+  },
+  "content/cve/cve-2021-26855/files/http-vuln-cve2021-26855.nse": {
+    "sha256": "d3aa1c88559cc79add7239de01ccbb2f6103a86f328280796ac471aa36b6c3c3",
+    "source": "https://raw.githubusercontent.com/microsoft/CSS-Exchange/eda4b387f8cd0f471496b89f0ab7b4ca642db2fd/Security/http-vuln-cve2021-26855.nse",
+    "version": "eda4b38 (2021-03-07)",
+    "licence": "MIT"
+  },
+  "content/cve/cve-2021-4034/files/PwnKit": {
+    "sha256": "66f75c49a8283ad62fa577a9a0d442df6469850cabed347b428f65b837584c5a",
+    "source": "unknown",
+    "version": "commit f1728c9 (2022-01-27)",
+    "licence": "MIT",
+    "note": "Private build of https://github.com/ly4k/PwnKit; the code and data are the same as in the published binary, but this copy still has its symbol table"
+  },
+  "content/cve/cve-2022-0847/files/dirtypipez.c": {
+    "sha256": "44262ab3768be866c82db53cba7e634a5b287da959ebcdbd737a8736cc521929",
+    "source": "https://web.archive.org/web/20220308003955id_/https://haxx.in/files/dirtypipez.c",
+    "version": "2022-03-08",
+    "licence": "GPL-2.0",
+    "note": "The source has one more newline at the end; the rest is identical"
+  },
+  "content/stuff/handylinks/files/copy-site.zip": {
+    "sha256": "babc60d56f691372ba2d41f0dac4d1870393d2d7bcc80be5828795bc2582941c",
+    "source": "unknown",
+    "version": "2021-02-03",
+    "licence": "MIT",
+    "note": "Private copy of the site https://rmusser.net/docs/; 93 of its 121 files match copies in the Web Archive"
+  },
+  "content/tools/apple-macos/checkra1n/files/checkra1n-0.12.4": {
+    "sha256": "dac9968939ea6e6bfbdedeb41d7e2579c4711dc2c5083f91dced66ca397dc51d",
+    "source": "https://assets.checkra.in/downloads/linux/cli/x86_64/dac9968939ea6e6bfbdedeb41d7e2579c4711dc2c5083f91dced66ca397dc51d/checkra1n",
+    "version": "0.12.4 beta (Linux CLI x86_64)",
+    "licence": "none stated"
+  },
+  "content/tools/apple-macos/xld/files/xld-20210101.dmg": {
+    "sha256": "2fa9aa8035fc2713fe410fb835b0df9eeaae91593e550265b4226f836009d009",
+    "source": "https://downloads.sourceforge.net/project/xld/xld-20210101.dmg",
+    "version": "20210101",
+    "licence": "OSL-3.0"
+  },
+  "content/tools/forensics/stegsolve/files/stegsolve.jar": {
+    "sha256": "007b49606678f39962edadb875e5ae4ac588ea0588c51deefcde3c8dc4fae55a",
+    "source": "https://web.archive.org/web/20130104120022id_/http://www.caesum.com:80/handbook/Stegsolve.jar",
+    "version": "1.3 (built 2011-05-19)",
+    "licence": "Freeware, may be modified"
+  },
+  "content/tools/framework/adguard-home/files/template.zip": {
+    "sha256": "3f4098d9cacaeda895406ce16e0f6133debfd24724dc0a0e788a26e0a1c2ff8f",
+    "source": "unknown",
+    "version": "blocking-pages 1.2.2",
+    "licence": "Proprietary (AdGuard), according to the file itself",
+    "note": "One HTML page from the AdGuard blocking pages; no public copy was found"
+  },
+  "content/tools/framework/adrecon/files/ADRecon-Report-20231029162358.zip": {
+    "sha256": "5c2222cdc8e6ea35649d6a5f9ba82c5fb982be7321793c40ab557a3b2cd33c8a",
+    "source": "own",
+    "version": "2023-10-29",
+    "licence": "GPL-3.0",
+    "note": "Output of an ADRecon run in the lab, without Excel"
+  },
+  "content/tools/framework/adrecon/files/ADRecon-Report-20231029164038.zip": {
+    "sha256": "1c22ae8678817f2048e9e6829c68d2686deb877c3b428ada3cb71820eaab29e9",
+    "source": "own",
+    "version": "2023-10-29",
+    "licence": "GPL-3.0",
+    "note": "Output of an ADRecon run in the lab, with Excel"
+  },
+  "content/tools/framework/badblood/files/Offsec_nl_20220205211435_BloodHound.zip": {
+    "sha256": "1dfd1f7054e94598cf61e11c93e807f7c95958f43fffbaa65115e426495d1e36",
+    "source": "own",
+    "version": "2022-02-05",
+    "licence": "GPL-3.0",
+    "note": "BloodHound data of the lab domain after running BadBlood"
+  },
+  "content/tools/framework/bloodhound/files/SampleDataset_Offsec_nl_20220815_BloodHound_v4.1.zip": {
+    "sha256": "46eddf5461afaf30ed7ad370da894f6b454a7251441888010b2cbb12d492e892",
+    "source": "own",
+    "version": "2022-08-15",
+    "licence": "GPL-3.0",
+    "note": "BloodHound 4.1 data of the lab domain"
+  },
+  "content/tools/framework/bloodhound/files/SampleDataset_Offsec_nl_20220815_BloodHound_v4.2.zip": {
+    "sha256": "8c04da2c8bb260a991a7e9499ad406d4256bd31df99a925c67fe756b32f79c4b",
+    "source": "own",
+    "version": "2022-08-15",
+    "licence": "GPL-3.0",
+    "note": "BloodHound 4.2 data of the lab domain"
+  },
+  "content/tools/framework/bloodhoundpy/files/20220210132706_bloodhound.zip": {
+    "sha256": "75f2b0b04bd507337584a116a9926a14554d432d96d7ed5158d12f09dadb36ae",
+    "source": "own",
+    "version": "2022-02-10",
+    "licence": "GPL-3.0",
+    "note": "Output of a BloodHound.py run in the lab"
+  },
+  "content/tools/framework/impacket/secretsdump-py/files/NTDS.DIT-SYSTEM.zip": {
+    "sha256": "98c71fc860704bed148ecbcd2b02b01fdf03410ce052af42311077e4421215df",
+    "source": "own",
+    "version": "unknown",
+    "licence": "GPL-3.0",
+    "note": "NTDS.dit and SYSTEM hive of the lab domain"
+  },
+  "content/tools/framework/impacket/secretsdump-py/files/SAM-SYSTEM.zip": {
+    "sha256": "f2568fd1169f830502bfbbf45f73d4186f612d31160ad6a21f182caa70caeb09",
+    "source": "own",
+    "version": "unknown",
+    "licence": "GPL-3.0",
+    "note": "SAM and SYSTEM hives of a lab machine"
+  },
+  "content/tools/framework/ldeep/cache/files/ldeep.tar.gz": {
+    "sha256": "8f056ffe12b20a6569a6d24b2c73c49e9b83c1ea514d96563637fed7820b494c",
+    "source": "own",
+    "version": "unknown",
+    "licence": "GPL-3.0",
+    "note": "Output of an ldeep run in the lab"
+  },
+  "content/tools/framework/lsassy/files/Dumpert.dll": {
+    "sha256": "c418d814341df618ef8b1c6e994057fd97f7bd868a9ea736e49cc0b0f45f81a1",
+    "source": "unknown",
+    "version": "unknown",
+    "licence": "none stated",
+    "note": "Private debug build of https://github.com/outflanknl/Dumpert, which publishes source code only"
+  },
+  "content/tools/framework/lsassy/files/Dumpert.exe": {
+    "sha256": "1bb18a6b222849edce87222b7d59facf0e68724753ae109953fdeeb361328096",
+    "source": "unknown",
+    "version": "unknown",
+    "licence": "none stated",
+    "note": "Private debug build of https://github.com/outflanknl/Dumpert, which publishes source code only"
+  },
+  "content/tools/framework/pingcastle/files/ad_hc_offsec.nl.zip": {
+    "sha256": "88a153e8386d5bbfa73f630cd9d5905db2f94eecab9d6e071f8a1ed8893b4fff",
+    "source": "own",
+    "version": "PingCastle report, April 2023",
+    "licence": "GPL-3.0",
+    "note": "Report of a PingCastle run in the lab"
+  },
+  "content/tools/framework/projectdiscovery/httpx/files/httpx-output.zip": {
+    "sha256": "46a2807dac3bf99950bb2cc130cca09b7d592e6d0d11016ee5aeb0ce23143aaf",
+    "source": "own",
+    "version": "unknown",
+    "licence": "GPL-3.0",
+    "note": "Output of the httpx run shown on the page"
+  },
+  "content/tools/hash-cracking/fcrackzip/files/archive.zip": {
+    "sha256": "24b98289b85e01cdf40329582e8ca1c99487819c8fcd3197ba90e23095652058",
+    "source": "own",
+    "version": "unknown",
+    "licence": "GPL-3.0",
+    "note": "Password-protected example with one text file"
+  },
+  "content/tools/networking/nmap/files/nmap-dns-update.zip": {
+    "sha256": "1e452e064e5143e165b2b9f620b4e80291770e4e575c9b2a8334bb881c188886",
+    "source": "unknown",
+    "version": "commit fdbb0f7 (2019-07-08)",
+    "licence": "Same as Nmap",
+    "note": "Two scripts based on dns-update.nse from Nmap, from a GitHub repository named nmap-dns-update that could not be found"
+  },
+  "content/tools/networking/nmap/files/winrm.nse": {
+    "sha256": "af6580e245e670ec6aa57faa38e93a3324a705fe5bfbedd9801192d30661e398",
+    "source": "https://raw.githubusercontent.com/RicterZ/My-NSE-Scripts/c4fa6f4b2b00755f7d107eb273d65bf4dd12842b/scripts/winrm.nse",
+    "version": "commit c4fa6f4 (2019-08-03)",
+    "licence": "Apache-2.0"
+  },
+  "content/tools/networking/silentlistener/files/SilentListener.py": {
+    "sha256": "fec43d9414723d54132a344d24d305e0c0388a8f3a73d52f343f0d18734cab4c",
+    "source": "https://gist.githubusercontent.com/Dfte/9cfeb87892557fd098de78f68b1b1390/raw/a9a3d9cb5867ad95e565116c83817e10c75574a6/SilentListener.py",
+    "version": "gist revision a9a3d9c (2024-09-27)",
+    "licence": "none stated"
+  },
+  "content/tools/osint/bbot/files/bbot-offsec.nl.zip": {
+    "sha256": "45a470b61828a1738f2705593d23bc56949715756348d1a05614a3c06a59160b",
+    "source": "own",
+    "version": "2023-06-18",
+    "licence": "GPL-3.0",
+    "note": "Output of the BBOT scan shown on the page"
+  },
+  "content/tools/osint/shodan/files/favicon.py": {
+    "sha256": "577091845bd8c032e97c60612164c014e8d2db0fa422227553d98bc000ddc17f",
+    "source": "unknown",
+    "version": "unknown",
+    "licence": "unknown",
+    "note": "Variation on a widely shared script; no identical public copy was found"
+  },
+  "content/tools/osint/twofi/files/twofi_1.0.tar.bz2": {
+    "sha256": "0c90cbc73e61c47257ec3e7ab2c73b3cdc8f4a7a4b673175744e530a59f9de07",
+    "source": "https://web.archive.org/web/20150806025816id_/https://digi.ninja/files/twofi_1.0.tar.bz2",
+    "version": "1.0",
+    "licence": "CC-BY-SA-2.0-UK"
+  },
+  "content/tools/osint/twofi/files/twofi_2.0-beta.tar.bz2": {
+    "sha256": "e94f095c2d85999f4f8330a4b47d5b524a7e32202dba388ce306c856a6883a72",
+    "source": "https://web.archive.org/web/20221218204409id_/https://digi.ninja/files/twofi_2.0-beta.tar.bz2",
+    "version": "2.0-beta",
+    "licence": "CC-BY-SA-2.0-UK"
+  },
+  "content/tools/other/chntpw/files/cd140201.zip": {
+    "sha256": "c88d86aee55b31827ab4782d05bd44922276955909c43c69f0fb15377cc64374",
+    "source": "https://pogostick.net/~pnh/ntpasswd/cd140201.zip",
+    "version": "140201",
+    "licence": "GPL-2.0"
+  },
+  "content/tools/other/chntpw/files/usb140201.zip": {
+    "sha256": "c9598fe89c9f4ca470ce47b556fea6289b05b1850c629c2c2f51f2efc995247c",
+    "source": "https://pogostick.net/~pnh/ntpasswd/usb140201.zip",
+    "version": "140201 (2014-02-01)",
+    "licence": "GPL-2.0"
+  },
+  "content/tools/other/gosecretsdump/files/NTDS.DIT-SYSTEM.zip": {
+    "sha256": "b2382aec8ef5e0b7465789815e64bbe665b6099c9f1eac2eeab61b3595d0a109",
+    "source": "own",
+    "version": "unknown",
+    "licence": "GPL-3.0",
+    "note": "NTDS.dit and SYSTEM hive of the lab domain"
+  },
+  "content/tools/other/gpprefdecrypt/files/gpprefdecrypt.py": {
+    "sha256": "408fec7a0cb18c32021398e9238ff17035a6d5becd5ea4f537f401b9b3c8b37c",
+    "source": "https://raw.githubusercontent.com/reider-roque/pentest-tools/e973cdcac345d301cd398c3413bc9fb68ff60fb9/password-cracking/gpprefdecrypt/gpprefdecrypt.py",
+    "version": "commit e973cdc (2015-06-20)",
+    "licence": "none stated"
+  },
+  "content/tools/other/keefarce/files/KeeFarce.zip": {
+    "sha256": "81be0ecc0fefdaf7b4ee2134e454c9d3420ab604306979b4e8ee952e29900cee",
+    "source": "https://github.com/denandz/KeeFarce/archive/refs/heads/master.zip",
+    "version": "commit 5276c92 (2015-11-17)",
+    "licence": "BSD-3-Clause"
+  },
+  "content/tools/other/ldap-monitor/files/SharpLDAPmonitor.exe": {
+    "sha256": "09731743edc2a34d262f37f8077edc4b44b7677678982a251c52e6084fa239ba",
+    "source": "https://github.com/p0dalirius/LDAPmonitor/releases/download/1.2/SharpLDAPmonitor.exe",
+    "version": "1.2",
+    "licence": "GPL-3.0"
+  },
+  "content/tools/other/ldap-monitor/files/psLDAPmonitor.ps1": {
+    "sha256": "0e1da046c49f6b6232d894db9598fb0575838a580567c2e6eac7c3ce8984b6d7",
+    "source": "https://raw.githubusercontent.com/p0dalirius/LDAPmonitor/acb10d57a5d6e744b54dc600e3008393822e4880/powershell/psLDAPmonitor.ps1",
+    "version": "1.2",
+    "licence": "GPL-3.0"
+  },
+  "content/tools/other/ldap-monitor/files/pyLDAPmonitor.py": {
+    "sha256": "939e80fd17e31da14ba03a68f3364f77c54319243b5dac793715aef36ceb0d98",
+    "source": "https://raw.githubusercontent.com/p0dalirius/LDAPmonitor/c1878283e2003081ec61e202ccb93249c74d9f58/python/pyLDAPmonitor.py",
+    "version": "commit c187828 (2021-10-18)",
+    "licence": "GPL-3.0"
+  },
+  "content/tools/other/ldapdomaindump/files/highpriv-filter.sh": {
+    "sha256": "fe4b4e89d212d66daa3afedae930666454ac75c418dfbdc347bc63f5b26517b7",
+    "source": "own",
+    "version": "unknown",
+    "licence": "GPL-3.0",
+    "note": "Helper script for LDAPDomainDump output"
+  },
+  "content/tools/other/ldapdomaindump/files/ldapdomaindump.tar.gz": {
+    "sha256": "4bf456b1b438c889702063426a338251374eb9a0edaf59f0e7b86a66e73a26ff",
+    "source": "own",
+    "version": "unknown",
+    "licence": "GPL-3.0",
+    "note": "Output of an LDAPDomainDump run in the lab"
+  },
+  "content/tools/other/nmap-converter/files/kb-offsec-nl.xls": {
+    "sha256": "ff4da87fd8a48772b801be2c18aacbef8f108a35b9447e663460657af09075e8",
+    "source": "own",
+    "version": "unknown",
+    "licence": "GPL-3.0",
+    "note": "Output of the nmap-converter run shown on the page"
+  },
+  "content/tools/other/pulseversionchecker/files/pulseversionchecker.py": {
+    "sha256": "02df77c3f955e5bf8b8d70b38c1e85fba1061544db1f6f7dd09bfdb5ebf02a93",
+    "source": "https://gist.github.com/rxwx/d07495f790d62029b12065c38ac2a86a#gistcomment-3715940",
+    "version": "2021-04-22",
+    "licence": "none stated",
+    "note": "Code block in a comment on the gist; the hash is of that text with LF line endings"
+  },
+  "content/tools/other/zsh/files/kb.zsh-theme": {
+    "sha256": "2bd9119e7cb349c311a2784add1927b953433cc874935df730ef904550a7950e",
+    "source": "own",
+    "version": "unknown",
+    "licence": "MIT",
+    "note": "Based on the bira theme of https://github.com/ohmyzsh/ohmyzsh"
+  },
+  "content/tools/techniques/backupoperatortoda/files/BackupOperatorToDA_release.exe": {
+    "sha256": "85946174ed7c41ffb561ac18a3d251d555051c447ae067c5287d437589152145",
+    "source": "unknown",
+    "version": "unknown",
+    "licence": "none stated",
+    "note": "Private build of https://github.com/mpgn/BackupOperatorToDA, which publishes source code only"
+  },
+  "content/tools/techniques/krbrelayup/files/KrbRelayUp.exe": {
+    "sha256": "a84d2731983b2f9765bdc2048d1108aa69c7d926bbb57a6cea60de7d3002de1b",
+    "source": "unknown",
+    "version": "probably commit caaf208 (2022-05-26)",
+    "licence": "none stated",
+    "note": "Private build of https://github.com/Dec0ne/KrbRelayUp, which publishes source code only"
+  },
+  "content/tools/techniques/ntds-dump/files/NTDS.DIT-SYSTEM.zip": {
+    "sha256": "b2382aec8ef5e0b7465789815e64bbe665b6099c9f1eac2eeab61b3595d0a109",
+    "source": "own",
+    "version": "unknown",
+    "licence": "GPL-3.0",
+    "note": "NTDS.dit and SYSTEM hive of the lab domain"
+  },
+  "content/tools/techniques/ntds-dump/files/shadowcopyview-x64.zip": {
+    "sha256": "93446b998531eb7366740d113a37620a65953d6f1ae265d95b927502d1e69ded",
+    "source": "https://web.archive.org/web/20201101020324id_/https://www.nirsoft.net/utils/shadowcopyview-x64.zip",
+    "version": "1.15 (64-bit)",
+    "licence": "Freeware (NirSoft)"
+  },
+  "content/tools/techniques/ntds-dump/files/shadowcopyview.zip": {
+    "sha256": "d588d7e13d5d0df3e184dc6c66e3dffc0eebe045a0a3f49db5fcce04665e6d65",
+    "source": "https://web.archive.org/web/20201101020342id_/https://www.nirsoft.net/utils/shadowcopyview.zip",
+    "version": "1.15 (32-bit)",
+    "licence": "Freeware (NirSoft)"
+  },
+  "content/tools/techniques/printspoofer/files/PrintSpoofer32.exe": {
+    "sha256": "47c9eff8142490a2c341701aab7aaebc355eed1540eed534a8317dd1e65614b2",
+    "source": "https://github.com/itm4n/PrintSpoofer/releases/download/v1.0/PrintSpoofer32.exe",
+    "version": "v1.0",
+    "licence": "none stated"
+  },
+  "content/tools/techniques/printspoofer/files/PrintSpoofer64.exe": {
+    "sha256": "8524fbc0d73e711e69d60c64f1f1b7bef35c986705880643dd4d5e17779e586d",
+    "source": "https://github.com/itm4n/PrintSpoofer/releases/download/v1.0/PrintSpoofer64.exe",
+    "version": "v1.0",
+    "licence": "none stated"
+  },
+  "content/tools/windows/adcollector/files/ADCollector.exe": {
+    "sha256": "b5afd4020fea6e155c7d56a1252251cfafbf4e589ac41aa3743153f33dc64361",
+    "source": "unknown",
+    "version": "2.1.1 (built 2021-10-14)",
+    "licence": "BSD-3-Clause",
+    "note": "Obfuscated private build of https://github.com/dev-2null/ADCollector; the project publishes no builds. Only the text strings were compared with the source, not the code"
+  },
+  "content/tools/windows/adcollector/files/ADCollector_obfuscated.exe": {
+    "sha256": "28237f5737edb123a9b635a04c17e842e277ed2574769effee5427e66eba14d0",
+    "source": "unknown",
+    "version": "unknown",
+    "licence": "BSD-3-Clause",
+    "note": "Obfuscated private build of https://github.com/dev-2null/ADCollector"
+  },
+  "content/tools/windows/adsearch/files/ADSearch.exe": {
+    "sha256": "9e4bc085a0a9627a24740fba4cb8bc39d1357bfb0429e57dcda6212b25c1c47f",
+    "source": "unknown",
+    "version": "1.0.0.0",
+    "licence": "none stated",
+    "note": "Private build of https://github.com/tomcarver16/ADSearch, which publishes source code only"
+  },
+  "content/tools/windows/cain/files/WinPcap_4_1_3.exe": {
+    "sha256": "fc4623b113a1f603c0d9ad5f83130bd6de1c62b973be9892305132389c8588de",
+    "source": "https://www.winpcap.org/install/bin/WinPcap_4_1_3.exe",
+    "version": "4.1.3 (file version 4.1.0.2980)",
+    "licence": "BSD-3-Clause"
+  },
+  "content/tools/windows/cain/files/cain-setup-v4.9.56.exe": {
+    "sha256": "f98bc99cb8160d4e7f19fb76410ca4fab37c3d3dbfef6123b54c6c78d0be174c",
+    "source": "https://web.archive.org/web/20140709102026id_/http://www.oxid.it/downloads/ca_setup.exe",
+    "version": "4.9.56",
+    "licence": "Proprietary (oxid.it), terms not checked"
+  },
+  "content/tools/windows/cffexplorer/files/CFF_Explorer.zip": {
+    "sha256": "8e72bcb9c6e83f188f4a259ad039ed3cc37cdf2c3ea12b00f0df8d8b67e96d96",
+    "source": "https://ntcore.com/files/CFF_Explorer.zip",
+    "version": "Explorer Suite III (2012-11-18)",
+    "licence": "Freeware"
+  },
+  "content/tools/windows/cffexplorer/files/ExplorerSuite.zip": {
+    "sha256": "655b94716e87c58945a81419218a9b00b505bf033e84764f96dd44f438a0d2e8",
+    "source": "https://ntcore.com/files/ExplorerSuite.exe",
+    "version": "III (2012-11-18)",
+    "licence": "Freeware",
+    "note": "Zipped for this site; ExplorerSuite.exe inside is identical to the source"
+  },
+  "content/tools/windows/dnsbench/files/DNSBench_21042019.exe": {
+    "sha256": "a9bc505f668a6af598681a0eb1be64b484d869a48b5991107827a9f0052cff45",
+    "source": "https://web.archive.org/web/20190617023904id_/https://www.grc.com/files/dnsbench.exe",
+    "version": "1.3.6668.0",
+    "licence": "Freeware"
+  },
+  "content/tools/windows/explorerplusplus/files/explorer++_1.3.5_x64.zip": {
+    "sha256": "24f09076d2cef6d8f20394c1b17685871c077b957a1fe76ba83ad1b07830775e",
+    "source": "https://download.explorerplusplus.com/stable/1.3.5/explorerpp_x64.zip",
+    "version": "1.3.5",
+    "licence": "GPL-3.0"
+  },
+  "content/tools/windows/explorerplusplus/files/explorer++_1.3.5_x86.zip": {
+    "sha256": "575ac27046fcc685ee6009964d031d4cb30c0292699c54df300bd1bf93e922df",
+    "source": "https://explorerplusplus.com/software/explorer++_1.3.5_x86.zip",
+    "version": "1.3.5",
+    "licence": "GPL-3.0"
+  },
+  "content/tools/windows/grouper2/files/welkom123.zip": {
+    "sha256": "833ea33e17c019e6a32b001082d9cc0d916dd0064ac1df2a9d28169f1b3bb396",
+    "source": "unknown",
+    "version": "unknown",
+    "licence": "unknown",
+    "note": "Obfuscated private build of Grouper2 (https://github.com/l0ss/Grouper2); there is no public copy to compare with"
+  },
+  "content/tools/windows/hdtune/files/hdtunepro_575_trial.exe": {
+    "sha256": "2ec24e6084a1da51bf5e19ad9fbe5ef564dd9cd77ad778714af6d2e8637f1ff4",
+    "source": "https://www.hdtune.com/files/hdtunepro_575_trial.exe",
+    "version": "5.75",
+    "licence": "Proprietary (trial version)"
+  },
+  "content/tools/windows/inssider/files/inSSIDer.zip": {
+    "sha256": "43c62ca26c99f9db71d239712a704d21ca0dbb27fa646e52f076ae594bc84dcb",
+    "source": "https://web.archive.org/web/20140215231238id_/http://files.metageek.net/downloads/inSSIDer-installer.msi",
+    "version": "3.1.2.1",
+    "licence": "Proprietary (MetaGeek)",
+    "note": "Zipped for this site; the MSI inside is identical to the source"
+  },
+  "content/tools/windows/minidump/files/MiniDump.exe": {
+    "sha256": "a6fdac3afa739c575d8fd6b72fc0876c4b31f0a737fb8de4763436451fddefe0",
+    "source": "unknown",
+    "version": "unknown",
+    "licence": "none stated",
+    "note": "Private build of https://github.com/cube0x0/MiniDump under another assembly name. Only the text strings were compared, with bin/Release/Minidump.exe from commit a753a43, not the code"
+  },
+  "content/tools/windows/mp3tag/files/mp3tagv300setup.exe": {
+    "sha256": "9d2a9c680f9e0c1e0eda17d138ed766f239931c4adfd7b7cf722802a25b1b310",
+    "source": "https://download.mp3tag.de/versions/mp3tagv300setup.exe",
+    "version": "3.00",
+    "licence": "Freeware (Mp3tag), only as the original setup file"
+  },
+  "content/tools/windows/mp3tag/files/mp3tagv302setup.exe": {
+    "sha256": "059cb10ad1a7ed163f84d851c60ef612479f58c02b10f9d85bc619ec0a275650",
+    "source": "https://web.archive.org/web/20200714034647id_/https://download.mp3tag.de/mp3tagv302setup.exe",
+    "version": "3.02",
+    "licence": "Freeware (Mp3tag), only as the original setup file"
+  },
+  "content/tools/windows/mp3tag/files/mp3tagv307setup.exe": {
+    "sha256": "d00a038a7e79a67116907748c8fec877f54348007766dd52b3522fdc7afbd949",
+    "source": "https://web.archive.org/web/20210521174947id_/https://download.mp3tag.de/mp3tagv307setup.exe",
+    "version": "3.07",
+    "licence": "Freeware (Mp3tag), only as the original setup file"
+  },
+  "content/tools/windows/mp3tag/files/mp3tagv319-x64-setup.exe": {
+    "sha256": "7908e12068075a8f39a2500ee23de1268ea66947379d6c807a4e5c7f5b0627e2",
+    "source": "https://download.mp3tag.de/versions/mp3tagv319-x64-setup.exe",
+    "version": "3.19",
+    "licence": "Freeware (Mp3tag), only as the original setup file"
+  },
+  "content/tools/windows/mp3tag/files/mp3tagv319setup.exe": {
+    "sha256": "033835d4a5e5af7ab872c58ce2dd8b0d719c5160e679e0f868bf4430f77f13e8",
+    "source": "https://download.mp3tag.de/versions/mp3tagv319setup.exe",
+    "version": "3.19",
+    "licence": "Freeware (Mp3tag), only as the original setup file"
+  },
+  "content/tools/windows/plink/files/plink-0.78.exe": {
+    "sha256": "4d818fac898da5451ecde24573f895eb9cb08c3773fc4f16cea01db2a2d123aa",
+    "source": "https://the.earth.li/~sgtatham/putty/0.78/w64/putty-64bit-0.78-installer.msi",
+    "member": "putty.cab/Plink_File",
+    "version": "0.78",
+    "licence": "MIT"
+  },
+  "content/tools/windows/powercat/files/powercat.ps1": {
+    "sha256": "c55672b5d2963969abe045fe75db52069d0300691d4f1f5923afeadf5353b9d2",
+    "source": "https://raw.githubusercontent.com/besimorhino/powercat/4bea00079084c7dbc52105ce5b5988b036821c92/powercat.ps1",
+    "version": "commit 4bea000 (2020-07-27)",
+    "licence": "Apache-2.0"
+  },
+  "content/tools/windows/seatbelt/files/Seatbelt-v1_1_1-clean.zip": {
+    "sha256": "91cfdc417883bfc3749dc769281e82337b3d93dfb073f1bdd2466ee77e48905d",
+    "source": "unknown",
+    "version": "1.1.1 (built 2021-04-15)",
+    "licence": "BSD-3-Clause",
+    "note": "Private build of https://github.com/GhostPack/Seatbelt; the project publishes no builds and the code was not compared with the source"
+  },
+  "content/tools/windows/seatbelt/files/Seatbelt-v1_1_1-little-obfuscated.zip": {
+    "sha256": "4782714255ae6df32ad0042b384835f43950a38cfbebee8868bb186dbe8da8bb",
+    "source": "unknown",
+    "version": "1.1.1",
+    "licence": "BSD-3-Clause",
+    "note": "Obfuscated private build of https://github.com/GhostPack/Seatbelt"
+  },
+  "content/tools/windows/w10privacy/files/W10Privacy_3.7.0.8.zip": {
+    "sha256": "acd13b182063e7640604111d516f4ba78f123a603b675511f9d851587a4ca6c0",
+    "source": "https://web.archive.org/web/20210709135348id_/https://sf91b3285d9193eec.jimcontent.com/download/version/1607357466/module/12302828636/name/W10Privacy.zip",
+    "version": "3.7.0.8",
+    "licence": "none stated"
+  },
+  "content/tools/windows/winaero-tweaker/files/winaerotweaker-1.31.0.0.zip": {
+    "sha256": "175604c25b8650a83e0a0b42031172fc38e5c1bbdce17d48ca0964ef2f2f6a7d",
+    "source": "unknown",
+    "version": "1.31.0.0",
+    "licence": "Proprietary (Winaero)",
+    "note": "The Chocolatey package for 1.31.0.0 lists the same hash; https://winaero.com/winaero-tweaker/ only offers the newest version"
+  },
+  "content/tools/windows/xirrus-wifi-inspector/files/Xirrus-Wi-Fi-Inspector-v2.zip": {
+    "sha256": "2057609f694f650cf3591fd9c5a6c2182ff2dcd151914f6d3492de887c557105",
+    "source": "unknown",
+    "version": "2.0 (files dated 2016-08-30)",
+    "licence": "unknown",
+    "note": "The vendor no longer offers this program and no identical copy was found; the installers in the archive are not signed"
+  }
+}

@@ -1,5 +1,5 @@
 #!/bin/bash
-GROUPLIST=("Domain Admins" "Enterprise Admins" "Administrators" "Schema Admins" "Backup Operators" "Account Operators" "DNS Admins")
+GROUPLIST=("Domain Admins" "Enterprise Admins" "Administrators" "Schema Admins" "Backup Operators" "Account Operators" "DnsAdmins")
 for GROUP in ${!GROUPLIST[*]}
 do
     printf "%s\n" "${GROUPLIST[$GROUP]} contains:"

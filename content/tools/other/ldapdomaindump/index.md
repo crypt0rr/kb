@@ -102,9 +102,9 @@ cat domain_users.grep | grep -v ACCOUNT_DISABLED | awk -F ';' '{print $3}'
 
 ### Script to filter (enabled) high privilege users
 
-Requires 'domain_users.grep' file
+Run this script in the folder with the `domain_users.grep` file, from a dump made with `-d ';'`.
 
-{{< gist crypt0rr 29ed56a74c73f95f2ba0b99f1b675c1c >}}
+{{%resources title="Script" fa_icon_class="far fa-file-code" pattern=".*(sh)"/%}}
 
 ### Filter Description field
 
@@ -147,7 +147,7 @@ grep -w 'Backup Operators' domain_users.grep | grep -v ACCOUNT_DISABLED | awk -F
 ```
 
 ```plain
-grep -w 'DNS Admins' domain_users.grep | grep -v ACCOUNT_DISABLED | awk -F ';' '{print $3}'
+grep -w 'DnsAdmins' domain_users.grep | grep -v ACCOUNT_DISABLED | awk -F ';' '{print $3}'
 ```
 
 ```plain

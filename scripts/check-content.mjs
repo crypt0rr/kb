@@ -6,6 +6,7 @@ import {
   ignoredContentDirectories,
   ignoredContentFiles,
   isIgnoredContentPath,
+  isPortableName,
   isPrivateContentPath
 } from "../src/lib/content-paths.mjs";
 import { isValidDateValue } from "../src/lib/date.mjs";
@@ -19,6 +20,7 @@ import {
   parseGistReference,
   resourceDirectory
 } from "../src/lib/shortcodes.mjs";
+import { checkDownloadSources, sourcesPath } from "./download-sources.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content");
@@ -52,7 +54,10 @@ const reportedMetadataErrors = new Set();
 const flagged = new Map();
 const resourcePatterns = new Map();
 const policy = await readPolicy();
-const allowedAssetWarningMatchers = (policy.allowedAssetWarnings ?? []).map(globToRegExp);
+const allowedAssetWarnings = (policy.allowedAssetWarnings ?? []).map((entry) => ({
+  matcher: globToRegExp(entry.path),
+  reason: entry.reason
+}));
 
 await walk(contentDir);
 await parsePages();
@@ -61,6 +66,7 @@ validateRefsAndShortcodes();
 validateExternalMedia();
 validateAssets();
 await printAssetSummary();
+await validateDownloadSources();
 
 if (allowedWarnings.length) {
   console.warn(`${allowedWarnings.length} allowed asset warning(s)`);
@@ -86,6 +92,13 @@ async function walk(dir) {
     const relative = slash(path.relative(contentDir, absolute));
     if (isIgnoredContentPath(relative, { directory: entry.isDirectory() })) {
       continue;
+    }
+
+    // Backslashes would otherwise turn into folders in the asset manifest.
+    if (!isPortableName(entry.name)) {
+      errors.push(
+        `content/${relative}: Windows cannot store the name ${JSON.stringify(entry.name)}; avoid <>:"|?*\\, control characters, reserved names, and a trailing dot or space`
+      );
     }
 
     if (entry.isDirectory()) {
@@ -379,6 +392,12 @@ function validateAssets() {
     const entryName = path.basename(file);
     const extension = path.extname(entryName).toLowerCase();
 
+    if (extension === ".html" || extension === ".htm") {
+      errors.push(
+        `${relative}: the site's Content-Security-Policy blocks inline scripts and styles in published HTML; offer it as a zip`
+      );
+    }
+
     if (reportedExtensions.has(extension)) {
       const files = flagged.get(extension) ?? [];
       files.push(relative);
@@ -432,10 +451,19 @@ async function printAssetSummary() {
   }
 }
 
+async function validateDownloadSources() {
+  const result = await checkDownloadSources(root, contentFiles);
+  errors.push(...result.errors);
+  console.log(
+    `${result.total} download(s) checked against ${sourcesPath}, ${result.unknown.length} with an unknown source`
+  );
+}
+
 function reportAssetFinding(relative, reason) {
   const message = `${relative}: ${reason}`;
-  if (allowedAssetWarningMatchers.some((regex) => regex.test(relative))) {
-    allowedWarnings.push(message);
+  const allowed = allowedAssetWarnings.find((entry) => entry.matcher.test(relative));
+  if (allowed) {
+    allowedWarnings.push(`${message} (${allowed.reason})`);
     return;
   }
 
@@ -460,10 +488,12 @@ async function readPolicy() {
       return {};
     }
     if (
-      !parsed.allowedAssetWarnings.every((item) => typeof item === "string" && item.trim())
+      !parsed.allowedAssetWarnings.every((item) =>
+        [item?.path, item?.reason].every((value) => typeof value === "string" && value.trim())
+      )
     ) {
       errors.push(
-        "scripts/content-policy.json: allowedAssetWarnings entries must be non-empty strings"
+        "scripts/content-policy.json: allowedAssetWarnings entries need a non-empty path and reason"
       );
       return {};
     }
