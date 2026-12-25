@@ -356,6 +356,9 @@ the pages:
 
 2. Review each page: check that commands, versions, links, and advisories are
    still accurate, and fix what is not.
+   Give multi-line commands and PowerShell blocks a language label such as
+   `bash`, `powershell` or `shell`. Leave single commands and tool output
+   `plain`.
 
 3. Record the review:
 
