@@ -341,6 +341,11 @@ Content pages may optionally define `lastReviewed` (`YYYY-MM-DD`), `status`
 strings). These fields power freshness and compatibility hints without being
 required for existing pages.
 
+A page shows its `date` as "Added" and its `lastReviewed` as "Reviewed", and
+publishes them as `article:published_time` and `article:modified_time`. `date` is
+the day the page was added, so it never counts as a change. `npm run smoke`
+compares the dates of every page with `search.json`.
+
 Section `_index.md` files may also define a `cascade` mapping. Its metadata is
 inherited by descendant pages unless a closer section or the page itself
 provides an explicit value. This preserves the existing Hugo-style taxonomy

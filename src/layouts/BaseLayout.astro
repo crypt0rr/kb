@@ -94,9 +94,8 @@ function renderNav(items: KbPage[], level = 0): string {
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={`${title} :: Knowledge Base`} />
     <meta name="twitter:description" content={description || "Offensive security knowledge base"} />
-    {(page?.lastReviewed || page?.date) && (
-      <meta property="article:modified_time" content={page.lastReviewed || page.date} />
-    )}
+    {page?.date && <meta property="article:published_time" content={page.date} />}
+    {page?.lastReviewed && <meta property="article:modified_time" content={page.lastReviewed} />}
     <link rel="icon" href="/images/favicon.png" />
     <link rel="modulepreload" href="/js/kb-search.js" />
     <title>{title} :: Knowledge Base</title>
@@ -174,7 +173,7 @@ function renderNav(items: KbPage[], level = 0): string {
             {description && <p data-pagefind-body={page && indexDescription ? "" : undefined}>{description}</p>}
             {page && (page.date || page.lastReviewed || page.status || page.platforms.length) ? (
               <dl class="page-meta" aria-label="Page metadata">
-                {page.date && <div><dt>Updated</dt><dd>{page.date}</dd></div>}
+                {page.date && <div><dt>Added</dt><dd>{page.date}</dd></div>}
                 {page.lastReviewed && <div><dt>Reviewed</dt><dd>{page.lastReviewed}</dd></div>}
                 {page.status && page.status !== "active" && (
                   <div><dt>Status</dt><dd><span class={`status-badge status-${page.status}`}>{page.status}</span></dd></div>

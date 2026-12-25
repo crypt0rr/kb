@@ -55,6 +55,7 @@ for (const file of await listGeneratedHtml()) {
   await expectNoLeftoverMarkdown(file);
 }
 await expectSearchIndex();
+await expectPageDates();
 await expectJson("pagefind/pagefind-entry.json");
 await expectAssetManifest();
 await expectIncludes("sitemap-index.xml", ["<sitemapindex"]);
@@ -173,6 +174,33 @@ async function expectSearchIndex() {
     errors.push(
       `search.json: ${withHealth.length} entries expose maintainer-only health (first: ${withHealth[0].url})`
     );
+  }
+}
+
+// `date` is the day a page was added. Only `lastReviewed` says that a page was
+// changed or checked later, so only that may be published as modified.
+async function expectPageDates() {
+  let pages;
+  try {
+    pages = JSON.parse(await readFile(path.join(distDir, "search.json"), "utf8"));
+  } catch {
+    return;
+  }
+
+  for (const { url, date, lastReviewed } of pages) {
+    const file = `${url.slice(1)}index.html`;
+    const body = await readFile(path.join(distDir, file), "utf8").catch(() => "");
+    const found = {
+      added: body.match(/<dt>Added<\/dt><dd>([^<]*)</)?.[1],
+      published: body.match(/<meta property="article:published_time" content="([^"]*)"/)?.[1],
+      modified: body.match(/<meta property="article:modified_time" content="([^"]*)"/)?.[1]
+    };
+    const expected = { added: date, published: date, modified: lastReviewed };
+    for (const [name, value] of Object.entries(expected)) {
+      if (found[name] !== (value ?? undefined)) {
+        errors.push(`${file}: ${name} date is ${found[name] ?? "missing"}, expected ${value ?? "none"}`);
+      }
+    }
   }
 }
 
