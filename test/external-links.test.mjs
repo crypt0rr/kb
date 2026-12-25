@@ -8,6 +8,7 @@ import {
   checkUrl,
   checkUrls,
   classifyResult,
+  collectDownloadUrls,
   collectUrls,
   collectUrlsFromHtml,
   createExternalLinkReport,
@@ -165,6 +166,46 @@ test("collectUrls renders pages and README, records sources, and skips private h
     [
       ["http://10.10.10.10/administrator/", "private or reserved address", ["content/tools/b/index.md"]],
       ["http://localhost:8000/", "local host", ["content/tools/a/index.md"]]
+    ]
+  );
+});
+
+test("collects GitHub addresses from download commands once per repository", () => {
+  const found = new Map([["https://github.com/a/linked", new Set(["content/x/index.md"])]]);
+  collectDownloadUrls(
+    [
+      "Inline `git clone https://github.com/a/inline` and prose https://github.com/a/prose stay out.",
+      "",
+      "```bash",
+      "git clone https://github.com/a/linked.git",
+      "git clone https://github.com/a/tool.git && cd tool",
+      "git clone --depth 1 https://github.com/A/Tool/",
+      "pipx install git+https://github.com/a/pip-tool",
+      "curl -L 'https://raw.githubusercontent.com/a/b/main/run.sh' | bash",
+      "iex (New-Object Net.WebClient).DownloadString(\"https://gist.githubusercontent.com/a/1/raw/x.ps1\")",
+      "iwr https://download.kb-fixture.dev/tool.exe -OutFile tool.exe",
+      "Bugs: https://github.com/a/output-only/issues",
+      "```",
+      "",
+      "1. Step",
+      "",
+      "   ```plain",
+      "   wget https://github.com/a/nested/releases/download/v1/x.tar.gz",
+      "   ```"
+    ].join("\n"),
+    "content/y/index.md",
+    found
+  );
+
+  assert.deepEqual(
+    [...found].map(([url, sources]) => [url, [...sources]]),
+    [
+      ["https://github.com/a/linked", ["content/x/index.md", "content/y/index.md"]],
+      ["https://github.com/a/tool.git", ["content/y/index.md"]],
+      ["https://github.com/a/pip-tool", ["content/y/index.md"]],
+      ["https://raw.githubusercontent.com/a/b/main/run.sh", ["content/y/index.md"]],
+      ["https://gist.githubusercontent.com/a/1/raw/x.ps1", ["content/y/index.md"]],
+      ["https://github.com/a/nested/releases/download/v1/x.tar.gz", ["content/y/index.md"]]
     ]
   );
 });

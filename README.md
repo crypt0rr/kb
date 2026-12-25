@@ -182,7 +182,11 @@ and writes Markdown plus complete JSON reports under `.reports/`. It renders
 every page with the site's renderer, and `README.md` with the same markdown-it
 setup, and collects the `http(s)` `href` and `src` targets outside `<pre>` and
 `<code>`: linkified bare URLs in prose count, examples in code blocks and
-inline code are ignored. URLs whose host is private, reserved, loopback,
+inline code are ignored. The exception is a line in a code block with a download
+command (`git clone`, `curl`, `wget`, `iwr`, `pipx install` and similar): its
+addresses on `github.com`, `raw.githubusercontent.com` and the gist hosts are
+checked, because readers run what they download from there. A repository that is
+also linked, or that appears with and without `.git`, is checked once. URLs whose host is private, reserved, loopback,
 link-local or unspecified (`10/8`, `172.16/12`, `192.168/16`, `127/8`,
 `169.254/16`, `0.0.0.0`, `::1`, `fc00::/7`, `fe80::/10` and similar),
 `localhost`, `*.local` and the other reserved names (`.test`, `.invalid`,
@@ -239,9 +243,13 @@ links; the job summary shows the counts, the top hosts, the first 50 broken
 links and the first 10 unreachable and blocked links. A full run takes 8 to 13
 minutes, mostly spent waiting on throttled hosts. The scheduled and manual
 `Check external links` workflow installs the dependencies, uploads both
-reports, and writes the summary to the GitHub job summary. The check remains
-report-only: it exits 0 whenever the run itself succeeds, so a broken external
-URL does not block content builds.
+reports, and writes the summary to the GitHub job summary. On `main` it also
+runs `scripts/report-broken-links.mjs`, which keeps one GitHub issue called
+"Broken external links" with every **broken** link and the files that use it. The
+issue is created when the first link breaks, updated by every run, and closed
+when none are left. Only that step gets a token that can write issues. The check
+remains report-only: it exits 0 whenever the run itself succeeds, so a broken
+external URL does not block content builds.
 
 `npm run content:review` scans all publishable pages and writes a maintainer-only
 review queue to `.reports/content-review.md` plus a complete JSON report at
@@ -484,16 +492,9 @@ stay in place. `tests/security-headers.spec.mjs` and `npm test` guard this.
 
 ## Contributing
 
-Feel free to open a PR with your content/changes. Some rules:
-
-- Markdown styling as used in other content;
-- Content is UTF-8;
-- Single file size limit 25MB;
-- Non-Markdown files in `content/` are published as downloadable assets;
-- When you move or rename a page, add its old address to `public/_redirects`,
-  once with and once without the trailing slash;
-- PR naming describes content.
+[CONTRIBUTING.md](CONTRIBUTING.md) has a page template, the writing rules, and
+the commands to run before you open a pull request.
 
 ## License
 
-[GNU GPLv3](https://github.com/crypt0rr/kb/blob/master/LICENSE)
+[GNU GPLv3](LICENSE)
