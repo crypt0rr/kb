@@ -12,6 +12,7 @@ const requiredFiles = [
   // Without this file Cloudflare Pages answers every unknown address with the
   // home page and status 200.
   "404.html",
+  "_headers",
   "tags/index.html",
   "search.json",
   "sitemap-index.xml",
@@ -66,7 +67,13 @@ if (errors.length) {
 }
 
 async function expectHashedCacheFiles() {
-  const source = await readFile(path.join(distDir, "_headers"), "utf8");
+  let source = "";
+  try {
+    source = await readFile(path.join(distDir, "_headers"), "utf8");
+  } catch {
+    return;
+  }
+
   const files = (await readdir(distDir, { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile())
     .map((entry) => slash(path.relative(distDir, path.join(entry.parentPath, entry.name))));
