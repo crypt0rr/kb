@@ -1,3 +1,4 @@
+import { extractCommands } from "./kb-commands.js";
 import {
   MAX_RESULTS,
   buildSearchRequest,
@@ -98,35 +99,47 @@ import {
     });
   });
 
+  const createCopyButton = (label, subject, text) => {
+    const button = document.createElement("button");
+    const reset = () => {
+      button.textContent = label;
+      button.setAttribute("aria-label", `Copy ${subject} to clipboard`);
+    };
+    button.className = "copy-code";
+    button.type = "button";
+    reset();
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = "copied";
+        button.setAttribute("aria-label", `Copied ${subject} to clipboard`);
+      } catch {
+        button.textContent = "copy failed";
+        button.setAttribute("aria-label", "Copy failed");
+      }
+      setTimeout(reset, 1200);
+    });
+    return button;
+  };
+
   document.querySelectorAll("pre").forEach((block) => {
     scrollObserver.observe(block);
     const code = block.querySelector("code");
     if (!code) return;
 
-    const button = document.createElement("button");
-    button.className = "copy-code";
-    button.type = "button";
-    button.setAttribute("aria-label", "Copy code to clipboard");
-    button.textContent = "copy";
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(code.innerText);
-        button.textContent = "copied";
-        button.setAttribute("aria-label", "Code copied to clipboard");
-      } catch {
-        button.textContent = "copy failed";
-        button.setAttribute("aria-label", "Copy failed");
-      }
-      setTimeout(() => {
-        button.textContent = "copy";
-        button.setAttribute("aria-label", "Copy code to clipboard");
-      }, 1200);
-    });
-    // The button sits next to the block instead of in it, so it does not scroll along.
+    // Without the final newline a pasted command waits for Enter.
+    const text = code.textContent.replace(/\n$/, "");
+    const commands = extractCommands(text);
+    const buttons = document.createElement("div");
+    buttons.className = "copy-buttons";
+    buttons.append(createCopyButton("copy", "code", text));
+    if (commands) buttons.append(createCopyButton("copy command", "command", commands));
+
+    // The buttons sit next to the block instead of in it, so they do not scroll along.
     const container = document.createElement("div");
     container.className = "code-block";
     block.replaceWith(container);
-    container.append(block, button);
+    container.append(block, buttons);
   });
 
   const openSearch = () => {

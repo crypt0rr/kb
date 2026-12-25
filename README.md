@@ -145,15 +145,20 @@ unlabelled and unknown fences stay plain escaped text. Fences over 20,000
 characters or with a 1,000-character unbroken word run (shellcode, blob dumps)
 also stay plain, because highlighting them would stall the build. The output is `hljs-*` class spans
 styled by `src/styles/global.css`, never inline `style` attributes, which the
-CSP (`style-src 'self'`) would block. For the same reason,
-Markdown table column alignment (`:---`, `:---:`, `---:`) renders as `align-left`/`align-center`/`align-right` classes
+CSP (`style-src 'self'`) would block. For the same reason, Markdown table
+column alignment (`:---`, `:---:`, `---:`) renders as
+`align-left`/`align-center`/`align-right` classes
 instead of markdown-it's inline `text-align` styles, and `npm run smoke` fails
 if any generated page contains an inline `style` attribute.
 The renderer puts every table in a container that scrolls when the table is wider
 than the page, and that takes focus so the arrow keys can scroll it.
-`static/js/kb-app.js` adds a copy button that copies the exact fence text. It puts
-the button next to the block, so the button stays in its corner while the code
-scrolls, and makes only blocks that scroll a tab stop.
+`static/js/kb-app.js` adds a copy button that copies the exact fence text without
+its final newline, so a pasted command does not run at once. A block that starts
+with a `$` prompt gets a second button that copies only the commands, without the
+prompts and the output. A `#` prompt only counts when the line does not look like
+a comment. `static/js/kb-commands.js` finds the commands and gives up when they are
+not clear, such as with a here-document. The buttons sit next to the block, so they
+stay in its corner while the code scrolls. Only blocks that scroll are a tab stop.
 `npm run validate` runs the full local validation gate. It leaves out the
 dependency audit; run `npm run audit:known` as well when you change dependencies.
 
@@ -182,7 +187,7 @@ that match the built Pagefind index),
 use of the results, the URL after closing search or following a result, and
 recovery from a failed Pagefind load),
 `tests/code-highlighting.spec.mjs` (highlighted code is themed and the copy
-button copies the original fence text),
+buttons copy the original fence text or its commands),
 `tests/layout.spec.mjs` (scrolling code blocks, pages that fit a phone, the menu
 entry of the current page, and print), plus
 `tests/security-headers.spec.mjs`. The `Browser accessibility smoke tests`

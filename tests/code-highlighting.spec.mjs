@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { parseFrontmatter } from "../src/lib/frontmatter.mjs";
 import { highlightLanguage } from "../src/lib/highlight.mjs";
 import { createMarkdown } from "../src/lib/links.mjs";
+import { extractCommands } from "../static/js/kb-commands.js";
 
 // A page whose labelled PowerShell fences contain quotes, pipes and <angle>
 // placeholders next to plain fences, so both rendering paths are exercised.
@@ -45,15 +46,29 @@ test("highlighted code is styled by the stylesheet and copies its original text"
   );
   expect(tokenColor).not.toBe(codeColor);
 
+  let transcripts = 0;
   for (const [index, fence] of fences.entries()) {
     const block = blocks.nth(index);
     const tokens = await block.locator("code span[class^='hljs-']").count();
     if (fence.highlighted) expect(tokens).toBeGreaterThan(0);
     else expect(tokens).toBe(0);
 
-    await block.locator(".copy-code").click();
-    await expect(block.locator(".copy-code")).toHaveText("copied");
-    const copied = await page.evaluate(() => navigator.clipboard.readText());
-    expect(copied).toBe(fence.text);
+    // The final newline would run a pasted command at once.
+    const copy = async (button) => {
+      await button.click();
+      await expect(button).toHaveText("copied");
+      return page.evaluate(() => navigator.clipboard.readText());
+    };
+    const buttons = block.locator(".copy-code");
+    expect(await copy(buttons.first())).toBe(fence.text.replace(/\n$/, ""));
+
+    // Only a transcript has a second button, which leaves the output out.
+    const commands = extractCommands(fence.text);
+    await expect(buttons).toHaveCount(commands ? 2 : 1);
+    if (!commands) continue;
+    transcripts += 1;
+    expect(fence.text).toContain(`$ ${commands.split("\n")[0]}\n`);
+    expect(await copy(buttons.nth(1))).toBe(commands);
   }
+  expect(transcripts).toBeGreaterThan(0);
 });

@@ -19,6 +19,7 @@ const requiredFiles = [
   "pagefind/pagefind-entry.json",
   "asset-manifest.json",
   "js/kb-app.js",
+  "js/kb-commands.js",
   "js/kb-search.js",
   "tools/techniques/kerberoasting/index.html"
 ];

@@ -661,10 +661,10 @@ h1 {
   font-size: 0.9em;
 }
 
-/* The right padding lets the end of a long line scroll clear of the copy button. */
+/* The right padding lets the end of a long line scroll clear of the copy buttons. */
 .prose pre {
   overflow: auto;
-  padding: 18px 64px 18px 18px;
+  padding: 18px 72px 18px 18px;
   background: #070909;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -746,11 +746,20 @@ h1 {
   position: relative;
 }
 
-.copy-code {
+/* Every label wraps to the width of one word, so two buttons take no more room
+   than the padding of the block. */
+.copy-buttons {
   position: absolute;
   top: 8px;
   right: 8px;
-  padding: 4px 7px;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.copy-code {
+  width: min-content;
+  padding: 5px 6px;
   color: var(--muted);
   background: var(--panel);
   border: 1px solid var(--line);
@@ -758,6 +767,9 @@ h1 {
   cursor: pointer;
   font-family: var(--mono);
   font-size: 11px;
+  line-height: 1.2;
+  overflow-wrap: normal;
+  -webkit-user-select: none;
   user-select: none;
 }
 

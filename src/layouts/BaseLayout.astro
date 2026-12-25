@@ -97,6 +97,7 @@ function renderNav(items: KbPage[], level = 0): string {
     {page?.date && <meta property="article:published_time" content={page.date} />}
     {page?.lastReviewed && <meta property="article:modified_time" content={page.lastReviewed} />}
     <link rel="icon" href="/images/favicon.png" />
+    <link rel="modulepreload" href="/js/kb-commands.js" />
     <link rel="modulepreload" href="/js/kb-search.js" />
     <title>{title} :: Knowledge Base</title>
   </head>
