@@ -393,8 +393,13 @@ function preprocessShortcodes(source: string, page: KbPage) {
     if (shortcode.problem) throw new Error(`${pageSource(page)}: ${shortcode.problem}`);
     if (shortcode.name === "ref") return renderRef(shortcode.target, page);
     // Every other shortcode is a raw HTML block. Markdown only ends such a block
-    // at a blank line, so without one the text after it would not be parsed.
-    return `\n\n${renderBlock(shortcode, page)}\n\n`;
+    // at a blank line, so without one the text after it would not be parsed. The
+    // blank lines repeat the indentation and quote markers of the shortcode's
+    // line, so the block stays in the list item or quote it is written in.
+    const line = source.slice(0, shortcode.start).split("\n").at(-1) ?? "";
+    const prefix = line.match(/^(?:[ \t>]|(?:[-*+]|\d+[.)])[ \t])*/)?.[0] ?? "";
+    const blank = `\n${prefix.replace(/[^ \t>]/g, " ")}`.repeat(2);
+    return `${line === prefix ? "" : blank}${renderBlock(shortcode, page)}${blank}`;
   });
 }
 

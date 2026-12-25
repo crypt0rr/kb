@@ -221,6 +221,34 @@ test("renders Markdown directly around block shortcodes", async () => {
   }
 });
 
+test("keeps block shortcodes inside their list item or quote", () => {
+  const gist = "{{< gist crypt0rr 29ed56a74c73f95f2ba0b99f1b675c1c >}}";
+  const cases = [
+    [`1. Step\n\n   ${gist}\n\n   Run \`x\`\n\n1. Next`, "<ol><li>Step GIST Run <code>x</code></li><li>Next</li></ol>"],
+    [`- Step\n\n    ${gist}\n    Run \`x\`\n- Next`, "<ul><li>Step GIST Run <code>x</code></li><li>Next</li></ul>"],
+    [`1. ${gist}\n   Run \`x\`\n1. Next`, "<ol><li>GIST Run <code>x</code></li><li>Next</li></ol>"],
+    [`1. Step ${gist} Run \`x\`\n1. Next`, "<ol><li>Step GIST Run <code>x</code></li><li>Next</li></ol>"],
+    [
+      "- Step\n  {{% notice info %}}\n  Run `x`\n  {{% /notice %}}\n- Next",
+      '<ul><li>Step <aside class="notice notice-info">Run <code>x</code></aside></li><li>Next</li></ul>'
+    ],
+    [
+      "> {{% notice info %}}\n> Run `x`\n> {{% /notice %}}\n\nAfter",
+      '<blockquote><aside class="notice notice-info">Run <code>x</code></aside></blockquote>After'
+    ]
+  ];
+
+  for (const [source, expected] of cases) {
+    const html = renderPage(page(source))
+      .replace(/<p class="gist-embed">.*<\/p>/, " GIST ")
+      .replace(/<\/?p>|\n/g, " ")
+      .replace(/\s+/g, " ")
+      .replace(/(^|>) | (?=<\/|<li|$)/g, "$1");
+
+    assert.equal(html, expected, source);
+  }
+});
+
 test("never nests anchors in headings that contain a link", () => {
   const html = renderPage(page("## [Link](https://x.y) title\n\n## Plain"));
 
