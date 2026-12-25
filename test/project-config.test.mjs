@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { parse } from "yaml";
 
@@ -32,4 +32,24 @@ test("runs the required build check on every pull request to main", async () => 
   const { on, jobs } = await readWorkflow("build");
   assert.deepEqual(on.pull_request, { branches: ["main"] });
   assert.ok(jobs.build);
+});
+
+test("cancels outdated runs of pull requests only", async () => {
+  const files = await readdir(new URL("../.github/workflows/", import.meta.url));
+  let checked = 0;
+  for (const file of files) {
+    const { on, concurrency } = await readWorkflow(file.replace(/\.yml$/, ""));
+    if (!on.pull_request) continue;
+    // Other events use the unique run ID, so their runs never share a group.
+    assert.deepEqual(
+      concurrency,
+      {
+        group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}",
+        "cancel-in-progress": true
+      },
+      file
+    );
+    checked += 1;
+  }
+  assert.ok(checked >= 4);
 });

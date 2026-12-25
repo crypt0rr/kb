@@ -19,6 +19,11 @@ on:
 permissions:
   contents: read
 
+# Only pull request runs share a group. Other events fall back to the run ID.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-26.04

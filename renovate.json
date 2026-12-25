@@ -34,6 +34,13 @@
       "groupName": "GitHub Actions dependencies"
     },
     {
+      "description": "Update the rumdl action and the rumdl version it installs together; must stay below the GitHub Actions rule",
+      "matchPackageNames": [
+        "rvben/rumdl"
+      ],
+      "groupName": "rumdl"
+    },
+    {
       "description": "astro check does not support TypeScript 7.0; @astrojs/ts-content-mapper requires 7.1+",
       "matchPackageNames": [
         "typescript"

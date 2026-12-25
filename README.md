@@ -349,7 +349,8 @@ The GitHub check `build` is required on `main`, so a pull request with a failing
 build or smoke test cannot be merged. That is the only gate: Cloudflare does not
 wait for GitHub checks and deploys whatever is on `main`. The build workflow
 runs on every pull request, also when only the README changes, because GitHub
-keeps a required check pending when a path filter skips it.
+keeps a required check pending when a path filter skips it. A new push to a pull
+request cancels its outdated workflow runs; runs on `main` are never cancelled.
 
 To roll back, revert the pull request. For a faster rollback, open the project
 in the Cloudflare dashboard, go to **Deployments**, and choose **Rollback to
