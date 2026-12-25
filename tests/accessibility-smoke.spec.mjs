@@ -6,21 +6,26 @@ const representativeRoutes = [
   { path: "/commands/", name: "section overview" },
   { path: "/commands/unix/awk/", name: "content page" },
   { path: "/tools/techniques/kerberoasting/", name: "tool technique page" },
-  { path: "/tags/", name: "tag index" }
+  { path: "/tags/", name: "tag index" },
+  { path: "/stuff/cheatsheets/exchange-versions/", name: "page with wide tables" }
 ];
+const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 for (const route of representativeRoutes) {
-  test(`${route.name} has no automated accessibility violations`, async ({ page }) => {
-    const response = await page.goto(route.path, { waitUntil: "networkidle" });
+  for (const width of [1280, 375]) {
+    test(`${route.name} has no automated accessibility violations at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      const response = await page.goto(route.path, { waitUntil: "networkidle" });
 
-    expect(response?.ok(), `${route.path} should return a successful response`).toBeTruthy();
-    await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator("main#main-content")).toBeVisible();
-    await expect(page.locator("main h1")).toHaveCount(1);
+      expect(response?.ok(), `${route.path} should return a successful response`).toBeTruthy();
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      await expect(page.locator("main#main-content")).toBeVisible();
+      await expect(page.locator("main h1")).toHaveCount(1);
 
-    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-    expect(results.violations).toEqual([]);
-  });
+      const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
+      expect(results.violations).toEqual([]);
+    });
+  }
 }
 
 test("an unknown address returns the 404 page with a working search", async ({ page }) => {
@@ -32,7 +37,7 @@ test("an unknown address returns the 404 page with a working search", async ({ p
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   await expect(page.locator("main a.listing-item").first()).toHaveAttribute("href", /^\/[a-z-]+\/$/);
 
-  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(results.violations).toEqual([]);
 
   await page.locator("main").getByRole("button", { name: /search notes/i }).click();

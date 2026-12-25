@@ -406,6 +406,18 @@ test("renders table column alignment as classes instead of inline styles", () =>
   assert.match(html, /<td>d<\/td>/);
 });
 
+test("wraps every table in a labelled container that can be scrolled with the keyboard", () => {
+  const table = "| Name | Value |\n| --- | --- |\n| a | b |";
+  const html = renderPage(page(`${table}\n\nText\n\n- Item\n\n  ${table.replaceAll("\n", "\n  ")}`));
+
+  assert.equal(
+    html.match(/<div class="table-scroll" role="group" aria-label="Table" tabindex="0">\n<table>/g)?.length,
+    2
+  );
+  assert.equal(html.match(/<\/table>\n<\/div>/g)?.length, 2);
+  assert.equal(html.match(/<table/g)?.length, 2);
+});
+
 test("detects a description with words that the title and the body lack", () => {
   const body = "---\n\nIs a [tool](https://example.com/) to map \"ASN\" ranges & hosts.";
   const addsWords = (description) =>

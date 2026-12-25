@@ -139,6 +139,8 @@ CSP (`style-src 'self'`) would block. For the same reason,
 Markdown table column alignment (`:---`, `:---:`, `---:`) renders as `align-left`/`align-center`/`align-right` classes
 instead of markdown-it's inline `text-align` styles, and `npm run smoke` fails
 if any generated page contains an inline `style` attribute.
+The renderer puts every table in a container that scrolls when the table is wider
+than the page, and that takes focus so the arrow keys can scroll it.
 `static/js/kb-app.js` adds a copy button that copies the exact fence text. It puts
 the button next to the block, so the button stays in its corner while the code
 scrolls, and makes only blocks that scroll a tab stop.
@@ -162,7 +164,8 @@ a minor or patch difference only prints a warning. CI installs the exact pinned
 version.
 `npm run test:a11y` builds the deployable static site, serves it with
 `scripts/serve-dist.mjs`, and runs every Playwright spec in `tests/`: the
-Axe smoke suite against representative routes and keyboard interactions,
+Axe smoke suite (WCAG 2.1 A and AA rules) against representative routes at desktop
+and phone width, and keyboard interactions,
 `tests/search-filters.spec.mjs` (filter-only search, and tag filter options
 that match the built Pagefind index),
 `tests/search-dialog.spec.mjs` (what a query finds, keyboard and screen reader

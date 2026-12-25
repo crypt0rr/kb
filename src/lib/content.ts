@@ -148,6 +148,13 @@ for (const rule of ["th_open", "td_open"]) {
   };
 }
 
+// A wide table scrolls in a container of its own, which has to take focus so the
+// arrow keys can scroll it. A role="region" would make a landmark of every table.
+md.renderer.rules.table_open = (tokens, idx, options, _env, self) =>
+  `<div class="table-scroll" role="group" aria-label="Table" tabindex="0">\n${self.renderToken(tokens, idx, options)}`;
+md.renderer.rules.table_close = (tokens, idx, options, _env, self) =>
+  `${self.renderToken(tokens, idx, options)}</div>\n`;
+
 export function getPages() {
   if (cache) return cache;
 
