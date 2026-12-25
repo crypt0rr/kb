@@ -359,6 +359,14 @@ Content pages may optionally define `lastReviewed` (`YYYY-MM-DD`), `status`
 strings). These fields power freshness and compatibility hints without being
 required for existing pages.
 
+`draft: true` keeps a page off the site, and `hidden: true` keeps it out of the
+menu, the section listings, and the related pages. Only the booleans `true` and
+`false` work, so `npm run check:content` fails on a value such as `yes` or
+`"true"`. It also fails on a field name in the wrong case, such as `Description`,
+which the site would ignore. The same goes for a `cascade`. The files of a draft
+page, such as its images and downloads, are published anyway, so do not commit
+files that must stay private.
+
 Section `_index.md` files may also define a `cascade` mapping. Its metadata is
 inherited by descendant pages unless a closer section or the page itself
 provides an explicit value. This preserves the existing Hugo-style taxonomy

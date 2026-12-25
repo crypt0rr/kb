@@ -251,3 +251,36 @@ test("reports every file that no page shows, links or lists", async () => {
     `error: content/tools/alpha/images/comment.png: ${advice}`
   ]);
 });
+
+test("reports draft and hidden values that are not booleans, and miscapitalised fields", async () => {
+  const { status, errors } = await checkPages(async (root) => {
+    await writePage(
+      root,
+      "tools/alpha/index.md",
+      'title: Alpha\ndraft: yes\nhidden: "true"\nDescription: Lost\nlinkTitle: A\nAuthor: me'
+    );
+    await writePage(root, "tools/beta/index.md", "title: Beta\ndraft: false\nhidden: true");
+  });
+
+  assert.equal(status, 1);
+  assert.deepEqual(errors, [
+    "error: tools/alpha/index.md: Description must be written as description",
+    "error: tools/alpha/index.md: draft must be true or false, without quotes",
+    "error: tools/alpha/index.md: hidden must be true or false, without quotes"
+  ]);
+});
+
+test("reports the same field mistakes in a cascade once, not for every page below it", async () => {
+  const { errors } = await checkPages(async (root) => {
+    await writePage(root, "tools/_index.md", "title: Tools\ncascade:\n  Tags: [Tools]\n  draft: yes");
+    await writePage(root, "cve/_index.md", 'title: CVE\ncascade: "hidden = no"');
+    await writePage(root, "tools/alpha/index.md", "title: Alpha");
+    await writePage(root, "tools/beta/index.md", "title: Beta");
+  });
+
+  assert.deepEqual(errors.sort(), [
+    "error: cve/_index.md: cascade.hidden must be true or false, without quotes",
+    "error: tools/_index.md: cascade.Tags must be written as tags",
+    "error: tools/_index.md: cascade.draft must be true or false, without quotes"
+  ]);
+});

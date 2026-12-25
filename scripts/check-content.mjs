@@ -53,6 +53,22 @@ const reportedExtensions = new Set([
   ".zip"
 ]);
 const pageStatuses = new Set(["active", "deprecated", "archived"]);
+// The frontmatter fields the site reads, by their lower-case name.
+const pageFields = new Map(
+  [
+    "title",
+    "description",
+    "date",
+    "lastReviewed",
+    "draft",
+    "hidden",
+    "weight",
+    "tags",
+    "status",
+    "platforms",
+    "cascade"
+  ].map((field) => [field.toLowerCase(), field])
+);
 
 const contentFiles = [];
 const pages = [];
@@ -166,6 +182,8 @@ function validatePages() {
       }
     }
 
+    validateFields(page.frontmatter, page.relativeFile);
+
     if (page.url !== "/" && !String(page.frontmatter.title ?? "").trim()) {
       errors.push(`${page.relativeFile}: missing frontmatter title`);
     }
@@ -212,6 +230,7 @@ function validatePages() {
     ) {
       try {
         const cascade = parseCascade(page.frontmatter.cascade, page.relativeFile);
+        validateFields(cascade, page.relativeFile, "cascade.");
         validateCascadeFields(cascade, page.relativeFile);
       } catch (error) {
         errors.push(error.message);
@@ -224,6 +243,23 @@ function validatePages() {
   for (const [url, files] of urls) {
     if (files.length > 1) {
       errors.push(`duplicate URL ${url}: ${files.join(", ")}`);
+    }
+  }
+}
+
+// The site only acts on the booleans true and false and on the exact field name,
+// so `draft: yes` or `Draft: true` would publish the page.
+function validateFields(frontmatter, file, prefix = "") {
+  for (const field of Object.keys(frontmatter)) {
+    const known = pageFields.get(field.toLowerCase());
+    if (known && known !== field) {
+      errors.push(`${file}: ${prefix}${field} must be written as ${known}`);
+    }
+  }
+
+  for (const field of ["draft", "hidden"]) {
+    if (frontmatter[field] !== undefined && typeof frontmatter[field] !== "boolean") {
+      errors.push(`${file}: ${prefix}${field} must be true or false, without quotes`);
     }
   }
 }
