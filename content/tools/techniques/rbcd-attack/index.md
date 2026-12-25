@@ -174,6 +174,21 @@ C:\WINDOWS\system32>whoami
 offsec.nl\JOHNDO-ADM
 ```
 
+## Clean up
+
+Remove the delegation rights when you are done. The `rbcd.py` used above can only add them, the version that comes with Impacket can also remove them.
+
+```plain
+rbcd.py -delegate-from 'RECEPTION$' -delegate-to 'WIN10-TARGET$' -action remove -dc-ip 10.10.10.10 offsec.nl/jane:'Welkom123!'
+rbcd.py -delegate-to 'WIN10-TARGET$' -action read -dc-ip 10.10.10.10 offsec.nl/jane:'Welkom123!'
+```
+
+Then delete the computer account. By default, the user who added it is not allowed to delete it, so use an account that is, or report the account to the customer.
+
+```plain
+addcomputer.py -computer-name 'RECEPTION$' -delete -dc-ip 10.10.10.10 offsec.nl/johndo-adm:'Password'
+```
+
 ## URL List
 
 - [iRED.team - Kerberos Resource-based Constrained Delegation: Computer Object Take Over](https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/resource-based-constrained-delegation-ad-computer-object-take-over-and-privilged-code-execution)

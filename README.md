@@ -381,6 +381,7 @@ Feel free to open a PR with your content/changes. Some rules:
 - Content is UTF-8;
 - Single file size limit 25MB;
 - Non-Markdown files in `content/` are published as downloadable assets;
+- When you move or rename a page, add its old address to `public/_redirects`;
 - PR naming describes content.
 
 ## License

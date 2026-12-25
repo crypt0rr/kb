@@ -133,6 +133,15 @@ KrbRelayUp - Relaying you to SYSTEM
 
 ![Example](images/example.png)
 
+## Clean up
+
+`Clean-up done` only means that the service is deleted. The computer account and the delegation rights on the attacked system stay behind. Remove both with Impacket. By default, the user who added the computer account is not allowed to delete it, so use an account that is, or report the account to the customer.
+
+```plain
+rbcd.py -delegate-from 'receptie-pc$' -delegate-to 'WIN10$' -action remove -dc-ip 10.20.30.11 offsec.nl/johndo-adm:'Password'
+addcomputer.py -computer-name 'receptie-pc$' -delete -dc-ip 10.20.30.11 offsec.nl/johndo-adm:'Password'
+```
+
 ## URL List
 
 - [Github.com - KrbRelayUp](https://github.com/Dec0ne/KrbRelayUp)

