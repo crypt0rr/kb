@@ -43,8 +43,8 @@ Comment=Firefox Developer Edition Web Browser.
 
 ### Tweaks
 
-![Example](images/density.png)
-![Example](images/pocket.png)
+![Firefox about:config page with browser.compactmode.show set to true to enable compact mode](images/density.png)
+![Firefox about:config page with extensions.pocket.enabled set to false to turn off Pocket](images/pocket.png)
 
 ## URL List
 

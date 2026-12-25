@@ -27,7 +27,7 @@ Installation via [extensions.gnome.org](https://extensions.gnome.org/extension/1
 
 ## Examples
 
-![Example](images/example.png)
+![Simple Net Speed indicator in the top bar with the current download and upload speed](images/example.png)
 
 ## URL List
 

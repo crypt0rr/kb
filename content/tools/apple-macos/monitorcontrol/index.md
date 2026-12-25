@@ -51,11 +51,11 @@ Download newest release from [Github.com](https://github.com/MonitorControl/Moni
 
 ## Examples
 
-![example](images/screenshot.png)
-![example](images/pref_1.png)
-![example](images/pref_2.png)
-![example](images/pref_3.png)
-![example](images/pref_4.png)
+![MonitorControl menu with brightness and volume sliders per display, shown over the General preferences window](images/screenshot.png)
+![MonitorControl General preferences with options for smooth transitions, combined dimming, brightness sync and startup](images/pref_1.png)
+![MonitorControl App menu preferences for the menu icon, brightness, volume and contrast sliders, and slider behavior](images/pref_2.png)
+![MonitorControl Keyboard preferences with shortcuts for brightness, contrast and volume, and the screen they control](images/pref_3.png)
+![MonitorControl Displays preferences for an external monitor, with advanced DDC settings for brightness, volume and contrast](images/pref_4.png)
 
 ## URL list
 

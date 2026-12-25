@@ -19,7 +19,7 @@ Download newest release from [Github.com](https://github.com/nikolaeu/numi/relea
 
 ## Examples
 
-![example](images/example1.gif)
+![Animation of Numi solving calculations typed in plain language, such as dates, unit conversions, percentages and currencies](images/example1.gif)
 
 ## URL List
 

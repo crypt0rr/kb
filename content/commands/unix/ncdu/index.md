@@ -52,7 +52,7 @@ ncdu <options> <directory>
 ncdu /home/b/Desktop/temp
 ```
 
-![Example](images/example.png)
+![ncdu showing three folders sorted by size with usage bars, and the total disk usage at the bottom](images/example.png)
 
 ## URL List
 

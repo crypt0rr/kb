@@ -96,7 +96,7 @@ ddosify [FLAG]
 
 ## Examples
 
-![Example](images/ddosify-quick-start.gif)
+![Animation of a ddosify load test with 100 requests, ending with success count, average durations and status codes](images/ddosify-quick-start.gif)
 
 ## URL List
 

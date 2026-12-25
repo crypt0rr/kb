@@ -19,9 +19,9 @@ Download latest installer from [Github.com](https://github.com/odedshimon/BruteS
 
 ## Examples
 
-![Example](images/example-1.png)
-![Example](images/example-2.png)
-![Example](images/example-3.png)
+![BruteShark list of hashes extracted from PCAP files, with details of an NTLMv2 hash and a button to create a Hashcat file](images/example-1.png)
+![BruteShark network map linking hosts to each other and to accounts whose passwords or hashes were captured](images/example-2.png)
+![BruteShark table of usernames and passwords extracted from PCAP files over FTP, HTTP, SMTP, IMAP and Telnet](images/example-3.png)
 
 ## URL List
 

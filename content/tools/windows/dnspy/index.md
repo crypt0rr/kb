@@ -23,8 +23,8 @@ cd dnSpy
 
 ## Examples
 
-![Example](images/example-1.gif)
-![Example](images/example-2.gif)
+![dnSpy debugger stepping through a decompiled C# program while the Locals panel shows the changing variables](images/example-1.gif)
+![dnSpy Edit Code window where lines are added to a method with code completion, after which the changed code appears](images/example-2.gif)
 
 ## URL List
 

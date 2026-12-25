@@ -58,7 +58,7 @@ $ updog -d temp --ssl --password 'JoeJoe'
  * Running on https://0.0.0.0:9090/ (Press CTRL+C to quit)
 ```
 
-![Example](images/example.png)
+![Updog web page in a browser with buttons to choose and upload a file above an empty file list of the shared directory](images/example.png)
 
 ## URL List
 

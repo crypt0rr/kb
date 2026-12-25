@@ -38,7 +38,7 @@ Application Options:
 
 ## Examples
 
-![Example](images/example.png)
+![Network Connections window listing saved Ethernet and Wi-Fi connections with the time each was last used](images/example.png)
 
 ## URL List
 

@@ -77,7 +77,7 @@ yopass-server -h
 
 ## Examples
 
-![example](images/example.gif)
+![Yopass demo: a message is encrypted, one-time links and a decryption key appear, and a used link says the secret does not exist](images/example.gif)
 
 ## URL List
 

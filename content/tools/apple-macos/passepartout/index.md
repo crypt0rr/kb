@@ -47,9 +47,9 @@ Download from [Apple AppStore](https://apps.apple.com/us/app/passepartout-openvp
 
 ## Examples
 
-![Example](images/example1.png)
-![Example](images/example2.png)
-![Example](images/example3.png)
+![Passepartout main window with a list of VPN providers and an active connection to a server in Switzerland](images/example1.png)
+![Passepartout Trusted networks tab, where the VPN turns off automatically on Wi-Fi networks marked as trusted](images/example2.png)
+![Passepartout DNS tab with manually set search domains and DNS servers that override the network settings](images/example3.png)
 
 ## URL List
 

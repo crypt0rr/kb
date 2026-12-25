@@ -19,8 +19,8 @@ Releases were formerly downloadable from [Losslessaudiochecker.com](https://web.
 
 ## Examples
 
-![Example](images/example1.png)
-![Example](images/example2.png)
+![Empty Lossless Audio Checker window with buttons to add folders or files and an area to drop them](images/example1.png)
+![Lossless Audio Checker with one checked FLAC file and the result Clean](images/example2.png)
 
 ## URL List
 

@@ -21,8 +21,8 @@ Installation via [extensions.gnome.org](https://extensions.gnome.org/extension/1
 
 ## Examples
 
-![Example](images/example.png)
-![Example](images/example2.png)
+![Vitals settings with switches per sensor type, and a panel below showing network speed, memory, load and CPU frequency](images/example.png)
+![Vitals menu in the top bar with temperature, voltage, fan, memory and processor values and expanded system load details](images/example2.png)
 
 ## URL List
 

@@ -128,7 +128,7 @@ Hiding forged protocol request from client
 
 ### Example capture of hashes
 
-![Example](images/example.png)
+![Seth output of a man in the middle attack on RDP, with a captured NTLM hash, the plaintext password and key presses in red](images/example.png)
 
 ## URL List
 

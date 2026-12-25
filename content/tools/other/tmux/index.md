@@ -64,7 +64,7 @@ tmux ls
 tmux new-session -d -s "<session-name>" "command-to-run"
 ```
 
-![Example](images/example.png)
+![tmux cheat sheet with commands and key bindings for sessions, panes, windows and copy mode](images/example.png)
 
 ## URL List
 

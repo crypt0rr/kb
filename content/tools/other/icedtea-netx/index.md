@@ -29,7 +29,7 @@ javaws viewer.jnlp
 
 ## Examples
 
-![Example](images/example.png)
+![IcedTea-Web splash screen while it opens a Java client, with the title and vendor at the top](images/example.png)
 
 ## URL List
 

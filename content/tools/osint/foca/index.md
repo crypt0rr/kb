@@ -19,7 +19,7 @@ Download newest release from [github.com](https://github.com/ElevenPaths/FOCA/re
 
 ## Examples
 
-![Example](images/example.jpg)
+![FOCA new project form with fields for project name, domain website and the folder to save documents](images/example.jpg)
 
 ## URL List
 

@@ -42,7 +42,7 @@ Usage: yersinia [-hVGIDd] [-l logfile] [-c conffile] protocol [protocol_options]
 
 ## Examples
 
-![Example](images/example.png)
+![Yersinia graphical interface with tabs for layer 2 protocols such as CDP, DHCP, DTP, HSRP and STP](images/example.png)
 
 ## URL List
 

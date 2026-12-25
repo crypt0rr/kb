@@ -39,7 +39,7 @@ git clone https://github.com/dogbert/bios-pwgen
 
 ## Examples
 
-![Example](images/example.png)
+![Fujitsu service document that explains how to enter a password-protected BIOS with a master password](images/example.png)
 
 ```plain
 $ python2 pwgen-fsi-6x4dec.py 0270-4075-0139-2561-3565-3043

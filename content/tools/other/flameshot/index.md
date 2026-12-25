@@ -46,7 +46,7 @@ Arguments:
 
 ### Bind flameshot under 'prtcs' button
 
-![Example](images/example.png)
+![Set Custom Shortcut dialog that binds the command flameshot gui to the Print key](images/example.png)
 
 ## URL List
 

@@ -87,7 +87,7 @@ If you're (very) lucky and the file was encoded without encryption, this mode wi
 
 The below demo features a challenge from X-MAS CTF 2020. A flag was hidden using a secure random password, but without encryption enabled. Within a few minutes, Stegseek is able to recover the embedded file without needing to guess the correct password.
 
-![Example](images/seed.gif)
+![Animation of Stegseek in seed mode working through seeds until it recovers an unencrypted hidden text file from a JPEG](images/seed.gif)
 
 ## URL List
 

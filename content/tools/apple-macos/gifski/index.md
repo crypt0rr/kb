@@ -40,10 +40,10 @@ Download app from [Apple AppStore](https://apps.apple.com/us/app/gifski/id135163
 
 ## Examples
 
-![example](images/example1.jpeg)
-![example](images/example2.jpeg)
-![example](images/example3.jpeg)
-![example](images/example4.jpeg)
+![MP4 file being dragged onto the Gifski window, which says Drop a Video](images/example1.jpeg)
+![Gifski editor with a video preview, a trim bar and settings for dimensions, frame rate and quality](images/example2.jpeg)
+![Gifski conversion at 52 percent, with a progress circle and the remaining time](images/example3.jpeg)
+![Finished GIF in Gifski with its file size and buttons to copy, share or save it](images/example4.jpeg)
 
 {{%resources title="Test file" fa_icon_class="far fa-file-video" pattern=".*(mp4)"/%}}
 

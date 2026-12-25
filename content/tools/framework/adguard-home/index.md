@@ -66,7 +66,7 @@ Options:
 
 ## Examples
 
-![Example](images/example.gif)
+![Animated tour of AdGuard Home with the statistics dashboard, the blocklist filters and the DNS query log](images/example.gif)
 
 ### API usage
 

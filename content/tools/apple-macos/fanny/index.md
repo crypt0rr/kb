@@ -29,8 +29,8 @@ brew install --cask fanny
 
 ## Examples
 
-![Example](images/FannyMacOSXMenuBar.jpeg)
-![Example](images/FannyMacOSXWidget.jpeg)
+![Fanny menu bar menu with current, minimum, maximum and target speed of two fans and the CPU and GPU temperatures](images/FannyMacOSXMenuBar.jpeg)
+![Fanny widget in the macOS Notification Center with the speeds of one fan and the CPU and GPU temperatures](images/FannyMacOSXWidget.jpeg)
 
 ## URL List
 

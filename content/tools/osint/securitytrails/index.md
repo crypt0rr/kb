@@ -17,8 +17,8 @@ Search Internet Assets Accurately & Instantly.
 
 ## Examples
 
-![Example](images/example-1.png)
-![Example](images/example-2.png)
+![SecurityTrails DNS Records page with A, AAAA, MX, NS, SOA and TXT records and domains that point to the target](images/example-1.png)
+![SecurityTrails Subdomains page with a table of 311 results, showing Alexa rank, hosting and mail provider](images/example-2.png)
 
 ### API
 

@@ -74,12 +74,12 @@ Download newest release from [apps.apple.com](https://apps.apple.com/us/app/amph
 
 ## Examples
 
-![Example](images/example1.png)
-![Example](images/example2.png)
-![Example](images/example3.png)
-![Example](images/example4.png)
-![Example](images/example5.png)
-![Example](images/example6.png)
+![Amphetamine welcome window that introduces the app as a keep-awake utility for macOS](images/example1.png)
+![Amphetamine introduction showing where to find its icon and menu in the macOS menu bar](images/example2.png)
+![Amphetamine introduction explaining that a session keeps the Mac, its displays and its drives awake](images/example3.png)
+![Amphetamine introduction to Triggers, with examples such as time of day, connected headphones and CPU use](images/example4.png)
+![Amphetamine menu for starting a session indefinitely, for a set time, while an app runs or while a file downloads](images/example5.png)
+![Amphetamine preferences on the General tab with quick-start, launch and wake, and Dock options](images/example6.png)
 
 ## URL List
 

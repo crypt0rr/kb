@@ -39,9 +39,9 @@ test.offsec.nl
 
 ## Examples
 
-![Example](images/example1.png)
-![Example](images/example2.png)
-![Example](images/example3.png)
+![crt.sh advanced search form with search types, options to exclude expired certificates and linting options](images/example1.png)
+![crt.sh search results for a domain, listing certificates with dates, matching identities and issuer](images/example2.png)
+![crt.sh detail page of one certificate with transparency log entries, revocation status, issuer and subject](images/example3.png)
 
 ## URL List
 

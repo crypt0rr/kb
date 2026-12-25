@@ -36,8 +36,8 @@ List of Tests Included in the app:
 
 ## Examples
 
-![Example](images/example1.jpeg)
-![Example](images/example2.jpeg)
+![TestM home screen on a phone with tiles for Insurance, Trade-In, Claim, Diagnostics and Repair shops](images/example1.jpeg)
+![TestM Quick Test start screen, step 1 of 26, with a Start button and an option to skip](images/example2.jpeg)
 
 ## URL List
 

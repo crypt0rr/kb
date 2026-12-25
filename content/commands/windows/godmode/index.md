@@ -23,7 +23,7 @@ GodMode.{ED7BA470-8E54-465E-825C-99712043E01C}
 
 ## Examples
 
-![example](images/example1.png)
+![GodMode folder in Windows listing 203 settings by category, such as AutoPlay, BitLocker and Credential Manager](images/example1.png)
 
 ## URL List
 

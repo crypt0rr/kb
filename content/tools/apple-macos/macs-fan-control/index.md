@@ -36,19 +36,19 @@ For convenience the app features [fan presets](https://crystalidea.com/macs-fan-
 
 Two tables layout: with list of fans and list of temperature sensors.
 
-![Example](images/carousel1.png)
+![Macs Fan Control main window with a table of fans and their speeds next to a table of temperature sensors](images/carousel1.png)
 
 ### Change fan speed
 
 Set custom RPM value or control fan speed in relation to a temperature sensor.
 
-![Example](images/carousel2.png)
+![Macs Fan Control dialog that ties the speed of the left fan to a CPU sensor between 50 and 90 degrees Celsius](images/carousel2.png)
 
 ### Configurable menu bar display
 
 Options to display fan speed and sensor temperature (displayed in the tray icon under Windows).
 
-![Example](images/carousel3.png)
+![Macs Fan Control settings for the menu bar display, with a fan speed and CPU temperature shown in the menu bar](images/carousel3.png)
 
 ## URL List
 

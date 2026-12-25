@@ -48,7 +48,7 @@ See 'man htop' for more information.
 
 ## Examples
 
-![Example](images/example.png)
+![htop with CPU and memory meters at the top and a tree view of the running processes below](images/example.png)
 
 ## URL List
 

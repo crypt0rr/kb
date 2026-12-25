@@ -23,7 +23,7 @@ cd arsenal
 
 ## Examples
 
-![Example](images/arsenal.gif)
+![Animation of Arsenal in a terminal, filtering a list of pentest commands by search term and then showing its help text](images/arsenal.gif)
 
 ### Pentesting Active Directory
 

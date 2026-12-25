@@ -19,7 +19,7 @@ Download newest release from [nartac.com](https://www.nartac.com/Products/IISCry
 
 ## Examples
 
-![Example](images/example.png)
+![IIS Crypto Schannel page with checkboxes for protocols, ciphers, hashes and key exchanges, where SSL and RC4 are off](images/example.png)
 
 ## URL List
 

@@ -352,11 +352,11 @@ optional arguments:
 
 ## Examples
 
-![Example](images/example.png)
-![Example](images/example1.png)
-![Example](images/example2.png)
-![Example](images/example3.png)
-![Example](images/example4.png)
+![SpiderFoot New Scan form with name, target and the use cases All, Footprint, Investigate and Passive](images/example.png)
+![SpiderFoot summary of a running scan with a bar chart of the found elements per data type](images/example1.png)
+![SpiderFoot Browse tab with a table of data types and the number of unique and total elements](images/example2.png)
+![SpiderFoot Browse tab opened on Email Address, listing each found address and its occurrences](images/example3.png)
+![SpiderFoot Scans overview with one running scan, its start time, status and number of elements](images/example4.png)
 
 ### DOCUMENTATION
 

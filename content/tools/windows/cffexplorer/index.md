@@ -23,8 +23,8 @@ CFF Explorer was designed to make PE editing as easy as possible, but without lo
 
 ## Examples
 
-![Example](images/cff1.jpg)
-![Example](images/cff2.jpg)
+![CFF Explorer with the section headers of an exe file, a hex editor, the section flags and the Quick Disassembler](images/cff1.jpg)
+![CFF Explorer with the .NET metadata tables of a DLL and a Method Flags window for the selected method](images/cff2.jpg)
 
 ## URL List
 

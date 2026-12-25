@@ -24,10 +24,10 @@ Download the newest version from [3u.com](https://www.3u.com/)
 
 ## Examples
 
-![Example](images/example1.png)
-![Example](images/example2.png)
-![Example](images/example3.png)
-![Example](images/example4.png)
+![3uTools info page for a connected iPhone X with iOS version, jailbreak and activation status, battery and storage](images/example1.png)
+![3uTools battery details with charge cycles, actual and design capacity, voltage and temperature](images/example2.png)
+![3uTools iDevice Details window with a full list of hardware and firmware properties, identifiers blurred](images/example3.png)
+![3uTools verification report comparing factory and read values, with a warning that the battery may have been changed](images/example4.png)
 
 ## URL List
 

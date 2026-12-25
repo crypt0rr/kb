@@ -143,7 +143,7 @@ responder -I eth0 -A -f -v
 
 ### Client browsed to site
 
-![Example](images/example.png)
+![Internet Explorer with a broken picture, and the page source with an image tag that points to an SMB share](images/example.png)
 
 ### Hashes aquired
 

@@ -190,7 +190,7 @@ johndo 06/09/20 15:21:19
 Administrator 07/09/20 12:31:41
 ```
 
-![Example](images/ldapdomaindump-1.png)
+![ldapdomaindump HTML report with users per group, including account flags, last logon and last password change](images/ldapdomaindump-1.png)
 
 ### Example dataset
 

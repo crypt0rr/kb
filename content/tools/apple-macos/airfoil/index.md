@@ -19,7 +19,7 @@ Download newest release from [Rogueamoeba.com](https://rogueamoeba.com/airfoil/m
 
 ## Examples
 
-![Example](images/example.png)
+![Airfoil sending Spotify audio to an AirPort Express, a HomePod and a Bluetooth speaker, each with its own volume slider](images/example.png)
 
 ## URL List
 

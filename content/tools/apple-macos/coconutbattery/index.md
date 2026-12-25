@@ -19,7 +19,7 @@ Download newest release from [coconut-flavour.com](https://coconut-flavour.com/d
 
 ## Examples
 
-![Example](images/example.png)
+![coconutBattery windows with battery health history and current charge, next to its menu bar menu with battery status](images/example.png)
 
 ## URL List
 

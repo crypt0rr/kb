@@ -103,13 +103,13 @@ Options:
 
 ## Examples
 
-![example](images/hexyl-small-png.png)
+![hexyl output of a small PNG file, with coloured hex bytes on the left and the characters on the right](images/hexyl-small-png.png)
 
-![example](images/hexyl-utf8-utf16.png)
+![hexyl output of the same text in UTF-8 and UTF-16, where the UTF-16 file has many extra NULL bytes](images/hexyl-utf8-utf16.png)
 
-![example](images/hexyl-elf-binary.png)
+![hexyl output of the first 256 bytes of its own ELF binary, mostly grey NULL bytes after the ELF header](images/hexyl-elf-binary.png)
 
-![example](images/hexyl-urandom.png)
+![hexyl output of 256 random bytes from /dev/urandom, with a mix of all byte colours](images/hexyl-urandom.png)
 
 ## URL list
 

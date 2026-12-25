@@ -54,9 +54,9 @@ optional arguments:
 
 ## Examples
 
-![Example](images/example1.png)
-![Example](images/example2.png)
-![Example](images/example3.png)
+![ipsourcebypass results sorted by response length, with the X-Originating-IP header at the top in green](images/example1.png)
+![ipsourcebypass results where only Client-IP and X-Forwarded-For give a different response length, in green](images/example2.png)
+![Same ipsourcebypass results as the first example, with X-Originating-IP as the header that stands out most](images/example3.png)
 
 ## URL List
 

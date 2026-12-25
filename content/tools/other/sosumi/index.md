@@ -37,12 +37,12 @@ sosumi
 
 ### Initial installation
 
-![Initial installation](images/initial-installation-1.png)
-![Initial installation](images/initial-installation-2.png)
-![Initial installation](images/initial-installation-3.png)
-![Initial installation](images/initial-installation-4.png)
-![Initial installation](images/initial-installation-5.png)
-![Initial installation](images/initial-installation-6.png)
+![Clover boot manager with the option to boot the macOS installer from macOS Base System selected](images/initial-installation-1.png)
+![macOS Catalina installer copying to the virtual disk, with a progress bar and about 26 minutes remaining](images/initial-installation-2.png)
+![Apple logo with an almost full progress bar while the macOS installation continues after a restart](images/initial-installation-3.png)
+![Clover boot manager after the installation, now with the option to boot macOS from its own disk](images/initial-installation-4.png)
+![Welcome screen of the macOS setup with a world map and a list to choose the country](images/initial-installation-5.png)
+![Finished macOS Catalina desktop with the About This Mac window, showing version 10.15.7 and 2 GB of memory](images/initial-installation-6.png)
 
 ### Edit resolution
 

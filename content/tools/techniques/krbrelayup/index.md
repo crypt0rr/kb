@@ -131,7 +131,7 @@ KrbRelayUp - Relaying you to SYSTEM
 [+] Clean-up done
 ```
 
-![Example](images/example.png)
+![PowerShell with the relay and spawn steps of KrbRelayUp, next to a new command prompt where whoami returns SYSTEM](images/example.png)
 
 ## Clean up
 

@@ -38,9 +38,9 @@ IMPORTANT: Keeping your battery at a lower percentage, such as 20-80%, over week
 
 ## Examples
 
-![Example](images/free.png)
+![AlDente Free menu bar window with a slider that sets the maximum battery charge to 69 percent](images/free.png)
 
-![Example](images/free-settings.png)
+![AlDente Free with the settings open, showing launch at login, discharge and update options](images/free-settings.png)
 
 ## URL List
 

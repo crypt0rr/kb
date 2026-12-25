@@ -19,7 +19,7 @@ Download newest release from [Github.com](https://github.com/markrussinovich/Tas
 
 ## Examples
 
-![Example](images/example.gif)
+![Animation of the Task Manager CPU view, where the load on 420 virtual processors forms a picture that scrolls sideways](images/example.gif)
 
 ## URL List
 

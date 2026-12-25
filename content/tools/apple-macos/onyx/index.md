@@ -19,11 +19,11 @@ Download newest release from [titanium-software.fr](https://www.titanium-softwar
 
 ## Examples
 
-![Example](images/example-1.png)
-![Example](images/example-2.png)
-![Example](images/example-3.png)
-![Example](images/example-4.png)
-![Example](images/example-5.png)
+![OnyX Maintenance tab with checkboxes for verifying the file system, rebuilding databases and cleaning caches and logs](images/example-1.png)
+![OnyX Utilities tab with the output of a file system verification that reports the volume appears to be OK](images/example-2.png)
+![OnyX Files tab with buttons to show or hide a disk, folder, file or application](images/example-3.png)
+![OnyX Parameters tab with miscellaneous settings for Spotlight, CrashReporter, App Nap, Gatekeeper and disk images](images/example-4.png)
+![OnyX Info tab with the status of SIP, FileVault and firewall, a list of recognized malware and recent downloads](images/example-5.png)
 
 ## URL List
 

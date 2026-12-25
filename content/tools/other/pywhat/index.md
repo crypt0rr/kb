@@ -202,7 +202,7 @@ Options:
 
 ## Examples
 
-![example](images/example1.gif)
+![Animation of pyWhat that identifies one text as an Ethereum wallet address and another as a YouTube video ID](images/example1.gif)
 
 ## URL List
 

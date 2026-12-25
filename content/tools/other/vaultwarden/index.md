@@ -29,7 +29,7 @@ docker stop vaultwarden
 
 ## Examples
 
-![Example](images/example.png)
+![Bitwarden web vault login page on localhost, with a footer that says it is powered by Vaultwarden](images/example.png)
 
 ## URL List
 

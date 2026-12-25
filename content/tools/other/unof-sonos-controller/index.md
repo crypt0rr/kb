@@ -19,7 +19,7 @@ Download newest release from [Github.com](https://github.com/pascalopitz/unoffic
 sudo dpkg -i sonos-controller-unofficial-amd64.deb
 ```
 
-![Example](images/example.png)
+![Unofficial Sonos Controller for Linux with rooms on the left, the current track and queue in the middle and music sources on the right](images/example.png)
 
 ## URL List
 

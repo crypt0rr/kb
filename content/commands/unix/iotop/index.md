@@ -59,7 +59,7 @@ Options:
 
 ## Examples
 
-![Example](images/example.png)
+![iotop in a terminal with total disk read and write speed above a list of processes sorted by I/O](images/example.png)
 
 ## URL List
 

@@ -19,12 +19,12 @@ Download newest release from [exterro.com](https://www.exterro.com/digital-foren
 
 ## Examples
 
-![Example](images/example-1.png)
-![Example](images/example-2.png)
+![FTK Imager Select Source dialog with the choices physical drive, logical drive, image file and contents of a folder](images/example-1.png)
+![FTK Imager with an NTFS volume in the evidence tree, the files in its root folder and a hex view below](images/example-2.png)
 
 ### Memory capture
 
-![Example](images/example-3.png)
+![FTK Imager Memory Capture dialog with destination path, file name and options to include the pagefile and create an AD1 file](images/example-3.png)
 
 ## URL List
 

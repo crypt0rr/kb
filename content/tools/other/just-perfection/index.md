@@ -71,9 +71,9 @@ Installation via [extensions.gnome.org](https://extensions.gnome.org/extension/3
 
 ## Examples
 
-![Example](images/example1.png)
-![Example](images/example2.png)
-![Example](images/example3.png)
+![Just Perfection settings with the shell theme override and visibility switches for panel, menus, search and dash](images/example1.png)
+![Just Perfection settings with switches for icons and for behaviour such as hot corner and type to search](images/example2.png)
+![Just Perfection customize settings for panel position, clock position, animation speed and dash icon size](images/example3.png)
 
 ## URL List
 

@@ -110,7 +110,7 @@ optional arguments:
 python3 credmaster.py --plugin {pluginname} --access_key {key} --secret_access_key {key} -u userfile -p passwordfile -a useragentfile {otherargs}
 ```
 
-![Example](images/example.png)
+![CredMaster spraying one password against Office 365 through an AWS API gateway, with two invalid logins and no valid credentials](images/example.png)
 
 ## URL List
 

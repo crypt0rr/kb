@@ -65,7 +65,7 @@ See the 'man 8 mtr' for details.
 
 ## Examples
 
-![Example](images/example.png)
+![mtr report with packet loss and ping times for each hop on the route to the target](images/example.png)
 
 ## URL List
 

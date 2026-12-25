@@ -74,7 +74,7 @@ optional arguments:
 
 ## Examples
 
-![Example](images/stegcracker.gif)
+![Animation of StegCracker trying the rockyou wordlist on a JPEG until it finds the password and writes the hidden file](images/stegcracker.gif)
 
 ## URL List
 

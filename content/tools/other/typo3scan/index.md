@@ -81,7 +81,7 @@ Options:
 
 ## Examples
 
-![example](images/Typo3Scan.png)
+![Typo3Scan output with the Typo3 version, three extensions found and a known cross-site scripting flaw in one of them](images/Typo3Scan.png)
 
 ## URL list
 

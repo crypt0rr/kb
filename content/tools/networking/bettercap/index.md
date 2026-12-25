@@ -110,7 +110,7 @@ sudo bettercap -caplet http-ui
 sudo bettercap
 ```
 
-![Example](images/example-1.png)
+![Bettercap net.show table of hosts found on the local network, with vendor, traffic sent and received, and time last seen](images/example-1.png)
 
 ### Wi-Fi network recon
 
@@ -118,7 +118,7 @@ sudo bettercap
 sudo bettercap -iface <wifi-interface>
 ```
 
-![Example](images/example-2.png)
+![Bettercap wifi.show table of nearby access points with signal strength, encryption, WPS version and channel](images/example-2.png)
 
 ### Capturing PMKIDs
 

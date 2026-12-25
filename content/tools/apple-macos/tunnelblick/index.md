@@ -25,11 +25,11 @@ Download newest release from [Github.com - release](https://github.com/Tunnelbli
 
 ## Examples
 
-![Example](images/example1.png)
-![Example](images/example2.png)
-![Example](images/example3.png)
-![Example](images/example4.png)
-![Example](images/example5.png)
+![Tunnelblick Configurations window with VPN settings for DNS, OpenVPN version, log level and IPv4 and IPv6 traffic](images/example1.png)
+![Tunnelblick Appearance window with options for the menu icon, connection submenus, startup window and VPN status windows](images/example2.png)
+![Tunnelblick Preferences window with the keyboard shortcut, log size, administrator authorization and update settings](images/example3.png)
+![Tunnelblick Utilities window with buttons to quit OpenVPN processes, install tun and tap extensions and open easy-rsa](images/example4.png)
+![Tunnelblick Info window with the version number, license information and credits](images/example5.png)
 
 ## URL List
 

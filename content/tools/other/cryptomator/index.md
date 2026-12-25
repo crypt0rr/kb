@@ -26,7 +26,7 @@ sudo apt-get update
 
 ## Examples
 
-![Example](images/example.png)
+![Cryptomator Add Vault window with the buttons Create New Vault and Open Existing Vault](images/example.png)
 
 ## URL List
 

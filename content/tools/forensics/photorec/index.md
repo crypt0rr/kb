@@ -48,7 +48,7 @@ in the recup_dir directory.
 sudo photorec /dev/sda1
 ```
 
-![Example](images/example.png)
+![PhotoRec partition menu for a USB drive with the whole disk selected and Search highlighted to start file recovery](images/example.png)
 
 ## URL List
 
