@@ -117,11 +117,12 @@ protocol-relative `//` URLs: the deployed CSP only allows same-origin media
 (`img-src 'self' data:`, `media-src 'self'`), so browsers would block them.
 Mirror the file into the page's `images/` directory and reference it
 relatively. Raw HTML in a page may only use the elements listed in
-`src/lib/leftover-markdown.mjs`, the same list the smoke test applies to the
-built articles, and no `<iframe>`. So `<script>`, `<meta>`, `<form>`, `<svg>` and
-the like fail, and so do `on*` attributes, `javascript:` URLs, and tags that are
-not closed. Use the `youtube` and `gist` shortcodes for embeds. Code blocks, text
-inside raw HTML, and attributes such as `data-src` are ignored.
+`src/lib/raw-html.mjs`, the same list the smoke test applies to the built
+articles, and no `<iframe>`. So `<script>`, `<meta>`, `<form>`, `<svg>` and the
+like fail, and so do `on*` attributes, `javascript:` URLs, tags and comments that
+are not closed, and code such as `<?php ... ?>`, which browsers hide as a comment.
+Use the `youtube` and `gist` shortcodes for embeds. Code blocks, text inside raw
+HTML, and attributes such as `data-src` are ignored.
 
 An image on a page may be at most 1 MB, and `npm run smoke` fails when one page
 loads more than 2 MB of images together (`src/lib/page-images.mjs`). Save

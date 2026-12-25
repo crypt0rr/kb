@@ -98,6 +98,28 @@ test("accepts page, anchor, ref and encoded file links, and Markdown links in th
   assert.deepEqual(result, { status: 0, errors: [] });
 });
 
+test("counts every line of a paragraph and around a shortcode", async () => {
+  const { errors } = await checkLinks(
+    alpha(
+      "`Code",
+      "span` ![Alt",
+      "text](../beta/images/a%20b%26c.png) [7](../gone/)",
+      '[Title](../beta/ "Two',
+      'lines") [9](../gone/) {{% notice info %}}![9](gone.png)',
+      '<a href="../gone/">10</a> <a href="{{< ref "beta" >}}">Beta</a>',
+      "{{% /notice %}}",
+      "    ![Code](gone.png)"
+    )
+  );
+
+  assert.deepEqual(errors, [
+    "error: content/tools/alpha/index.md:7: missing link target ../gone/",
+    "error: content/tools/alpha/index.md:9: missing link target ../gone/",
+    "error: content/tools/alpha/index.md:9: missing asset target gone.png",
+    "error: content/tools/alpha/index.md:10: missing link target ../gone/"
+  ]);
+});
+
 test("reports missing targets and an id that a ref cannot reach", async () => {
   const { errors } = await checkLinks(
     alpha(

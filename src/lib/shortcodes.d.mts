@@ -10,7 +10,10 @@ export type Shortcode = {
 };
 
 export function findShortcodes(source: unknown): Shortcode[];
-export function replaceShortcodes(source: unknown, replace: (shortcode: Shortcode) => string): string;
+export function expandShortcodes(
+  source: unknown,
+  render: (shortcode: Shortcode) => string
+): { text: string; lines: number[] };
 export function resourceDirectory(value: unknown): string;
 export function listResourceFiles(pageDir: string, attrs?: Record<string, string>): string[];
 export function isValidYoutubeId(value: unknown): boolean;

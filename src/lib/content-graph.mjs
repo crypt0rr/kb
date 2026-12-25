@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import MarkdownIt from "markdown-it";
 import { buildContentIndex } from "./content-index.mjs";
 import { isPrivateContentPath } from "./content-paths.mjs";
 import {
@@ -12,10 +11,8 @@ import {
   slugify,
   withSlashes
 } from "./links.mjs";
-import { htmlTags, locateTokens } from "./raw-html.mjs";
+import { htmlTags, pageTokens, refPlaceholder } from "./raw-html.mjs";
 import { findShortcodes } from "./shortcodes.mjs";
-
-const markdown = new MarkdownIt({ html: true, linkify: false });
 
 /**
  * Build the visible content relationship graph from the canonical content index.
@@ -232,17 +229,18 @@ export function createContentResolver({
 export function collectMarkdownTargets(source) {
   const targets = [];
 
-  for (const { token, line } of locateTokens(markdown.parse(String(source), {}))) {
+  for (const { token, lineAt } of pageTokens(source)) {
     if (token.type === "link_open") {
-      targets.push({ kind: "link", value: token.attrGet("href") ?? "", line, shortcode: false });
+      targets.push({ kind: "link", value: token.attrGet("href") ?? "", line: lineAt(), shortcode: false });
     } else if (token.type === "image") {
-      targets.push({ kind: "asset", value: token.attrGet("src") ?? "", line });
+      targets.push({ kind: "asset", value: token.attrGet("src") ?? "", line: lineAt() });
     } else if (token.type === "html_inline" || token.type === "html_block") {
-      targets.push(...htmlTargets(token.content, line));
+      targets.push(...htmlTargets(token.content, lineAt));
     }
   }
-  collectShortcodeTargets(String(source), targets);
-  return targets;
+  const links = targets.filter(({ value }) => !value.includes(refPlaceholder));
+  collectShortcodeTargets(String(source), links);
+  return links;
 }
 
 /**
@@ -385,7 +383,7 @@ function listFiles(directory) {
 
 const targetAttributes = new Set(["href", "src", "srcset", "poster"]);
 
-function htmlTargets(html, firstLine) {
+function htmlTargets(html, lineAt) {
   const targets = [];
 
   for (const { name, end, attributes, line } of htmlTags(html)) {
@@ -397,7 +395,7 @@ function htmlTargets(html, firstLine) {
         targets.push({
           kind: attribute === "href" ? "link" : "asset",
           value: target,
-          line: firstLine + line,
+          line: lineAt(line),
           attribute,
           element: name,
           shortcode: false

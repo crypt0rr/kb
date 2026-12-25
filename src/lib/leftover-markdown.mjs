@@ -1,14 +1,10 @@
-// The elements an article may contain; check:content reads this list too. Browsers
-// hide the name of any other element, so a placeholder such as <vm> outside code
-// disappears from the text.
-export const htmlElements = new Set(
-  (
-    "a abbr aside audio b blockquote br caption code col colgroup dd del details div dl dt em " +
-    "figcaption figure h1 h2 h3 h4 h5 h6 hr i iframe img ins kbd li mark ol p picture pre q s samp " +
-    "section small source span strong sub summary sup table tbody td tfoot th thead tr u ul var video wbr"
-  ).split(" ")
+import { comment, htmlElements, htmlTags } from "./raw-html.mjs";
+
+// Comments, code, and tags with their attribute values.
+const notText = new RegExp(
+  `${comment.source}|<(?<code>pre|code)\\b[\\s\\S]*?</\\k<code>>|</?[a-z](?:"[^"]*"|'[^']*'|[^"'>])*>`,
+  "gi"
 );
-const tag = /<\/?([a-z][^\s>/]*)(?:"[^"]*"|'[^']*'|[^"'>])*>/gi;
 const textRules = [
   ["raw Markdown link", /\[[^\]]*\]\(/],
   ["stray backtick", /`/],
@@ -22,14 +18,13 @@ const textRules = [
  * text disappear. Code, comments and attribute values are ignored.
  */
 export function findLeftoverMarkdown(html) {
-  const unknown = new Set();
+  const unknown = new Set(
+    htmlTags(html)
+      .map(({ name }) => name)
+      .filter((name) => !htmlElements.has(name))
+  );
   const text = String(html)
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<(pre|code)\b[\s\S]*?<\/\1>/gi, "_")
-    .replace(tag, (_match, name) => {
-      if (!htmlElements.has(name.toLowerCase())) unknown.add(name.toLowerCase());
-      return " ";
-    })
+    .replace(notText, (...match) => (match.at(-1).code ? "_" : " "))
     .replace(/\s+/g, " ");
 
   const findings = [...unknown].map((name) => `unknown HTML element <${name}>`);

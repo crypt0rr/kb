@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { findLeftoverMarkdown } from "../src/lib/leftover-markdown.mjs";
+import { createMarkdown } from "../src/lib/links.mjs";
 import { findRawHtmlProblems, htmlTags } from "../src/lib/raw-html.mjs";
 
 test("splits raw HTML into tags and attributes like a browser", () => {
@@ -62,6 +64,7 @@ test("refuses event handlers and javascript: URLs in raw HTML", () => {
         '<p onclick="x()">Text</p>',
         "",
         'A <img src="images/a.png" OnError=x()> and <a href=" java&#115;cript:x()">link</a>',
+        "and <a href=&#x1;javascript:x()>link</a>",
         "",
         '<video poster="images/a.png"',
         '  onplay="x()"></video>'
@@ -71,14 +74,16 @@ test("refuses event handlers and javascript: URLs in raw HTML", () => {
       { line: 1, message: "raw HTML <p> has the event handler onclick, which the site CSP blocks" },
       { line: 3, message: "raw HTML <img> has the event handler onerror, which the site CSP blocks" },
       { line: 3, message: "raw HTML <a> has a javascript: URL in href, which the site CSP blocks" },
-      { line: 5, message: "raw HTML <video> has the event handler onplay, which the site CSP blocks" }
+      { line: 4, message: "raw HTML <a> has a javascript: URL in href, which the site CSP blocks" },
+      { line: 6, message: "raw HTML <video> has the event handler onplay, which the site CSP blocks" }
     ]
   );
 });
 
+const script = '<script src="x.js"></script>';
+
 test("does not let odd quoting, comments or shortcodes hide an element", () => {
   const messages = (source) => findRawHtmlProblems(source).map(({ message }) => message.slice(0, 40));
-  const script = '<script src="x.js"></script>';
 
   for (const source of [
     `<p ">${script}">`,
@@ -89,7 +94,31 @@ test("does not let odd quoting, comments or shortcodes hide an element", () => {
   }
   assert.deepEqual(messages(`<div title="\n\n<p a=">${script}">`), ["raw HTML <div> is not closed with >"]);
   assert.deepEqual(messages(`</div title="\n\n<p a=">${script}">`), ["raw HTML </div> is not closed with >"]);
-  assert.deepEqual(messages(`<div title="{{% children %}}x>${script}">`), ["raw HTML <div> has a shortcode in a tag"]);
+  assert.deepEqual(messages('<pre title="{{% children %}}"></pre>'), ["raw HTML <pre> has a shortcode in a tag"]);
+});
+
+test("refuses text that a browser reads as a comment", () => {
+  // Each of these comments ends at the first ">", so the script is live.
+  for (const [source, tag] of [
+    [`<?note <!-- >${script} -->?>`, "<?>"],
+    [`<!note <!-- >${script} -->`, "<!>"],
+    [`<![CDATA[ <!-- >${script} --> ]]>`, "<!>"],
+    [`<div></ <!-- >${script} --></div>`, "</>"]
+  ]) {
+    assert.deepEqual(
+      findRawHtmlProblems(source).map(({ message }) => message.split(";")[0]),
+      [`raw HTML ${tag} is not allowed in a page`, "raw HTML <script> is not allowed in a page"],
+      source
+    );
+    assert.deepEqual(
+      findLeftoverMarkdown(createMarkdown().render(source)),
+      [`unknown HTML element ${tag}`, "unknown HTML element <script>"],
+      source
+    );
+  }
+  assert.deepEqual(findRawHtmlProblems("Text\n\n<!-- Note <br>\n\nMore"), [
+    { line: 3, message: "raw HTML comment <!-- is not closed, so it hides the rest of the page" }
+  ]);
 });
 
 test("accepts code samples, ordinary elements, comments and shortcodes", () => {

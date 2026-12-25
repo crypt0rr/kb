@@ -9,6 +9,7 @@ import { buildContentIndex } from "../src/lib/content-index.mjs";
 import { parseFrontmatter } from "../src/lib/frontmatter.mjs";
 import { MAX_HIGHLIGHT_LENGTH, highlightCode, highlightLanguage } from "../src/lib/highlight.mjs";
 import { collectAnchors, createMarkdown, createRefIndex } from "../src/lib/links.mjs";
+import { findRawHtmlProblems } from "../src/lib/raw-html.mjs";
 import { isValidYoutubeId, parseGistReference } from "../src/lib/shortcodes.mjs";
 import { contentRoot, walkMarkdownFiles } from "./helpers/corpus.mjs";
 
@@ -272,6 +273,33 @@ test("keeps block shortcodes inside their list item or quote", () => {
       .replace(/(^|>) | (?=<\/|<li|$)/g, "$1");
 
     assert.equal(html, expected, source);
+  }
+});
+
+test("reads the text around a shortcode the same way as the raw HTML check", () => {
+  const script = '<script src="x.js"></script>';
+  const live = [
+    [`{{% notice info %}}<div>\n~~~html\n${script}\n~~~\n</div>\n{{% /notice %}}`, 3],
+    [`<div>\n{{< ref "awk" >}}\n~~~\n${script}\n~~~\n</div>`, 4],
+    [`- {{< youtube abc >}}<div>\n  ~~~\n  ${script}\n  ~~~\n  </div>`, 3]
+  ];
+  const code = [
+    [`{{% notice info %}}\nText\n{{% /notice %}}\n    ${script}`],
+    // What a shortcode lists, if anything, does not change the text after it.
+    [`- Item\n{{% children %}}\n    ${script}`, []],
+    [
+      `{{% children description="true" %}}\n~~~\n${script}\n~~~`,
+      [{ url: "/a/", title: "A", description: "One\n\n~~~", frontmatter: {}, children: [] }]
+    ]
+  ];
+
+  for (const [body, line] of live) {
+    assert.match(renderPage(page(body)), /<script/, body);
+    assert.deepEqual(findRawHtmlProblems(body).map((problem) => problem.line), [line], body);
+  }
+  for (const [body, children] of code) {
+    assert.doesNotMatch(renderPage({ ...page(body), children }), /<script/, body);
+    assert.deepEqual(findRawHtmlProblems(body), [], body);
   }
 });
 
