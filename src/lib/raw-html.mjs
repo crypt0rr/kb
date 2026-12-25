@@ -1,9 +1,80 @@
 import MarkdownIt from "markdown-it";
+import { htmlElements } from "./leftover-markdown.mjs";
+import { replaceShortcodes } from "./shortcodes.mjs";
 
+// The site has shortcodes for the embeds it supports.
+const elementHints = {
+  iframe: "use the {{< youtube ID >}} shortcode for YouTube videos and link to anything else",
+  script: "use the {{< gist user id >}} shortcode for gists and link to anything else"
+};
+const urlAttributes = new Set(["href", "src", "srcset", "poster", "cite"]);
+// Stands for a shortcode that renders as a block.
+const blockMarker = "\uFDD1";
 const markdown = new MarkdownIt({ html: true });
 const tagStart = /<!--(?:-?>|[\s\S]*?(?:--!?>|$))|<(\/?)([a-z][^\s/>]*)/gi;
 const attribute = /[\s/]*(?:(>)|([^\s/>][^\s/>=]*)(?:\s*=\s*(?:"([^"]*)("?)|'([^']*)('?)|([^\s>]*)))?)/y;
 const entity = /&(?:#(?:x[0-9a-f]+|\d+);?|[a-z][a-z0-9]*;)/gi;
+
+/**
+ * Whether a page may write this element itself. An article may also contain an
+ * iframe, but only from the youtube shortcode.
+ */
+export function isPageElement(name) {
+  return name !== "iframe" && htmlElements.has(name);
+}
+
+/**
+ * Find raw HTML in a page body that must not reach the site: elements that are
+ * not on the list, such as a script or a redirect, event handlers and
+ * javascript: URLs. Code is ignored because Markdown decides what raw HTML is.
+ */
+export function findRawHtmlProblems(source) {
+  const text = String(source);
+  const prepared = replaceShortcodes(text, ({ name, start, end }) => {
+    const lineBreaks = text.slice(start, end).replace(/[^\n]+/g, "");
+    return `${name === "ref" ? "" : blockMarker}${lineBreaks}`;
+  });
+  const problems = [];
+
+  for (const { token, line: firstLine } of locateTokens(markdown.parse(prepared, {}))) {
+    if (token.type !== "html_block" && token.type !== "html_inline") continue;
+    for (const { name, end, attributes, closed, line } of htmlTags(token.content)) {
+      for (const problem of tagProblems(name, end, attributes, closed)) {
+        problems.push({ line: firstLine + line, message: `raw HTML <${end ? "/" : ""}${name}> ${problem}` });
+      }
+    }
+  }
+  return problems;
+}
+
+function tagProblems(name, end, attributes, closed) {
+  if (!end && !isPageElement(name)) {
+    const hint =
+      elementHints[name] ?? `write a placeholder as inline code or as &lt;${name}&gt;`;
+    return [`is not allowed in a page; ${hint}`];
+  }
+  // The rest of the page would end up inside the tag, or the other way around.
+  if (!closed) return ["is not closed with >"];
+  if (attributes.some((attribute) => attribute.join("").includes(blockMarker))) {
+    return ["has a shortcode in a tag"];
+  }
+  return attributes.flatMap(([attribute, value]) => {
+    if (attribute.startsWith("on")) {
+      return [`has the event handler ${attribute}, which the site CSP blocks`];
+    }
+    return urlAttributes.has(attribute) && isScriptUrl(value)
+      ? [`has a javascript: URL in ${attribute}, which the site CSP blocks`]
+      : [];
+  });
+}
+
+function isScriptUrl(value) {
+  try {
+    return new URL(value).protocol === "javascript:";
+  } catch {
+    return false;
+  }
+}
 
 /**
  * List the tags in a piece of raw HTML. Tags and attributes are split the way a

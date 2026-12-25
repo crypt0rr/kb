@@ -18,6 +18,7 @@ import { isValidDateValue } from "../src/lib/date.mjs";
 import { collectExternalMediaSources, describeExternalSource } from "../src/lib/external-media.mjs";
 import { createRefIndex, resolveRef, slash } from "../src/lib/links.mjs";
 import { parseCascade } from "../src/lib/metadata.mjs";
+import { findRawHtmlProblems } from "../src/lib/raw-html.mjs";
 import {
   findShortcodes,
   isValidYoutubeId,
@@ -89,6 +90,7 @@ await walk(contentDir);
 await parsePages();
 validatePages();
 validateRefsAndShortcodes();
+validateRawHtml();
 validateTargets();
 validateAssets();
 await printAssetSummary();
@@ -401,6 +403,14 @@ function validateRefsAndShortcodes() {
     const count = (name) => shortcodes.filter((shortcode) => shortcode.name === name).length;
     if (count("notice") !== count("/notice")) {
       errors.push(`${page.relativeFile}: unbalanced notice shortcode`);
+    }
+  }
+}
+
+function validateRawHtml() {
+  for (const page of pages) {
+    for (const { line, message } of findRawHtmlProblems(page.body)) {
+      errors.push(`${page.relativeFile}:${line + page.lineOffset}: ${message}`);
     }
   }
 }

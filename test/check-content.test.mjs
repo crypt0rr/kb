@@ -284,3 +284,18 @@ test("reports the same field mistakes in a cascade once, not for every page belo
     "error: tools/_index.md: cascade.draft must be true or false, without quotes"
   ]);
 });
+
+test("reports raw HTML that a page may not contain once, with file and line", async () => {
+  const { errors } = await checkPages((root) =>
+    writePage(
+      root,
+      "tools/alpha/index.md",
+      "title: Alpha",
+      ["Text", "", '<script src="https://example.com/x.js"></script>', "", "```html", "<form>", "```"].join("\n")
+    )
+  );
+
+  assert.deepEqual(errors, [
+    "error: tools/alpha/index.md:6: raw HTML <script> is not allowed in a page; use the {{< gist user id >}} shortcode for gists and link to anything else"
+  ]);
+});

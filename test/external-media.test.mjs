@@ -97,7 +97,7 @@ test("ignores text and non-loading attributes inside raw HTML", () => {
   ]);
 });
 
-test("points frames and scripts to the shortcodes instead of images/", () => {
+test("leaves elements that a page may not contain to the raw HTML check", () => {
   const sources = collectExternalMediaSources(
     [
       '<iframe src="https://www.youtube-nocookie.com/embed/abc"></iframe>',
@@ -110,11 +110,9 @@ test("points frames and scripts to the shortcodes instead of images/", () => {
 
   assert.deepEqual(
     sources.map((source) => source.element),
-    ["iframe", "script", "img"]
+    ["img"]
   );
-  assert.match(describeExternalSource(sources[0]), /^external iframe source .*youtube ID/);
-  assert.match(describeExternalSource(sources[1]), /^external script source .*gist user id/);
-  assert.match(describeExternalSource(sources[2]), /^external media source .*images\/ directory/);
+  assert.match(describeExternalSource(sources[0]), /^external media source .*images\/ directory/);
 });
 
 test("check:content fails on external images and passes on local images", async () => {

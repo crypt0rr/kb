@@ -1,6 +1,7 @@
-// The elements an article may contain. Browsers hide the name of any other
-// element, so a placeholder such as <vm> outside code disappears from the text.
-const htmlElements = new Set(
+// The elements an article may contain; check:content reads this list too. Browsers
+// hide the name of any other element, so a placeholder such as <vm> outside code
+// disappears from the text.
+export const htmlElements = new Set(
   (
     "a abbr aside audio b blockquote br caption code col colgroup dd del details div dl dt em " +
     "figcaption figure h1 h2 h3 h4 h5 h6 hr i iframe img ins kbd li mark ol p picture pre q s samp " +
