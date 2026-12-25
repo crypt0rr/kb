@@ -7,3 +7,21 @@
   Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
   Referrer-Policy: strict-origin-when-cross-origin
   Content-Security-Policy: default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; form-action 'self'; frame-src 'self' https://www.youtube-nocookie.com; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; upgrade-insecure-requests;
+
+# Files with a hash of their content in the name. They never change, but keep
+# this at a day: these rules may also apply to a 404 for a file that is not
+# deployed yet. `npm run smoke` checks that every matching file has a hash.
+/_astro/*
+  Cache-Control: public, max-age=86400
+
+/pagefind/pagefind.en_*
+  Cache-Control: public, max-age=86400
+
+/pagefind/filter/*
+  Cache-Control: public, max-age=86400
+
+/pagefind/fragment/*
+  Cache-Control: public, max-age=86400
+
+/pagefind/index/*
+  Cache-Control: public, max-age=86400

@@ -152,6 +152,30 @@ export function headersForPath(rules, pathname) {
   return Object.fromEntries([...headers.values()].map(({ name, value }) => [name, value]));
 }
 
+/**
+ * Rules that set a long Cache-Control must only match files whose name changes
+ * with their content, such as `BaseLayout.CefdayiK.css` or `en_796ab5f.pf_filter`.
+ * A rule without any match is reported too, because the names it was written
+ * for are gone.
+ */
+export function cacheRuleProblems(source, files) {
+  const hashedName = /[._][\w-]{7,}\.\w+$/;
+  const problems = [];
+
+  for (const { pattern, set } of parseHeadersFile(source)) {
+    if (!set.some(([name]) => name.toLowerCase() === "cache-control")) continue;
+
+    const expression = compileHeaderPattern(pattern);
+    const matches = files.filter((file) => expression.test(`/${file}`));
+    if (!matches.length) problems.push(`cache rule ${pattern} matches no built file`);
+    for (const file of matches.filter((match) => !hashedName.test(match))) {
+      problems.push(`cache rule ${pattern} matches ${file}, which has no hash in its name`);
+    }
+  }
+
+  return problems;
+}
+
 export function contentTypeFor(file) {
   return contentTypes[path.extname(file).toLowerCase()] ?? "application/octet-stream";
 }

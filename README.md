@@ -426,6 +426,12 @@ itself rather than allowlisting third-party hosts, so visitors' IP addresses
 and referrers are not sent to image hosts and local copies survive upstream
 link rot.
 
+The stylesheet and most Pagefind files have a hash of their content in their
+name, so browsers may keep them for a day. All other files keep Cloudflare's
+default and are checked again on every visit or after a few hours.
+`npm run smoke` fails when a cache rule matches a file without a hash, or no
+file at all.
+
 The site does not send `Cross-Origin-Embedder-Policy`. The only third-party
 frame, the `youtube` shortcode's `youtube-nocookie.com` embed, sends
 `Cross-Origin-Resource-Policy: cross-origin` but only a report-only COEP, so

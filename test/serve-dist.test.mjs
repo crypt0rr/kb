@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
+  cacheRuleProblems,
   compileHeaderPattern,
   contentTypeFor,
   createDistServer,
@@ -87,6 +88,42 @@ test("applies the committed /* policy to every path", async () => {
 
   assert.match(headers["Content-Security-Policy"], /img-src 'self' data:/);
   assert.equal(headers["X-Content-Type-Options"], "nosniff");
+});
+
+test("reports cache rules for files without a hash and rules without files", () => {
+  const rules = "/*\n  X-Test: yes\n/_astro/*\n  Cache-Control: max-age=60\n/old/*\n  cache-control: max-age=60\n";
+
+  assert.deepEqual(cacheRuleProblems(rules, ["_astro/BaseLayout.CefdayiK.css", "old/en_bdcccfb.pf_fragment"]), []);
+  assert.deepEqual(cacheRuleProblems(rules, ["index.html", "_astro/site.css", "_astro/pagefind-component-ui.js"]), [
+    "cache rule /_astro/* matches _astro/site.css, which has no hash in its name",
+    "cache rule /_astro/* matches _astro/pagefind-component-ui.js, which has no hash in its name",
+    "cache rule /old/* matches no built file"
+  ]);
+});
+
+test("caches only hashed files", async () => {
+  const source = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
+  const rules = parseHeadersFile(source);
+  const cacheControl = (pathname) => headersForPath(rules, pathname)["Cache-Control"];
+
+  for (const pathname of [
+    "/_astro/BaseLayout.CefdayiK.css",
+    "/pagefind/pagefind.en_1729adc22e.pf_meta",
+    "/pagefind/filter/en_796ab5f.pf_filter",
+    "/pagefind/fragment/en_1a2b3c4.pf_fragment",
+    "/pagefind/index/en_1a2b3c4.pf_index"
+  ]) {
+    assert.equal(cacheControl(pathname), "public, max-age=86400", pathname);
+  }
+  for (const pathname of [
+    "/",
+    "/js/kb-app.js",
+    "/pagefind/pagefind.js",
+    "/pagefind/pagefind-entry.json",
+    "/pagefind/wasm.en.pagefind"
+  ]) {
+    assert.equal(cacheControl(pathname), undefined, pathname);
+  }
 });
 
 test("serves the content types the site and Pagefind depend on", () => {
