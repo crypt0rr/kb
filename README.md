@@ -109,7 +109,8 @@ fence text. For the same reason, Markdown table column alignment (`:---`,
 `:---:`, `---:`) renders as `align-left`/`align-center`/`align-right` classes
 instead of markdown-it's inline `text-align` styles, and `npm run smoke` fails
 if any generated page contains an inline `style` attribute.
-`npm run validate` runs the full local validation gate.
+`npm run validate` runs the full local validation gate. It leaves out the
+dependency audit; run `npm run audit:known` as well when you change dependencies.
 
 `npm test` runs focused parser and content-contract tests. Tests against the
 real `content/` tree assert invariants derived from the files and frontmatter
@@ -337,15 +338,83 @@ were not checked. A cascaded or bulk date would mark every descendant as
 reviewed without anyone reading it, fabricating the very signal the queue
 relies on and hiding stale pages for a year.
 
+## Deployment
+
+The site is a Cloudflare Pages project named `kbpublic`, connected to this
+repository through Cloudflare's GitHub app. No GitHub workflow deploys it. The
+build settings, such as the build command and output directory, are in the
+Cloudflare dashboard and not in this repository.
+
+- Every pull request from a branch in this repository gets a preview deployment,
+  reported as the check `Cloudflare Pages`. Pull requests from forks do not.
+- A merge to `main` is deployed to production automatically.
+
+The GitHub check `build` is required on `main`, so a pull request with a failing
+build or smoke test cannot be merged. That is the only gate: Cloudflare does not
+wait for GitHub checks and deploys whatever is on `main`. The build workflow
+runs on every pull request, also when only the README changes, because GitHub
+keeps a required check pending when a path filter skips it. A new push to a pull
+request cancels its outdated workflow runs; runs on `main` are never cancelled.
+
+To roll back, revert the pull request. For a faster rollback, open the project
+in the Cloudflare dashboard, go to **Deployments**, and choose **Rollback to
+this deployment** for an earlier production deployment. The next merge to `main`
+deploys again, so revert the change in the repository too.
+
 ## Security Notes
 
 `npm run audit:known` expects a clean `npm audit` result and fails on any
-reported vulnerability. Keep Astro/Vite updated through Renovate and review
-dependency advisories before adding any exception. GitHub Actions are pinned
-to reviewed commit SHAs; Renovate keeps those pins current.
+reported vulnerability. It is not part of the build gate, so a new advisory
+does not fail unrelated pull requests. The `audit` job of the `Dependency
+freshness report` workflow runs it weekly, on manual dispatch, and on pull
+requests that change `package.json`, `package-lock.json`, or `.npmrc`. It reads
+only the lockfile, so it needs no installed packages. Keep Astro/Vite updated
+through Renovate and review dependency advisories before adding any exception.
+GitHub Actions are pinned to reviewed commit SHAs; Renovate keeps those pins
+current.
+
+`.npmrc` limits what a compromised npm release can do:
+
+- `min-release-age=3` makes npm skip versions published less than three days
+  ago whenever it picks a version. npm 11.10.0 added this setting; older
+  versions ignore it, some with a warning. `npm ci` installs what
+  `package-lock.json` lists and does not check the age. Renovate waits three
+  days as well before it proposes a new npm version.
+- `ignore-scripts=true` stops install scripts of dependencies. npm also skips
+  `pre` and `post` hooks of the scripts in `package.json`, so call every step by
+  name; `npm test` fails when a hook is added. Only `fsevents` (macOS) has an
+  install script, and it ships a prebuilt binary, so nothing needs an
+  `allowScripts` approval.
+
+Renovate does not delay security updates. To install another urgent fix within
+those three days, set the version in `package.json` (or in `overrides` for an
+indirect dependency), exempt that package for one command (npm 11.17.0 or
+later), and commit the updated lockfile. Repeat the option for dependencies of
+the fix that are just as new.
+
+```plain
+npm install --min-release-age-exclude=<package>
+```
+
+Three `overrides` in `package.json` force a package past the range its parents
+declare:
+
+- `css-what`: SVGO and css-select still ask for `^7.0.0`, but the fixes for
+  GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, and GHSA-9j36-46c5-8qff are only in
+  8.1.0.
+- `domutils`: css-select asks for `^3.2.2`, which has no patched release. The
+  fixes for GHSA-67qx-9g9r-35qr, GHSA-42h4-gpjh-8xhf, and four other advisories
+  are in 4.1.0.
+- `volar-service-yaml`: the Astro language server used to pin 0.0.70, which
+  pulled in `yaml` 2.7.1 with GHSA-48c2-rrv3-qjmp. It has since moved to 0.0.71,
+  which has the fix, so this override can be dropped with a later update.
+
+Remove an override as soon as the parents ask for a fixed version themselves.
 
 `npm run check:outdated` lists dependency updates allowed by the declared
-ranges (and fails when any exist) plus newer versions outside those ranges. It
+ranges (and fails when any exist) plus newer versions outside those ranges.
+Versions that `min-release-age` still holds back are left out, and so is the
+older version that npm offers for a package installed before that age. The check
 is not part of the build gate, so pull requests do not depend on npm registry
 state. The scheduled `Dependency freshness report` workflow runs it weekly or on
 manual dispatch and writes both lists to the job summary

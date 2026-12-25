@@ -11,18 +11,18 @@ on:
       - '.gitignore'
       - '.gitattributes'
       - '.editorconfig'
+  # No path filter: GitHub keeps a required check pending when a filter skips it.
   pull_request:
     branches:
       - main
-    paths-ignore:
-      - 'README.md'
-      - 'LICENSE'
-      - '.gitignore'
-      - '.gitattributes'
-      - '.editorconfig'
 
 permissions:
   contents: read
+
+# Only pull request runs share a group. Other events fall back to the run ID.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -64,6 +64,3 @@ jobs:
 
       - name: Smoke test build output
         run: npm run smoke
-
-      - name: Audit dependencies
-        run: npm run audit:known

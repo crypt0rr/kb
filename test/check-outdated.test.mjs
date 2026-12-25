@@ -56,6 +56,17 @@ test("treats a missing installed package as a compatible update", () => {
   assert.equal(exitCodeFor(report), 1);
 });
 
+test("does not offer an older version while the installed one is under min-release-age", () => {
+  const report = classifyOutdated({
+    "markdown-it": { current: "15.10.0", wanted: "15.9.1", latest: "15.9.1" },
+    typescript: { current: "6.0.4", wanted: "6.0.3", latest: "7.1.2" },
+    yaml: { current: "3.0.0-rc.1", wanted: "3.0.0", latest: "3.0.0" }
+  });
+
+  assert.deepEqual(report.compatibleUpdates.map((entry) => entry.name), ["yaml"]);
+  assert.deepEqual(report.newerMajors.map((entry) => entry.name), ["typescript"]);
+});
+
 test("renders a Markdown summary with both update tables", () => {
   const summary = renderSummary(classifyOutdated(fixture));
 

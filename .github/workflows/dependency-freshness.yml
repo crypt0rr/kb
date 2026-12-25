@@ -4,12 +4,25 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '41 7 * * 2'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
 
 permissions:
   contents: read
 
+# Only pull request runs share a group. Other events fall back to the run ID.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   outdated:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -27,3 +40,18 @@ jobs:
 
       - name: Check outdated dependencies
         run: npm run check:outdated -- --summary-file "$GITHUB_STEP_SUMMARY"
+
+  audit:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Clone this repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Audit dependencies
+        run: npm run audit:known
