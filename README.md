@@ -85,6 +85,9 @@ entry. On a narrow screen the menu opens over the page: it takes focus, the page
 behind it cannot be used, and Escape, the menu button or a click outside the menu
 closes it.
 
+Printed pages use dark text on white, wrap code and tables that would scroll on
+the screen, and leave out the menu, buttons and links to other pages.
+
 The supported angle shortcodes are rendered through the static page pipeline:
 `youtube` embeds use the privacy-preserving `youtube-nocookie.com` host and
 `gist` renders as a CSP-safe link to GitHub. The content checker validates the
@@ -180,8 +183,8 @@ use of the results, the URL after closing search or following a result, and
 recovery from a failed Pagefind load),
 `tests/code-highlighting.spec.mjs` (highlighted code is themed and the copy
 button copies the original fence text),
-`tests/layout.spec.mjs` (scrolling code blocks, pages that fit a phone, and the
-menu entry of the current page), plus
+`tests/layout.spec.mjs` (scrolling code blocks, pages that fit a phone, the menu
+entry of the current page, and print), plus
 `tests/security-headers.spec.mjs`. The `Browser accessibility smoke tests`
 workflow runs the same check on pull requests, pushes to `main`, and manual
 dispatches. For a first local run, install the test browser once with

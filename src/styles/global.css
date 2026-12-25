@@ -1216,3 +1216,78 @@ h1 {
     animation-iteration-count: 1 !important;
   }
 }
+
+/*
+ * Paper is white, so the palette turns dark on light. Whatever scrolls on the
+ * screen wraps here, because paper cannot scroll.
+ */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --panel: #fff;
+    --panel-strong: #fff;
+    --line: #9aa5a2;
+    --line-soft: #c9d1cf;
+    --text: #111;
+    --muted: #444;
+    --dim: #444;
+    --green: #0b5d37;
+    --cyan: #0b4f6c;
+    --amber: #6b4300;
+    --red: #9b1c1a;
+    --magenta: #6a1b80;
+  }
+
+  .sidebar,
+  .icon-button,
+  .topbar,
+  .skip-link,
+  .search-trigger,
+  .search-dialog,
+  .copy-code,
+  .page-nav,
+  .related-pages {
+    display: none;
+  }
+
+  .app-shell {
+    display: block;
+  }
+
+  .page-frame {
+    width: auto;
+    padding: 0;
+  }
+
+  body,
+  .section-tile,
+  .listing-item,
+  .prose code,
+  .prose pre {
+    background: none;
+  }
+
+  h1,
+  .prose h2,
+  .prose h4,
+  .prose pre code {
+    color: var(--text);
+  }
+
+  .prose pre {
+    padding: 12px;
+    overflow: visible;
+    white-space: pre-wrap;
+  }
+
+  .prose pre,
+  .prose table {
+    overflow-wrap: anywhere;
+  }
+
+  .table-scroll {
+    overflow: visible;
+    font-size: 12px;
+  }
+}

@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-// How pages fit the screen: scrolling code blocks, and pages that are no wider than a phone.
+// How pages fit the screen: scrolling code blocks, pages that are no wider than a
+// phone, the menu, and pages on paper.
 
 const phone = { width: 375, height: 800 };
 const desktop = { width: 1280, height: 800 };
@@ -136,5 +137,31 @@ for (const { path, current, value } of [
     for (let step = 0; step < 15; step += 1) await page.keyboard.press("Shift+Tab");
     const focused = await page.locator(":focus").boundingBox();
     expect(focused.y).toBeGreaterThanOrEqual(top.height);
+  });
+}
+
+for (const [name, path] of [
+  ["commands", "/tools/techniques/kerberoasting/"],
+  ["tables", "/stuff/cheatsheets/exchange-versions/"]
+]) {
+  test(`a printed page shows whole ${name} as dark text on white`, async ({ page }) => {
+    // The width of A4 with the default margins of Chromium.
+    await page.setViewportSize({ width: 718, height: 1000 });
+    await page.emulateMedia({ media: "print" });
+    await page.goto(path, { waitUntil: "networkidle" });
+    const cutOff = await page.locator(".prose pre, .table-scroll").evaluateAll(
+      (blocks) => blocks.filter((block) => block.scrollWidth > block.clientWidth).length
+    );
+    expect(cutOff).toBe(0);
+    for (const selector of [".sidebar", ".topbar", ".skip-link", ".page-nav", ".related-pages"]) {
+      await expect(page.locator(selector)).toBeHidden();
+    }
+    await expect(page.getByRole("button")).toHaveCount(0);
+
+    // Code tokens, links and table headers have to stay readable without their dark background.
+    const results = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+    expect(results.violations).toEqual([]);
+    await expect(page.locator("body")).toHaveCSS("background-image", "none");
+    await expect(page.locator("html")).toHaveCSS("background-color", "rgb(255, 255, 255)");
   });
 }
