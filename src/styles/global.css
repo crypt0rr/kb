@@ -352,6 +352,10 @@ kbd {
   color: var(--muted);
 }
 
+.footer-copyright a {
+  text-decoration: underline;
+}
+
 .main-column {
   min-width: 0;
 }

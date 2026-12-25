@@ -549,3 +549,6 @@ the commands to run before you open a pull request.
 ## License
 
 [GNU GPLv3](LICENSE)
+
+Third-party downloads keep their own licences. They are listed in
+`scripts/download-sources.json` and in the published `asset-manifest.json`.

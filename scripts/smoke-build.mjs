@@ -47,7 +47,8 @@ for (const file of requiredFiles) {
 await expectIncludes("index.html", [
   'data-pagefind-body',
   'data-search-dialog',
-  '/js/kb-app.js'
+  '/js/kb-app.js',
+  'Content available under the <a href="https://github.com/crypt0rr/kb/blob/main/LICENSE"'
 ]);
 for (const file of await listGeneratedHtml()) {
   await expectExcludes(file, maintainerOnlyMarkup);
