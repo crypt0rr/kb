@@ -74,10 +74,16 @@ test("refuses reserved top-level names", async () => {
 });
 
 test("refuses a page at a reserved address", async () => {
-  const { check, copy } = await publish((write) => write("content/tags.md", "---\ntitle: T\n---\n"));
+  const { check, copy } = await publish(async (write) => {
+    await write("content/404.md", "---\ntitle: T\n---\n");
+    await write("content/tags.md", "---\ntitle: T\n---\n");
+  });
 
-  assert.match(check.join("\n"), /^error: content\/tags\.md: the name tags is reserved[^\n]*$/);
-  assert.deepEqual(copy, check);
+  assert.deepEqual(
+    check.map((error) => error.slice(0, 47)).sort(),
+    ["error: content/404.md: the name 404 is reserved", "error: content/tags.md: the name tags is reserv"]
+  );
+  assert.deepEqual(copy.sort(), check.sort());
 });
 
 test("refuses a file on top of a page", async () => {
@@ -92,6 +98,19 @@ test("refuses a file on top of a page", async () => {
     "error: content/tools/x/index.html: dist/tools/x/index.html already exists; the build wrote it, or dist/ is not from a fresh build"
   ]);
   assert.deepEqual([copied, page], [false, "page"]);
+});
+
+test("refuses a folder on top of a page", async () => {
+  const { check, copy, copied } = await publish(async (write) => {
+    await write("content/tools/x/index.md", "---\ntitle: X\n---\n![A](images/a.png) ![B](index.html/b.png)\n");
+    await write("content/tools/x/index.html/b.png", "png");
+  });
+
+  assert.deepEqual(check, [
+    "error: content/tools/x/index.html: the build writes the page /tools/x/ here; rename it"
+  ]);
+  assert.match(copy.join("\n"), /^error: content\/tools\/x\/index\.html: dist\/tools\/x\/index\.html already exists[^\n]*$/);
+  assert.equal(copied, false);
 });
 
 test("refuses a file with the address of a page", async () => {

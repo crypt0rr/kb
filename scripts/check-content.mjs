@@ -73,6 +73,7 @@ const pageFields = new Map(
 );
 
 const contentFiles = [];
+const contentFolders = [];
 const pages = [];
 const errors = [];
 const allowedWarnings = [];
@@ -136,6 +137,7 @@ async function walk(dir) {
     }
 
     if (entry.isDirectory()) {
+      contentFolders.push(absolute);
       await walk(absolute);
       continue;
     }
@@ -438,22 +440,31 @@ function validateTargets() {
 
 function validateAssets() {
   // The build writes a page as <url>index.html, so a file cannot have that name
-  // or the name of the page's folder.
+  // or the name of the page's folder, and a folder cannot have the first name.
   const pagePaths = new Map(
     pages.flatMap(({ url }) => [
       [url.slice(1, -1), url],
       [`${url.slice(1)}index.html`, url]
     ])
   );
+  const pageProblem = (file) => {
+    const url = pagePaths.get(slash(path.relative(contentDir, file)));
+    return url && `${slash(path.relative(root, file))}: the build writes the page ${url} here; rename it`;
+  };
+
+  for (const folder of contentFolders) {
+    const problem = path.basename(folder) === "index.html" && pageProblem(folder);
+    if (problem) errors.push(problem);
+  }
 
   for (const file of contentFiles) {
     const relative = slash(path.relative(root, file));
     const entryName = path.basename(file);
     const extension = path.extname(entryName).toLowerCase();
 
-    const pageUrl = pagePaths.get(slash(path.relative(contentDir, file)));
-    if (pageUrl) {
-      errors.push(`${relative}: the build writes the page ${pageUrl} here; rename it`);
+    const problem = pageProblem(file);
+    if (problem) {
+      errors.push(problem);
     } else if (extension === ".html" || extension === ".htm") {
       errors.push(
         `${relative}: the site's Content-Security-Policy blocks inline scripts and styles in published HTML; offer it as a zip`

@@ -52,12 +52,13 @@ renders it as a page, copies it, links it from a `resources` listing, or lists
 it in the asset manifest, and `npm run smoke` fails if one appears there.
 
 Files in `content/` cannot replace files of the site. The copy step fails, before
-it copies anything, on a file that already exists in `dist/`, on a symbolic link,
-and on a reserved top-level name: one that Cloudflare Pages acts on, such as
-`_worker.js`, or that the build writes itself, such as `js`. The names are listed
-once, in `src/lib/content-paths.mjs`; add a name there when the build writes
-something new. `npm run check:content` reports the same without a build. Astro
-empties `dist/` first, so run the whole build again instead of only the copy step.
+it copies anything, on a file or folder that would replace something in `dist/`,
+on a symbolic link, and on a reserved top-level name: one that Cloudflare Pages
+acts on, such as `_worker.js`, or that the build writes itself, such as `js`. The
+names are listed once, in `src/lib/content-paths.mjs`; add a name there when the
+build writes something new. `npm run check:content` reports the same without a
+build. Astro empties `dist/` first, so run the whole build again instead of only
+the copy step.
 
 Search covers the title, the body and the description of each page. The
 description is left out when the title and the body already contain all of its

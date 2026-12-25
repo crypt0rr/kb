@@ -30,6 +30,7 @@ export const reservedTopLevelNames = new Set([
   "_astro",
   "pagefind",
   "index.html",
+  "404",
   "404.html",
   "tags",
   "search.json",

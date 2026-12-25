@@ -1,4 +1,4 @@
-import { access, cp, mkdir, readdir } from "node:fs/promises";
+import { cp, mkdir, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { isPrivateContentPath, publishProblem } from "../src/lib/content-paths.mjs";
 
@@ -26,23 +26,22 @@ async function walk(dir) {
       continue;
     }
 
-    if (entry.isDirectory()) {
-      await walk(source);
+    if (!entry.isDirectory() && entry.name.endsWith(".md")) {
       continue;
     }
 
-    if (entry.name.endsWith(".md")) {
-      continue;
-    }
-
+    // Only a folder may exist already, because the build makes one for each page.
     const target = path.join(distDir, relative);
-    if (await exists(target)) {
+    const existing = await stat(target).catch(() => null);
+    if (existing && !(entry.isDirectory() && existing.isDirectory())) {
       errors.push(
         `content/${relative}: dist/${relative} already exists; the build wrote it, or dist/ is not from a fresh build`
       );
       continue;
     }
-    copies.push([source, target]);
+
+    if (entry.isDirectory()) await walk(source);
+    else copies.push([source, target]);
   }
 }
 
@@ -61,16 +60,7 @@ for (const [source, target] of copies) {
 
 for (const cloudflareFile of ["_headers", "_redirects"]) {
   const source = path.join(root, "public", cloudflareFile);
-  if (await exists(source)) {
+  if (await stat(source).catch(() => null)) {
     await cp(source, path.join(distDir, cloudflareFile));
-  }
-}
-
-async function exists(file) {
-  try {
-    await access(file);
-    return true;
-  } catch {
-    return false;
   }
 }
