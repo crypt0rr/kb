@@ -64,8 +64,15 @@ in `static/js/kb-search.js`.
 The supported angle shortcodes are rendered through the static page pipeline:
 `youtube` embeds use the privacy-preserving `youtube-nocookie.com` host and
 `gist` renders as a CSP-safe link to GitHub. The content checker validates the
-required identifiers for both forms; unsupported or malformed shortcodes must
-be fixed before publishing.
+required identifiers for both forms.
+
+The renderer, the checks, and the content graph read shortcodes with one parser
+(`src/lib/shortcodes.mjs`). A `{{%` or `{{<` that does not start a shortcode the
+renderer can expand, such as a `notice` with a title or an unquoted attribute
+value, fails `npm run check:content` with its file and line, and also fails the
+build. Quoted attribute values may contain braces, so `pattern="v[0-9]{2}"`
+works. Shortcode-like text in fenced code blocks and inline code stays literal
+and is not checked, so show examples and template-injection payloads as code.
 
 `npm run check:content` validates frontmatter, shortcodes, references, and
 downloadable content assets. New files under `content/**/files/` must be

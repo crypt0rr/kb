@@ -12,7 +12,7 @@ import { isValidDateValue } from "../src/lib/date.mjs";
 import { collectExternalMediaSources, describeExternalSource } from "../src/lib/external-media.mjs";
 import { createRefIndex, resolveRef, slash } from "../src/lib/links.mjs";
 import { parseCascade } from "../src/lib/metadata.mjs";
-import { isValidYoutubeId, parseGistReference } from "../src/lib/shortcodes.mjs";
+import { findShortcodes, isValidYoutubeId, parseGistReference } from "../src/lib/shortcodes.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content");
@@ -37,8 +37,6 @@ const reportedExtensions = new Set([
   ".zip"
 ]);
 const pageStatuses = new Set(["active", "deprecated", "archived"]);
-const percentShortcodes = new Set(["children", "notice", "resources", "attachments"]);
-const angleShortcodes = new Set(["ref", "youtube", "gist"]);
 
 const contentFiles = [];
 const pages = [];
@@ -281,31 +279,21 @@ function validateRefsAndShortcodes() {
 
   for (const page of pages) {
     const refIndex = page.effectiveFrontmatter.draft === true ? draftRefIndex : publishedRefIndex;
-    const shortcodes = page.body.matchAll(/\{\{([<%])\s*([a-zA-Z0-9_-]+)([\s\S]*?)([>%])\}\}/g);
+    const shortcodes = findShortcodes(page.body);
+    const lineOffset = shortcodes.length ? bodyLineOffset(page) : 0;
     const resourceRegexes = new Map();
 
-    for (const match of shortcodes) {
-      const opener = match[1];
-      const name = match[2];
-      const rawAttrs = match[3] ?? "";
-      const closer = match[4];
-
-      if (opener === "%" && closer !== "%") {
-        errors.push(`${page.relativeFile}: shortcode ${name} closes with the wrong delimiter`);
+    for (const { name, args, attrs, target, line, end, problem } of shortcodes) {
+      const location = `${page.relativeFile}:${line + lineOffset}`;
+      if (problem) {
+        errors.push(`${location}: ${problem}`);
+        continue;
       }
-      if (opener === "<" && closer !== ">") {
-        errors.push(`${page.relativeFile}: shortcode ${name} closes with the wrong delimiter`);
-      }
-
-      if (opener === "%" && !percentShortcodes.has(name)) {
-        errors.push(`${page.relativeFile}: unsupported shortcode ${name}`);
-      }
-      if (opener === "<" && !angleShortcodes.has(name)) {
-        errors.push(`${page.relativeFile}: unsupported shortcode ${name}`);
+      if (page.body[end] === "}") {
+        errors.push(`${location}: shortcode ${name} has an extra closing brace`);
       }
 
       if (name === "ref") {
-        const target = rawAttrs.trim().replace(/^"|"$/g, "");
         const resolved = resolveRef(target, page, refIndex);
         if (!resolved.page) {
           errors.push(`${page.relativeFile}: unresolved ref ${target}`);
@@ -315,16 +303,15 @@ function validateRefsAndShortcodes() {
         }
       }
 
-      if (name === "youtube" && !isValidYoutubeId(rawAttrs)) {
+      if (name === "youtube" && !isValidYoutubeId(args)) {
         errors.push(`${page.relativeFile}: youtube shortcode requires a safe video id`);
       }
 
-      if (name === "gist" && !parseGistReference(rawAttrs)) {
+      if (name === "gist" && !parseGistReference(args)) {
         errors.push(`${page.relativeFile}: gist shortcode requires an owner and gist id`);
       }
 
       if (name === "resources" || name === "attachments") {
-        const attrs = parseAttrs(rawAttrs);
         const directory = normalizeResourceDirectory(attrs.directory);
         const resources = resourceRegexes.get(directory) ?? [];
         resources.push({
@@ -334,12 +321,9 @@ function validateRefsAndShortcodes() {
       }
     }
 
-    if ((page.body.match(/\{\{%\s*notice\b/g) ?? []).length !== (page.body.match(/\{\{%\s*\/notice\s*%\}\}/g) ?? []).length) {
+    const count = (name) => shortcodes.filter((shortcode) => shortcode.name === name).length;
+    if (count("notice") !== count("/notice")) {
       errors.push(`${page.relativeFile}: unbalanced notice shortcode`);
-    }
-
-    if (/\{\{[<%][\s\S]*?[>%]\}\}\}/.test(page.body)) {
-      errors.push(`${page.relativeFile}: shortcode has an extra closing brace`);
     }
 
     if (resourceRegexes.size) {
@@ -501,16 +485,6 @@ function globToRegExp(pattern) {
 
 function escapeRegExp(value) {
   return value.replace(/[\\^$+?.()|[\]{}]/g, "\\$&");
-}
-
-function parseAttrs(rawAttrs) {
-  const attrs = {};
-  const matcher = /([a-zA-Z0-9_-]+)\s*=\s*"([^"]*)"/g;
-  let match;
-  while ((match = matcher.exec(rawAttrs))) {
-    attrs[match[1]] = match[2];
-  }
-  return attrs;
 }
 
 function safeRegex(pattern, source) {

@@ -90,3 +90,7 @@ test("collects heading ids after expanding ref shortcodes like the renderer", ()
   assert.deepEqual([...anchors], ["using-awk", "pair-with-commands-unix-awk-usage", "notes"]);
   assert.ok(collectAnchors('## Using [awk]({{< ref "awk" >}})').has("using-awk"));
 });
+
+test("keeps shortcode-like text in heading code literal like the renderer", () => {
+  assert.deepEqual([...collectAnchors('## Use `{{< ref "awk" >}}` here')], ["use-ref-awk-here"]);
+});
