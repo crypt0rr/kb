@@ -138,11 +138,11 @@ test("ignores shortcode-like text in code and accepts braces in a pattern", asyn
         "{{7*7>}}",
         "```",
         "",
-        '{{% resources pattern="tool-[0-9]{2}.zip" /%}}'
+        '{{% resources pattern="list-[0-9]{2}.csv" /%}}'
       ].join("\n")
     );
     await mkdir(path.join(root, "content", "tools", "alpha", "files"));
-    await writeFile(path.join(root, "content", "tools", "alpha", "files", "tool-10.zip"), "a");
+    await writeFile(path.join(root, "content", "tools", "alpha", "files", "list-10.csv"), "a");
   });
 
   assert.deepEqual(result, { status: 0, errors: [] });
@@ -152,7 +152,7 @@ test("reports each resources shortcode on a published page that matches no file"
   const { errors } = await checkPages(async (root) => {
     const body = [
       '{{% resources pattern=".*(exe)" %}}',
-      '{{% resources pattern=".*(zip)" %}}',
+      '{{% resources pattern=".*(csv)" %}}',
       '{{% attachments directory="ARM64" %}}',
       '{{% resources pattern="keep" %}}'
     ].join("\n");
@@ -160,7 +160,7 @@ test("reports each resources shortcode on a published page that matches no file"
     await writePage(root, "tools/plan/index.md", "title: Plan\ndraft: true", body);
     const files = path.join(root, "content", "tools", "alpha", "files");
     await mkdir(files);
-    await writeFile(path.join(files, "tool.zip"), "a");
+    await writeFile(path.join(files, "list.csv"), "a");
     await writeFile(path.join(files, ".gitkeep"), "");
   });
 

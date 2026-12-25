@@ -120,14 +120,16 @@ test("requires a source for every type that is not plain data", () => {
 });
 
 test("requires a reason for every allowed unlinked file", async () => {
-  const files = { "content/tools/y/files/list.txt": "list" };
-  const page = { "content/tools/y/index.md": "---\ntitle: Y\n---\n\nText\n" };
-  const allowed = { path: "content/tools/y/files/list.txt", reason: "Used by the page text" };
+  const files = {
+    "content/tools/x/index.md": "---\ntitle: X\n---\n\nText\n",
+    "content/tools/x/files/list.txt": "list"
+  };
+  const allowed = { path: "content/tools/x/files/list.txt", reason: "Used by the page text" };
 
-  await withSite({ files: { ...files, ...page }, policy: [allowed] }, async (run) => {
+  await withSite({ files, policy: [allowed] }, async (run) => {
     assert.deepEqual(run("check-content.mjs").errors, []);
   });
-  await withSite({ files: { ...files, ...page }, policy: [{ path: allowed.path }] }, async (run) => {
+  await withSite({ files, policy: [{ path: allowed.path }] }, async (run) => {
     assert.match(run("check-content.mjs").errors[0], /entries need a non-empty path and reason/);
   });
 });
