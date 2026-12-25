@@ -102,6 +102,17 @@ for (const [cause, path] of [
   });
 }
 
+test("a long one-word title stays on one line when the column has room", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto("/tools/windows/domainpasswordspray/");
+  const lines = await page.locator("h1").evaluate((title) => {
+    const text = document.createRange();
+    text.selectNodeContents(title);
+    return text.getClientRects().length;
+  });
+  expect(lines).toBe(1);
+});
+
 test("table cells and code keep their words in one piece on a phone", async ({ page }) => {
   await page.setViewportSize(phone);
   await page.goto("/tools/other/termtyper/");
