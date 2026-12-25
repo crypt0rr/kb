@@ -170,3 +170,30 @@ test("reports each resources shortcode on a published page that matches no file"
     "error: tools/alpha/index.md:7: resources shortcode matches no file in files/"
   ]);
 });
+
+test("reports images that are too large for a page", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "kb-check-content-"));
+
+  try {
+    await writePage(root, "tools/alpha/index.md", "title: Alpha", "![Map](images/map.svg)");
+    for (const [name, bytes] of [
+      ["images/large.png", 1024 * 1024 + 1],
+      ["images/small.webp", 1024 * 1024],
+      ["images/map.svg", 2 * 1024 * 1024]
+    ]) {
+      const file = path.join(root, "content/tools/alpha", name);
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, Buffer.alloc(bytes));
+    }
+
+    const result = spawnSync(process.execPath, [script], { cwd: root, encoding: "utf8" });
+    const errors = result.stderr.split("\n").filter((line) => line.includes("too large for an image"));
+
+    assert.deepEqual(errors, [
+      "error: content/tools/alpha/images/large.png: 1.0 MB is too large for an image on a page (at most 1.0 MB); save it smaller or as WebP"
+    ]);
+    assert.equal(result.status, 1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
