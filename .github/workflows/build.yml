@@ -11,15 +11,10 @@ on:
       - '.gitignore'
       - '.gitattributes'
       - '.editorconfig'
+  # No path filter: GitHub keeps a required check pending when a filter skips it.
   pull_request:
     branches:
       - main
-    paths-ignore:
-      - 'README.md'
-      - 'LICENSE'
-      - '.gitignore'
-      - '.gitattributes'
-      - '.editorconfig'
 
 permissions:
   contents: read

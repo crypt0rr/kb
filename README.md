@@ -334,6 +334,28 @@ were not checked. A cascaded or bulk date would mark every descendant as
 reviewed without anyone reading it, fabricating the very signal the queue
 relies on and hiding stale pages for a year.
 
+## Deployment
+
+The site is a Cloudflare Pages project named `kbpublic`, connected to this
+repository through Cloudflare's GitHub app. No GitHub workflow deploys it. The
+build settings, such as the build command and output directory, are in the
+Cloudflare dashboard and not in this repository.
+
+- Every pull request from a branch in this repository gets a preview deployment,
+  reported as the check `Cloudflare Pages`. Pull requests from forks do not.
+- A merge to `main` is deployed to production automatically.
+
+The GitHub check `build` is required on `main`, so a pull request with a failing
+build or smoke test cannot be merged. That is the only gate: Cloudflare does not
+wait for GitHub checks and deploys whatever is on `main`. The build workflow
+runs on every pull request, also when only the README changes, because GitHub
+keeps a required check pending when a path filter skips it.
+
+To roll back, revert the pull request. For a faster rollback, open the project
+in the Cloudflare dashboard, go to **Deployments**, and choose **Rollback to
+this deployment** for an earlier production deployment. The next merge to `main`
+deploys again, so revert the change in the repository too.
+
 ## Security Notes
 
 `npm run audit:known` expects a clean `npm audit` result and fails on any

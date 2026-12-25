@@ -27,3 +27,9 @@ test("audits dependencies weekly and on dependency changes, not in the build", a
   assert.equal(jobs.audit.if, undefined);
   assert.equal(jobs.outdated.if, "github.event_name != 'pull_request'");
 });
+
+test("runs the required build check on every pull request to main", async () => {
+  const { on, jobs } = await readWorkflow("build");
+  assert.deepEqual(on.pull_request, { branches: ["main"] });
+  assert.ok(jobs.build);
+});
