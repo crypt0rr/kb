@@ -143,11 +143,14 @@ for (const { path, current, value } of [
     expect(box.y + box.height).toBeLessThan(desktop.height);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
-    // Moving back through the menu does not hide the focused link behind the search button.
+    // Moving back through the menu never hides the focused link behind the search
+    // button. After some steps the menu scrolls, so check every step.
     await entry.focus();
-    for (let step = 0; step < 15; step += 1) await page.keyboard.press("Shift+Tab");
-    const focused = await page.locator(":focus").boundingBox();
-    expect(focused.y).toBeGreaterThanOrEqual(top.height);
+    for (let step = 1; step <= 15; step += 1) {
+      await page.keyboard.press("Shift+Tab");
+      const focused = await page.locator(":focus").boundingBox();
+      expect(focused.y, `after ${step} steps`).toBeGreaterThanOrEqual(top.height);
+    }
   });
 }
 
