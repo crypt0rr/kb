@@ -38,25 +38,25 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Lint content Markdown
-        uses: rvben/rumdl@fd5cb6dbca46cf91637c55567dbda6bfcdc20b06 # v0.4.4
+        uses: rvben/rumdl@7e40e5dabfc90d937bedcbe71a6958399c35779f # v0.5.0
         with:
-          version: '0.4.4'
+          version: '0.5.0'
           path: 'content/'
           config: '.markdownlint.yml'
           report-type: annotations
 
       - name: Lint README
-        uses: rvben/rumdl@fd5cb6dbca46cf91637c55567dbda6bfcdc20b06 # v0.4.4
+        uses: rvben/rumdl@7e40e5dabfc90d937bedcbe71a6958399c35779f # v0.5.0
         with:
-          version: '0.4.4'
+          version: '0.5.0'
           path: 'README.md'
           config: '.markdownlint.yml'
           report-type: annotations
 
       - name: Lint CONTRIBUTING
-        uses: rvben/rumdl@fd5cb6dbca46cf91637c55567dbda6bfcdc20b06 # v0.4.4
+        uses: rvben/rumdl@7e40e5dabfc90d937bedcbe71a6958399c35779f # v0.5.0
         with:
-          version: '0.4.4'
+          version: '0.5.0'
           path: 'CONTRIBUTING.md'
           config: '.markdownlint.yml'
           report-type: annotations
